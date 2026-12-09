@@ -400,6 +400,13 @@ def _kivagott_kepek(cs, jelentes):
     if kihagyva: jelentes.append(f"Levágott kép, amelyet több helyen használnak – a levágott rész megmaradt, nézd át: {kihagyva} db")
 
 
+def _mezo_csere(csere_szoveg, x):
+    """Mezőkód: a névszavak külön is (MERGEFIELD Kovacs_Peter, C:\\Users\\kovacs.peter\\…), a felhasználói mappa neve mindig."""
+    try: x = csere_szoveg(x, True)
+    except TypeError: x = csere_szoveg(x)
+    return re.sub(r"(?i)(\\+Users\\+)[^\\\"]+", lambda m: m.group(1) + "felhasznalo", x)
+
+
 def docx_utofeldolgoz(ut, jelentes, csere_szoveg):
     """csere_szoveg(str)->str: a dokumentum kitakarási táblája szerinti csere (mezőkódokhoz, hivatkozásokhoz)."""
     cs = Csomag(ut)
@@ -419,10 +426,10 @@ def docx_utofeldolgoz(ut, jelentes, csere_szoveg):
     for n in [x for x in cs.reszek if re.fullmatch(WORD_TORZS, x)]:
         el = cs.xml(n); valt = False
         for x in el.iter(_w("instrText")):
-            uj = EMAIL.sub(SEMLEGES_EMAIL, csere_szoveg(x.text or ""))
+            uj = EMAIL.sub(SEMLEGES_EMAIL, _mezo_csere(csere_szoveg, x.text or ""))
             if uj != x.text: x.text = uj; db["mezőkód"] += 1; valt = True
         for x in el.iter(_w("fldSimple")):
-            v = x.get(_w("instr"), ""); uj = EMAIL.sub(SEMLEGES_EMAIL, csere_szoveg(v))
+            v = x.get(_w("instr"), ""); uj = EMAIL.sub(SEMLEGES_EMAIL, _mezo_csere(csere_szoveg, v))
             if uj != v: x.set(_w("instr"), uj); db["mezőkód"] += 1; valt = True
         # beágyazott objektumok (OLE: teljes Excel-tábla, Word-dokumentum stb.)
         for x in list(el.iter(_w("object"))):

@@ -150,6 +150,31 @@
    "dok": "29_txt_nyelvi2",
    "fajl": "29_nyelvi_esetek2.txt",
    "tipus": "txt"
+  },
+  {
+   "dok": "30_pdf_szkennelt_180",
+   "fajl": "30_szkennelt_fejjel_lefele.pdf",
+   "tipus": "pdf"
+  },
+  {
+   "dok": "31_pdf_szkennelt_ferde",
+   "fajl": "31_szkennelt_ferde.pdf",
+   "tipus": "pdf"
+  },
+  {
+   "dok": "32_pdf_dolt_kep",
+   "fajl": "32_dolt_kep.pdf",
+   "tipus": "pdf"
+  },
+  {
+   "dok": "33_txt_szerzodes",
+   "fajl": "33_szerzodes.txt",
+   "tipus": "txt"
+  },
+  {
+   "dok": "34_excel_koltsegvetes",
+   "fajl": "34_koltsegvetes.xlsx",
+   "tipus": "xlsx"
   }
  ],
  "cimkek": [
@@ -2028,6 +2053,462 @@
    "kategoria": "MARAD",
    "entitas": "-",
    "szoveg": "123456789",
+   "marad": true
+  },
+  {
+   "dok": "30_pdf_szkennelt_180",
+   "kategoria": "SZEMÉLY",
+   "entitas": "Q3",
+   "szoveg": "Wágner Őzikével",
+   "hely": "PDF: fejjel lefelé szkennelt oldal"
+  },
+  {
+   "dok": "30_pdf_szkennelt_180",
+   "kategoria": "SZEMÉLY",
+   "entitas": "Q1",
+   "szoveg": "Ördögh Jácint",
+   "hely": "PDF: fejjel lefelé szkennelt oldal"
+  },
+  {
+   "dok": "30_pdf_szkennelt_180",
+   "kategoria": "SZEMÉLY",
+   "entitas": "Q2",
+   "szoveg": "Pleskó Franciska",
+   "hely": "PDF: fejjel lefelé szkennelt oldal"
+  },
+  {
+   "dok": "30_pdf_szkennelt_180",
+   "kategoria": "SZEMÉLY",
+   "entitas": "Q3",
+   "szoveg": "Wágner Őzike",
+   "hely": "PDF: fejjel lefelé szkennelt oldal"
+  },
+  {
+   "dok": "30_pdf_szkennelt_180",
+   "kategoria": "ELÉRHETŐSÉG",
+   "entitas": "QE1",
+   "szoveg": "+36 66 441 902",
+   "hely": "PDF: fejjel lefelé szkennelt oldal"
+  },
+  {
+   "dok": "30_pdf_szkennelt_180",
+   "kategoria": "ELÉRHETŐSÉG",
+   "entitas": "QE2",
+   "szoveg": "wagner.ozike@pelda.example",
+   "hely": "PDF: fejjel lefelé szkennelt oldal"
+  },
+  {
+   "dok": "30_pdf_szkennelt_180",
+   "kategoria": "AZONOSÍTÓ",
+   "entitas": "QI1",
+   "szoveg": "11733003-20114558",
+   "hely": "PDF: fejjel lefelé szkennelt oldal"
+  },
+  {
+   "dok": "30_pdf_szkennelt_180",
+   "kategoria": "CÍM",
+   "entitas": "QA1",
+   "szoveg": "Vajda Péter utca 19",
+   "hely": "PDF: fejjel lefelé szkennelt oldal"
+  },
+  {
+   "dok": "31_pdf_szkennelt_ferde",
+   "kategoria": "SZEMÉLY",
+   "entitas": "Q3",
+   "szoveg": "Wágner Őzikével",
+   "hely": "PDF: 3 fokkal ferdén szkennelt oldal"
+  },
+  {
+   "dok": "31_pdf_szkennelt_ferde",
+   "kategoria": "SZEMÉLY",
+   "entitas": "Q1",
+   "szoveg": "Ördögh Jácint",
+   "hely": "PDF: 3 fokkal ferdén szkennelt oldal"
+  },
+  {
+   "dok": "31_pdf_szkennelt_ferde",
+   "kategoria": "SZEMÉLY",
+   "entitas": "Q2",
+   "szoveg": "Pleskó Franciska",
+   "hely": "PDF: 3 fokkal ferdén szkennelt oldal"
+  },
+  {
+   "dok": "31_pdf_szkennelt_ferde",
+   "kategoria": "SZEMÉLY",
+   "entitas": "Q3",
+   "szoveg": "Wágner Őzike",
+   "hely": "PDF: 3 fokkal ferdén szkennelt oldal"
+  },
+  {
+   "dok": "31_pdf_szkennelt_ferde",
+   "kategoria": "ELÉRHETŐSÉG",
+   "entitas": "QE1",
+   "szoveg": "+36 66 441 902",
+   "hely": "PDF: 3 fokkal ferdén szkennelt oldal"
+  },
+  {
+   "dok": "31_pdf_szkennelt_ferde",
+   "kategoria": "ELÉRHETŐSÉG",
+   "entitas": "QE2",
+   "szoveg": "wagner.ozike@pelda.example",
+   "hely": "PDF: 3 fokkal ferdén szkennelt oldal"
+  },
+  {
+   "dok": "31_pdf_szkennelt_ferde",
+   "kategoria": "AZONOSÍTÓ",
+   "entitas": "QI1",
+   "szoveg": "11733003-20114558",
+   "hely": "PDF: 3 fokkal ferdén szkennelt oldal"
+  },
+  {
+   "dok": "31_pdf_szkennelt_ferde",
+   "kategoria": "CÍM",
+   "entitas": "QA1",
+   "szoveg": "Vajda Péter utca 19",
+   "hely": "PDF: 3 fokkal ferdén szkennelt oldal"
+  },
+  {
+   "dok": "32_pdf_dolt_kep",
+   "kategoria": "SZEMÉLY",
+   "entitas": "Q3",
+   "szoveg": "Wágner Őzikével",
+   "hely": "PDF: szöveges oldalba döntve beillesztett kép"
+  },
+  {
+   "dok": "32_pdf_dolt_kep",
+   "kategoria": "SZEMÉLY",
+   "entitas": "Q1",
+   "szoveg": "Ördögh Jácint",
+   "hely": "PDF: szöveges oldalba döntve beillesztett kép"
+  },
+  {
+   "dok": "32_pdf_dolt_kep",
+   "kategoria": "SZEMÉLY",
+   "entitas": "Q2",
+   "szoveg": "Pleskó Franciska",
+   "hely": "PDF: szöveges oldalba döntve beillesztett kép"
+  },
+  {
+   "dok": "32_pdf_dolt_kep",
+   "kategoria": "SZEMÉLY",
+   "entitas": "Q3",
+   "szoveg": "Wágner Őzike",
+   "hely": "PDF: szöveges oldalba döntve beillesztett kép"
+  },
+  {
+   "dok": "32_pdf_dolt_kep",
+   "kategoria": "ELÉRHETŐSÉG",
+   "entitas": "QE1",
+   "szoveg": "+36 66 441 902",
+   "hely": "PDF: szöveges oldalba döntve beillesztett kép"
+  },
+  {
+   "dok": "32_pdf_dolt_kep",
+   "kategoria": "ELÉRHETŐSÉG",
+   "entitas": "QE2",
+   "szoveg": "wagner.ozike@pelda.example",
+   "hely": "PDF: szöveges oldalba döntve beillesztett kép"
+  },
+  {
+   "dok": "32_pdf_dolt_kep",
+   "kategoria": "AZONOSÍTÓ",
+   "entitas": "QI1",
+   "szoveg": "11733003-20114558",
+   "hely": "PDF: szöveges oldalba döntve beillesztett kép"
+  },
+  {
+   "dok": "32_pdf_dolt_kep",
+   "kategoria": "CÍM",
+   "entitas": "QA1",
+   "szoveg": "Vajda Péter utca 19",
+   "hely": "PDF: szöveges oldalba döntve beillesztett kép"
+  },
+  {
+   "dok": "33_txt_szerzodes",
+   "kategoria": "CÉG",
+   "entitas": "S1",
+   "szoveg": "Borókás Generál Zrt"
+  },
+  {
+   "dok": "33_txt_szerzodes",
+   "kategoria": "CÉG",
+   "entitas": "S1",
+   "szoveg": "Borókás"
+  },
+  {
+   "dok": "33_txt_szerzodes",
+   "kategoria": "CÉG",
+   "entitas": "S2",
+   "szoveg": "Cserhát Építő Kft"
+  },
+  {
+   "dok": "33_txt_szerzodes",
+   "kategoria": "CÉG",
+   "entitas": "S2",
+   "szoveg": "Cserhát"
+  },
+  {
+   "dok": "33_txt_szerzodes",
+   "kategoria": "SZEMÉLY",
+   "entitas": "S3",
+   "szoveg": "Lakatos Vendel"
+  },
+  {
+   "dok": "33_txt_szerzodes",
+   "kategoria": "SZEMÉLY",
+   "entitas": "S3",
+   "szoveg": "Lakatos úr"
+  },
+  {
+   "dok": "33_txt_szerzodes",
+   "kategoria": "SZEMÉLY",
+   "entitas": "S4",
+   "szoveg": "Ács Boglárka"
+  },
+  {
+   "dok": "33_txt_szerzodes",
+   "kategoria": "SZEMÉLY",
+   "entitas": "S4",
+   "szoveg": "Ácsnak"
+  },
+  {
+   "dok": "33_txt_szerzodes",
+   "kategoria": "AZONOSÍTÓ",
+   "entitas": "SI1",
+   "szoveg": "KSZ-2026/0584"
+  },
+  {
+   "dok": "33_txt_szerzodes",
+   "kategoria": "AZONOSÍTÓ",
+   "entitas": "SI2",
+   "szoveg": "25917346-2-05"
+  },
+  {
+   "dok": "33_txt_szerzodes",
+   "kategoria": "AZONOSÍTÓ",
+   "entitas": "SI3",
+   "szoveg": "RA-2026/0331"
+  },
+  {
+   "dok": "33_txt_szerzodes",
+   "kategoria": "AZONOSÍTÓ",
+   "entitas": "SI4",
+   "szoveg": "MMK 09-1234"
+  },
+  {
+   "dok": "33_txt_szerzodes",
+   "kategoria": "CÍM",
+   "entitas": "SA1",
+   "szoveg": "Hunyadi utca 44"
+  },
+  {
+   "dok": "33_txt_szerzodes",
+   "kategoria": "MARAD",
+   "entitas": "-",
+   "szoveg": "C25/30-XC1-16-F3",
+   "marad": true
+  },
+  {
+   "dok": "33_txt_szerzodes",
+   "kategoria": "MARAD",
+   "entitas": "-",
+   "szoveg": "MSZ EN 13670",
+   "marad": true
+  },
+  {
+   "dok": "33_txt_szerzodes",
+   "kategoria": "MARAD",
+   "entitas": "-",
+   "szoveg": "Porotherm 30 Klíma",
+   "marad": true
+  },
+  {
+   "dok": "33_txt_szerzodes",
+   "kategoria": "MARAD",
+   "entitas": "-",
+   "szoveg": "Baumit",
+   "marad": true
+  },
+  {
+   "dok": "33_txt_szerzodes",
+   "kategoria": "MARAD",
+   "entitas": "-",
+   "szoveg": "S-12",
+   "marad": true
+  },
+  {
+   "dok": "33_txt_szerzodes",
+   "kategoria": "MARAD",
+   "entitas": "-",
+   "szoveg": "Lakatos munkák",
+   "marad": true
+  },
+  {
+   "dok": "33_txt_szerzodes",
+   "kategoria": "MARAD",
+   "entitas": "-",
+   "szoveg": "Ács munkák",
+   "marad": true
+  },
+  {
+   "dok": "33_txt_szerzodes",
+   "kategoria": "MARAD",
+   "entitas": "-",
+   "szoveg": "kőműves szakmunkákat",
+   "marad": true
+  },
+  {
+   "dok": "33_txt_szerzodes",
+   "kategoria": "MARAD",
+   "entitas": "-",
+   "szoveg": "Megrendelő",
+   "marad": true
+  },
+  {
+   "dok": "33_txt_szerzodes",
+   "kategoria": "MARAD",
+   "entitas": "-",
+   "szoveg": "Vállalkozó",
+   "marad": true
+  },
+  {
+   "dok": "33_txt_szerzodes",
+   "kategoria": "MARAD",
+   "entitas": "-",
+   "szoveg": "Munkaterületet",
+   "marad": true
+  },
+  {
+   "dok": "34_excel_koltsegvetes",
+   "kategoria": "AZONOSÍTÓ",
+   "entitas": "SI5",
+   "szoveg": "TE-AJ-2026/233",
+   "hely": "Excel-költségvetés: ajánlatszám címke melletti cellában"
+  },
+  {
+   "dok": "34_excel_koltsegvetes",
+   "kategoria": "CÉG",
+   "entitas": "S2",
+   "szoveg": "Cserhát Építő Kft",
+   "hely": "Excel-költségvetés: cégnév"
+  },
+  {
+   "dok": "34_excel_koltsegvetes",
+   "kategoria": "SZEMÉLY",
+   "entitas": "S5",
+   "szoveg": "Uzonyi Kristóf",
+   "hely": "Excel-költségvetés: név"
+  },
+  {
+   "dok": "34_excel_koltsegvetes",
+   "kategoria": "ELÉRHETŐSÉG",
+   "entitas": "SE1",
+   "szoveg": "+36 46 512 884",
+   "hely": "Excel-költségvetés: telefon"
+  },
+  {
+   "dok": "34_excel_koltsegvetes",
+   "kategoria": "MARAD",
+   "entitas": "-",
+   "szoveg": "Munkanem",
+   "marad": true
+  },
+  {
+   "dok": "34_excel_koltsegvetes",
+   "kategoria": "MARAD",
+   "entitas": "-",
+   "szoveg": "Anyag (Ft)",
+   "marad": true
+  },
+  {
+   "dok": "34_excel_koltsegvetes",
+   "kategoria": "MARAD",
+   "entitas": "-",
+   "szoveg": "Díj (Ft)",
+   "marad": true
+  },
+  {
+   "dok": "34_excel_koltsegvetes",
+   "kategoria": "MARAD",
+   "entitas": "-",
+   "szoveg": "Acélszerkezet",
+   "marad": true
+  },
+  {
+   "dok": "34_excel_koltsegvetes",
+   "kategoria": "MARAD",
+   "entitas": "-",
+   "szoveg": "268400000",
+   "marad": true
+  },
+  {
+   "dok": "34_excel_koltsegvetes",
+   "kategoria": "MARAD",
+   "entitas": "-",
+   "szoveg": "41150000",
+   "marad": true
+  },
+  {
+   "dok": "34_excel_koltsegvetes",
+   "kategoria": "MARAD",
+   "entitas": "-",
+   "szoveg": "412650000",
+   "marad": true
+  },
+  {
+   "dok": "34_excel_koltsegvetes",
+   "kategoria": "MARAD",
+   "entitas": "-",
+   "szoveg": "23-003-1.2.1",
+   "marad": true
+  },
+  {
+   "dok": "34_excel_koltsegvetes",
+   "kategoria": "MARAD",
+   "entitas": "-",
+   "szoveg": "Monolit Vasbeton Födém",
+   "marad": true
+  },
+  {
+   "dok": "34_excel_koltsegvetes",
+   "kategoria": "MARAD",
+   "entitas": "-",
+   "szoveg": "Porotherm 30 Klíma",
+   "marad": true
+  },
+  {
+   "dok": "34_excel_koltsegvetes",
+   "kategoria": "MARAD",
+   "entitas": "-",
+   "szoveg": "Ytong Pve 10",
+   "marad": true
+  },
+  {
+   "dok": "34_excel_koltsegvetes",
+   "kategoria": "MARAD",
+   "entitas": "-",
+   "szoveg": "Xella",
+   "marad": true
+  },
+  {
+   "dok": "34_excel_koltsegvetes",
+   "kategoria": "MARAD",
+   "entitas": "-",
+   "szoveg": "Baumit MPI 25",
+   "marad": true
+  },
+  {
+   "dok": "34_excel_koltsegvetes",
+   "kategoria": "MARAD",
+   "entitas": "-",
+   "szoveg": "Zsaluzás",
+   "marad": true
+  },
+  {
+   "dok": "34_excel_koltsegvetes",
+   "kategoria": "MARAD",
+   "entitas": "-",
+   "szoveg": "Építőmester",
    "marad": true
   }
  ]

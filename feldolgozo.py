@@ -13,12 +13,14 @@ def ismert_keres(tabla, x, szavankent=False):
     Ékezet- és kisbetű-független; a szóközt aláhúzás, pont vagy sortörés is helyettesítheti (Kovacs_Peter).
     szavankent: a név- és cégnevek egyes nagybetűs szavai is (pl. fájlnévben csak „Omega”)."""
     if not x: return []
-    parok = {}
+    parok, csak_nagy = {}, set()
     for e in tabla.values():
         h = helyettesito(dict(e, rag=""))
         for v in (e["eredeti"], e.get("alap", "")):
             v = alap(v).strip(" .,:;")
-            if len(v) >= 4: parok.setdefault(v, h)
+            if len(v) >= 4:
+                parok.setdefault(v, h)
+                if " " not in v and e["kategoria"] in ("SZEMÉLY", "CÉG", "CÍM") and e["eredeti"][:1].isupper(): csak_nagy.add(v)
         if szavankent and e["kategoria"] in ("SZEMÉLY", "CÉG"):   # csak a nagybetűs névszavak
             for w in re.findall(r"[^\W\d_]{4,}", e["eredeti"]):
                 if w[0].isupper() and alap(w) not in ALTALANOS_A: parok.setdefault(alap(w), h)
@@ -26,6 +28,7 @@ def ismert_keres(tabla, x, szavankent=False):
     for v in sorted(parok, key=len, reverse=True):
         rx = r"(?<![^\W_])" + r"[\s_.\-]+".join(re.escape(w) for w in v.split()) + r"(?![^\W_])"
         for m in re.finditer(rx, xa):
+            if not szavankent and v in csak_nagy and not x[m.start()].isupper(): continue
             if not any(m.start() < b and m.end() > a for a, b, _ in talalat):
                 talalat.append((m.start(), m.end(), parok[v]))
     return sorted(talalat)
@@ -112,6 +115,7 @@ def _oldal_ellenorzes(motor, o, kep, takart, tabla, kategoriak):
     r = D.kep_ocr(kep)
     if r is None: return None
     sz, dob = r
+    ocr_pont = D.OCR_ALLAPOT["pont"]
     d = ImageDraw.Draw(kep); maradt = uj = 0
     def takar(a, b, felirat):
         for x0, y0, x1, y1 in D._sor_dobozok(dob, a, b):
@@ -146,7 +150,7 @@ def _oldal_ellenorzes(motor, o, kep, takart, tabla, kategoriak):
                 idegen.add(len(lathato) - 1)
         erdemi = [i for i, x in enumerate(lathato) if len(norm(x[0])) >= 3]
         elteres = len([i for i in erdemi if i in idegen]) / max(1, len(erdemi))
-        megbizhatatlan = len(erdemi) >= 8 and elteres >= 0.3
+        megbizhatatlan = len(erdemi) >= 8 and elteres >= 0.3 and ocr_pont >= 100   # olvashatatlan (pl. fejjel lefelé álló) szövegnél nem
         if megbizhatatlan: szavak = lathato          # az egész látható szöveg újra felismertetve
         else: szavak = [lathato[i] for i in sorted(idegen)]
         if szavak:
@@ -158,6 +162,54 @@ def _oldal_ellenorzes(motor, o, kep, takart, tabla, kategoriak):
             dob = dob_ment
         return maradt, uj, megbizhatatlan
     return maradt, uj, False
+
+
+def _dolt_kepek(motor, o, kep, tabla, kategoriak):
+    """Szöveges oldalba illesztett, ferdén álló kép (pl. beszkennelt, döntött igazolás): a képrészletet kiegyenesítve
+    olvassuk el, és a találatokat a döntésnek megfelelő (elforgatott) dobozzal takarjuk ki. Visszaad: találatok száma."""
+    import math
+    from PIL import ImageDraw
+    W, H = kep.size; db = 0; tiszta = None
+    for x0, y0, x1, y1 in o.get("kepdobozok", []):
+        x0, y0, x1, y1 = max(0, x0), max(0, y0), min(W, x1), min(H, y1)
+        if (x1 - x0) * (y1 - y0) < 0.02 * W * H or x1 - x0 < 80 or y1 - y0 < 40: continue
+        if tiszta is None: tiszta = o["kep"]()
+        resz = tiszta.crop((x0, y0, x1, y1))
+        f = D._ferdeseg(resz)
+        if abs(f) < 1.0: continue
+        egyenes = D._elforgat(resz, 0, f)
+        szk, dbk = D.ocr_szegmensek(egyenes.resize((int(egyenes.width * 1.5), int(egyenes.height * 1.5))), D.tesseract_onteszt(), 1.5)
+        th = math.radians(f); cx, cy = resz.width / 2, resz.height / 2; d = ImageDraw.Draw(kep)
+        def vissza(px, py):                       # a kiegyenesített részlet pontja az oldalképen
+            return (x0 + cx + (px - cx) * math.cos(th) - (py - cy) * math.sin(th),
+                    y0 + cy + (px - cx) * math.sin(th) + (py - cy) * math.cos(th))
+        for sz, dob in zip(szk, dbk):
+            tal = [(a, b, helyettesito(Motor.tabla_bovit(tabla, k, sz[a:b], f_ + "O", sc))) for a, b, k, f_, sc in motor.felismer(sz, kategoriak)[0]]
+            db += len(tal)
+            for a, b, h in tal + ismert_keres(tabla, sz):
+                for bx0, by0, bx1, by1 in D._sor_dobozok(dob, a, b):
+                    d.polygon([vissza(bx0 - 3, by0 - 3), vissza(bx1 + 3, by0 - 3), vissza(bx1 + 3, by1 + 3), vissza(bx0 - 3, by1 + 3)], fill="black")
+    return db
+
+
+def _ujra_szkenneltkent(motor, o, tabla, kategoriak):
+    """Megbízhatatlan szövegrétegű oldal: a szövegréteg alapján készült kitakarást eldobjuk, és az eredeti oldalképet
+    szkennelt lapként, csak szövegfelismerés alapján dolgozzuk fel. Visszaad: (kitakart kép, új találatok száma)."""
+    from PIL import ImageDraw
+    tess = D.tesseract_onteszt()
+    kep = o["kep"]()
+    szk, dbk = D.ocr_szegmensek(kep.resize((int(kep.width * 1.5), int(kep.height * 1.5))), tess, 1.5)
+    d = ImageDraw.Draw(kep); db = 0
+    def doboz(x0, y0, x1, y1, felirat):
+        d.rectangle([x0, y0, x1, y1], fill="black"); D._felirat(d, x0, y0, x1, y1, felirat)
+    for x0, y0, x1, y1, felirat in o["vedett"]: doboz(x0, y0, x1, y1, felirat)
+    for sz, dob in zip(szk, dbk):
+        tal = [(a, b, helyettesito(Motor.tabla_bovit(tabla, k, sz[a:b], f + "O", sc))) for a, b, k, f, sc in motor.felismer(sz, kategoriak)[0]]
+        db += len(tal)
+        for a, b, h in tal + ismert_keres(tabla, sz):
+            for x0, y0, x1, y1 in D._sor_dobozok(dob, a, b): doboz(x0 - 2, y0 - 2, x1 + 2, y1 + 2, h)
+    for x0, y0, x1, y1 in D.kek_tinta(kep): doboz(x0, y0, x1, y1, "[ALÁÍRÁS/BÉLYEGZŐ]")
+    return kep, db
 
 
 # ---------------------------------------------------------------- fő belépési pont
@@ -220,12 +272,20 @@ def _feldolgoz(motor, ut, nev, kit, kimeneti_mappa, kategoriak, naplo, rejtett_e
             fajlok, maradt_ossz, uj_ossz, ellenorizve = [], 0, 0, True
             for i, (o, kep, takart) in enumerate(D.oldalak_kitakar(oldalak, tal, tabla)):
                 if True:
+                    if ellenorizve and o.get("kepdobozok") and D.tesseract_utvonal():
+                        dk = _dolt_kepek(motor, o, kep, tabla, kategoriak)
+                        if dk: rejtett.append(f"{i + 1}. oldal: {dk} adat ferdén beillesztett képben – kitakarva"); uj_ossz += dk
                     er = _oldal_ellenorzes(motor, o, kep, takart, tabla, kategoriak)
                     if er is None: ellenorizve = False
                     else:
-                        if er[2]: rejtett.append(f"{i + 1}. oldal: FIGYELEM – a PDF szövegrétege eltér a látható szövegtől "
-                                                 "(hibás vagy rejtett szövegréteg); a látható szöveget szövegfelismeréssel "
-                                                 "vizsgáltuk – ezt az oldalt nézd át")
+                        if er[2]:
+                            rejtett.append(f"{i + 1}. oldal: FIGYELEM – a PDF szövegrétege eltér a látható szövegtől "
+                                           "(hibás vagy rejtett szövegréteg); az oldalt szkennelt lapként, csak "
+                                           "szövegfelismerés alapján dolgoztuk fel újra – ezt az oldalt nézd át")
+                            kep, ujdb = _ujra_szkenneltkent(motor, o, tabla, kategoriak)
+                            if o.get("kepdobozok"): _dolt_kepek(motor, o, kep, tabla, kategoriak)
+                            er2 = _oldal_ellenorzes(motor, dict(o, szkennelt=True), kep, [], tabla, kategoriak) or (0, 0, False)
+                            er = (er[0] + er2[0], er[1] + ujdb, True)
                         if er[0]: rejtett.append(f"{i + 1}. oldal: az ellenőrzés {er[0]} helyen talált még olvasható, "
                                                  "már ismert adatot – utólag kitakarva")
                         if er[1]: rejtett.append(f"{i + 1}. oldal: {er[1]} adat képben vagy nem kijelölhető szövegben – kitakarva")
@@ -268,16 +328,18 @@ def _feldolgoz(motor, ut, nev, kit, kimeneti_mappa, kategoriak, naplo, rejtett_e
             uj_nev = _fajlnev(motor, nev, tabla, kategoriak)
             cel = celfajl(uj_nev, ".docx")
             D.docx_kitakar(doc, bek, tal, tabla, cel)
-            T.docx_utofeldolgoz(cel, rejtett, lambda x: szoveg_csere(tabla, x))
+            T.docx_utofeldolgoz(cel, rejtett, lambda x, sz=False: szoveg_csere(tabla, x, sz))
             megj.append("A beágyazott képeken lévő szöveget a program nem olvassa (csak QR-kódot és arcot takar ki rajtuk).")
         elif kit in (".xlsx", ".xlsm"):
             wb, szeg, terkep, kenyszer = D.xlsx_szegmensek(ut)
             naplo(f"{len(szeg)} szegmens. Felismerés…")
-            tal, tabla = felismer(szeg)
+            motor.szigoru = True                 # táblázatcella: környezet nélkül csak a megerősített találat számít
+            try: tal, tabla = felismer(szeg)
+            finally: motor.szigoru = False
             uj_nev = _fajlnev(motor, nev, tabla, kategoriak)
             cel = celfajl(uj_nev, ".xlsx")
             if kit == ".xlsm": rejtett.append("A makrók eltávolítva; a kimenet makró nélküli .xlsx.")
-            D.xlsx_kitakar(wb, szeg, terkep, tal, tabla, cel, rejtett, lambda x: szoveg_csere(tabla, x), kenyszer)
+            D.xlsx_kitakar(wb, szeg, terkep, tal, tabla, cel, rejtett, lambda x: szoveg_csere(tabla, x), kenyszer, osszeg="ÖSSZEG" in kategoriak)
             T.xlsx_utofeldolgoz(cel, rejtett)
             megj.append("A cellák, munkalapnevek, élőfejek, legördülő listák, definiált nevek, a képletekbe írt szövegek és a "
                         "8+ jegyű egész számcellák szövegét vizsgálta; a név, születési adat, telefon, azonosító és cím "

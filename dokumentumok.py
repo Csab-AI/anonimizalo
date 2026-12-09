@@ -85,13 +85,85 @@ def ocr_szavak(kep, tess, psm=3):
                                + (r.stderr.decode("utf-8", "replace").strip()[:200] or f"visszatérési kód {r.returncode}")
                                + " A feldolgozás leállt, kimenet nem készült.")
         sorok = ki_szoveg.splitlines()[1:]
-    ki = []
+    ki = []; pont = 0
     for l in sorok:
         c = l.split("\t")
         if len(c) < 12 or not c[11].strip(): continue
+        try:
+            if float(c[10]) >= 60 and sum(ch.isalpha() for ch in c[11]) >= 3: pont += len(c[11])
+        except ValueError: pass
         x, y, w, h = map(int, c[6:10])
         ki.append((c[11], (x, y, x + w, y + h), (int(c[1]), int(c[2]), int(c[3])), int(c[4])))
+    OCR_ALLAPOT["pont"] = pont                        # a biztosan olvasott betűk száma (tájolás megítéléséhez)
     return ki
+
+
+OCR_ALLAPOT = {"pont": 0}
+
+
+def _ferdeseg(kep):
+    """A szkennelt oldal dőlése fokban (−8…+8): az a szög, amellyel elforgatva a sorok a legélesebben válnak el."""
+    try:
+        import cv2, numpy as np
+    except ImportError:
+        return 0.0
+    g = cv2.cvtColor(np.array(kep), cv2.COLOR_RGB2GRAY)
+    m = 1000 / max(g.shape)
+    if m < 1: g = cv2.resize(g, None, fx=m, fy=m, interpolation=cv2.INTER_AREA)
+    bw = (g < 150).astype(np.float32)
+    if bw.mean() < 0.002: return 0.0
+    h, w = bw.shape
+    def el(a):
+        r = cv2.warpAffine(bw, cv2.getRotationMatrix2D((w / 2, h / 2), float(a), 1), (w, h)) if a else bw
+        p = r.sum(axis=1); return float(((p[1:] - p[:-1]) ** 2).sum())
+    alap0 = el(0)
+    legjobb = max(np.arange(-8, 8.01, 0.5), key=el)
+    legjobb = max(np.arange(legjobb - 0.4, legjobb + 0.41, 0.1), key=el)
+    return float(legjobb) if abs(legjobb) >= 0.3 and el(legjobb) > alap0 * 1.15 else 0.0
+
+
+def _elforgat(kep, negyed, ferde):
+    """negyed: 0/90/180/270 fok (az óramutatóval ellentétesen), utána a finom kiegyenesítés."""
+    from PIL import Image
+    if negyed: kep = kep.rotate(negyed, expand=True)
+    if ferde: kep = kep.rotate(ferde, resample=Image.BICUBIC, fillcolor="white")
+    return kep
+
+
+def tajolas(kep, tess):
+    """Szkennelt oldal tájolása: (negyedfordulat, dőlés, figyelmeztetés). Ha az oldalon van tinta, de alig olvasható
+    szöveg, mind a négy irányt kipróbálja, és azt választja, amelyikben a legtöbb a biztosan olvasott betű."""
+    import numpy as np
+    kicsi = kep.copy(); kicsi.thumbnail((1700, 1700))
+    tinta = float((np.array(kicsi.convert("L")) < 150).mean())
+    def pont(negyed):
+        k = kicsi.rotate(negyed, expand=True) if negyed else kicsi
+        f = _ferdeseg(k)
+        if f: k = _elforgat(k, 0, f)
+        ocr_szavak(k, tess, 3)
+        return OCR_ALLAPOT["pont"], f
+    p0, f0 = pont(0)
+    if tinta < 0.003 or p0 >= 150: return 0, f0, None
+    jelolt = {0: (p0, f0)}
+    for n in (180, 90, 270): jelolt[n] = pont(n)
+    n = max(jelolt, key=lambda x: jelolt[x][0])
+    if n and jelolt[n][0] < max(2 * p0, 40): n = 0
+    figy = None
+    if jelolt[n][0] < 40:
+        figy = ("FIGYELEM – ezen a szkennelt oldalon van tartalom, de alig sikerült szöveget felismerni (ferde, elforgatott, "
+                "halvány vagy kézírásos lap, esetleg rajz). A kitakarás itt hiányos lehet – ezt az oldalt nézd át!")
+    return n, jelolt[n][1], figy
+
+
+def ocr_szegmensek(ocr_kep, tess, nagyitas):
+    """Egy oldalkép szövege két menetben (normál elrendezés + szórt szöveg): (szövegek, karakterdobozok)."""
+    ocr_kep = tablavonal_torles(ocr_kep)
+    szk, dbk = [], []
+    for psm in (3, 11):
+        szavak = [(w, tuple(v / nagyitas for v in bb), bl, so) for w, bb, bl, so in ocr_szavak(ocr_kep, tess, psm)]
+        s2, d2 = szavakbol_szoveg(szavak)
+        szk.append(s2); dbk.append(d2)
+    return szk, dbk
 
 
 def tablavonal_torles(kep):
@@ -103,8 +175,8 @@ def tablavonal_torles(kep):
         return kep
     g = cv2.cvtColor(np.array(kep), cv2.COLOR_RGB2GRAY)
     bw = cv2.adaptiveThreshold(~g, 255, cv2.ADAPTIVE_THRESH_MEAN_C, cv2.THRESH_BINARY, 15, -2)
-    h = cv2.morphologyEx(bw, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_RECT, (max(10, g.shape[1] // 30), 1)))
-    v = cv2.morphologyEx(bw, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_RECT, (1, max(10, g.shape[0] // 40))))
+    h = cv2.morphologyEx(bw, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_RECT, (max(60, g.shape[1] // 30), 1)))
+    v = cv2.morphologyEx(bw, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_RECT, (1, max(60, g.shape[0] // 40))))
     g[cv2.dilate(h | v, np.ones((3, 3), np.uint8)) > 0] = 255
     return Image.fromarray(g).convert("RGB")
 
@@ -211,12 +283,20 @@ def pdf_oldalak(ut, naplo, dpi=200, jelentes=None):
                 naplo(f"  {i + 1}. oldal: szkennelt vagy képalapú, szövegfelismerés…")
                 if van_szoveg:
                     jelentes.append(f"{i + 1}. oldal: képalapú oldal szövegréteggel – a szövegréteg mellett a képet is felismertettük")
-                ocr_kep = tablavonal_torles(lap.render(scale=k * 1.5).to_pil().convert("RGB"))
-                # két menet: normál oldalelrendezés (psm 3) + szórt szöveg (psm 11), ez utóbbi a táblázatcellákat jobban fogja
-                for psm in (3, 11):
-                    szavak = [(w, tuple(v / 1.5 for v in bb), bl, so) for w, bb, bl, so in ocr_szavak(ocr_kep, tess, psm)]
-                    s2, d2 = szavakbol_szoveg(szavak)
-                    szk.append(s2); dbk.append(d2)
+                ocr_kep = lap.render(scale=k * 1.5).to_pil().convert("RGB")
+                if not van_szoveg:                       # tiszta szkennelés: tájolás és dőlés helyreállítása
+                    negyed, ferde, figy = tajolas(kep, tess)
+                    if negyed or ferde:
+                        def rajzol(i=i, k=k, negyed=negyed, ferde=ferde):
+                            return _elforgat(doc[i].render(scale=k).to_pil().convert("RGB"), negyed, ferde)
+                        kep = rajzol(); W, H = kep.size
+                        ocr_kep = _elforgat(ocr_kep, negyed, ferde)
+                        vedett, jel = vedendo_teruletek(kep, arc=False)
+                        jelentes.append(f"{i + 1}. oldal: a szkennelt lap " + ("el volt forgatva" if negyed else "ferde volt")
+                                        + " – kiegyenesítve dolgoztuk fel, a kimenetben is egyenesen áll")
+                    if figy: jelentes.append(f"{i + 1}. oldal: {figy}")
+                s_, d_ = ocr_szegmensek(ocr_kep, tess, 1.5)
+                szk += s_; dbk += d_
                 v, j = vedendo_teruletek(kep, arc=True)
                 vedett += [x for x in v if x[4] == "[ARC]"]; jel += [x for x in j if x.startswith("Arc")]
         else:
@@ -224,7 +304,8 @@ def pdf_oldalak(ut, naplo, dpi=200, jelentes=None):
                 v, j = vedendo_teruletek(kep, arc=True, terulet=kd)
                 vedett += [x for x in v if x[4] == "[ARC]"]; jel += [x for x in j if x.startswith("Arc")]
         ki.append({"szk": szk, "dbk": dbk, "kep": rajzol, "szkennelt": szkennelt, "vedett": vedett,
-                   "szovegdobozok": szovegdobozok, "meret": (W, H)})
+                   "szovegdobozok": szovegdobozok, "meret": (W, H),
+                   "kepdobozok": [] if szkennelt else kepdobozok})
         del kep
         jelentes += [f"{i + 1}. oldal: {x}" for x in jel]
     return ki
@@ -356,6 +437,12 @@ def kep_oldalak(ut, naplo, jelentes=None):
     naplo("Szövegfelismerés a képen…")
     nagyitas = max(1.0, 2400 / max(kep.size))         # kis képeken nagyítva pontosabb az OCR
     ocr_kep = kep.resize((int(kep.width * nagyitas), int(kep.height * nagyitas))) if nagyitas > 1 else kep
+    negyed, ferde, figy = tajolas(kep, tess)
+    if negyed or ferde:
+        kep = _elforgat(kep, negyed, ferde)
+        ocr_kep = kep.resize((int(kep.width * nagyitas), int(kep.height * nagyitas))) if nagyitas > 1 else kep
+        if jelentes is not None: jelentes.append("A kép " + ("el volt forgatva" if negyed else "ferde volt") + " – kiegyenesítve dolgoztuk fel")
+    if figy and jelentes is not None: jelentes.append(figy)
     szk, dbk = [], []
     for psm in (3, 11):
         szavak = [(w, tuple(v / nagyitas for v in bb), bl, so) for w, bb, bl, so in ocr_szavak(ocr_kep, tess, psm)]
@@ -477,6 +564,33 @@ def _fejlec_kategoria(v):
     return next((k for k, rx in _FEJLEC_RX if rx.match(a)), None)
 
 
+_AR_FEJLEC = re.compile(r"(osszeg|osszesen|(?<![a-z])ar(?![a-z])|egysegar|dij|ertek|netto|brutto|(?<![a-z])ft(?![a-z])|huf|eur|koltseg|anyag|afa|fedezet|keret)")
+
+
+def _ar_oszlopok(ws):
+    """Ár jellegű oszlopok: {oszlop: fejléc sora} – a fejléc szövege alapján (az első 15 sorban)."""
+    ki = {}
+    for sor in ws.iter_rows(min_row=1, max_row=min(ws.max_row, 15)):
+        if sum(1 for c in sor if isinstance(c.value, str) and c.value.strip()) < 3: continue     # fejlécsor: több szöveges cella
+        for c in sor:
+            if isinstance(c.value, str) and len(c.value) <= 25 and c.column not in ki and _AR_FEJLEC.search(alap(c.value)) \
+                    and not re.search(r"mennyiseg|megnevezes|szam$|kod$", alap(c.value)):
+                ki[c.column] = c.row
+    return ki
+
+
+def _ar_cella(ws, c, ar_oszlop, laza=True):
+    """Pénzösszeg-e egy számcella: pénznem- vagy ezres tagolású formátum, ár fejlécű oszlop, ár jellegű sorcímke,
+    vagy kerek ezres érték."""
+    nf = c.number_format or ""
+    if "#,##" in nf or "Ft" in nf or "€" in nf or "0.00" in nf or "# ##" in nf: return True
+    if c.column in ar_oszlop and c.row > ar_oszlop[c.column]: return True
+    for b in ws[c.row][:c.column - 1]:
+        if isinstance(b.value, str) and b.value.strip():
+            return bool(_AR_FEJLEC.search(alap(b.value)))
+    return laza and isinstance(c.value, int) and c.value % 1000 == 0
+
+
 def xlsx_szegmensek(ut):
     """Szövegcellák soronként, a 8+ jegyű egész számcellák szövegként (számként tárolt azonosító),
     valamint külön szegmensként: munkalapnevek, élőfej/élőláb, legördülő listák elemei, definiált nevek,
@@ -542,6 +656,7 @@ def xlsx_szegmensek(ut):
             kulon("TBL", (ws, tnev), tnev.replace("_", " "))
         for nev in list(getattr(ws, "defined_names", {}) or {}):
             kulon("NEV", (ws, nev), nev.replace("_", " "))
+        ar_oszlop = _ar_oszlopok(ws)
         for sor in ws.iter_rows():
             darabok, cellak, pos = [], [], 0
             for c in sor:
@@ -556,7 +671,7 @@ def xlsx_szegmensek(ut):
                     for lit in set(re.findall(r'"([^"]{3,})"', v)): kulon("KEP", (c, lit), lit)
                     continue
                 if (ws.title, c.coordinate) in kenyszer_cellak and not isinstance(v, str): continue
-                if isinstance(v, int) and len(str(abs(v))) >= 8: v = str(v)
+                if isinstance(v, int) and len(str(abs(v))) >= 8 and not _ar_cella(ws, c, ar_oszlop): v = str(v)
                 if isinstance(v, str) and v.strip():
                     if darabok: darabok.append(" | "); pos += 3
                     cellak.append((c, pos, pos + len(v))); darabok.append(v); pos += len(v)
@@ -574,7 +689,7 @@ def _nev_azonosito(s):
     return s if s and (s[0].isalpha() or s[0] == "_") else "N_" + s
 
 
-def xlsx_kitakar(wb, szeg, terkep, talalatok, tabla, cel, jelentes=None, csere_szoveg=None, kenyszer=()):
+def xlsx_kitakar(wb, szeg, terkep, talalatok, tabla, cel, jelentes=None, csere_szoveg=None, kenyszer=(), osszeg=False):
     from motor import Motor
     jelentes = jelentes if jelentes is not None else []
     atnevezes, nevcsere, szamforma = {}, {}, {}
@@ -698,6 +813,19 @@ def xlsx_kitakar(wb, szeg, terkep, talalatok, tabla, cel, jelentes=None, csere_s
         if isinstance(v, str) and "[" in v and len(maradek) < 2: continue
         c.value = helyettesito(dict(Motor.tabla_bovit(tabla, k, sv.strip(), "H"), rag=""))
         c.number_format = "General"; kdb += 1
+    if osszeg:                                     # Pénzösszeg bekapcsolva: az ár jellegű számcellák és képletek
+        odb = 0
+        for ws in wb.worksheets:
+            ar_oszlop = _ar_oszlopok(ws)
+            for sor in ws.iter_rows():
+                for c in sor:
+                    v = c.value
+                    if v is None or isinstance(v, bool): continue
+                    szam = isinstance(v, (int, float))
+                    keplet = isinstance(v, str) and v.startswith("=") and c.column in ar_oszlop and c.row > ar_oszlop[c.column]
+                    if (szam and v != 0 and _ar_cella(ws, c, ar_oszlop, laza=False) and not (isinstance(v, int) and abs(v) < 10 and c.column not in ar_oszlop)) or keplet:
+                        c.value = "[ÖSSZEG]"; c.number_format = "General"; odb += 1
+        if odb: jelentes.append(f"Pénzösszeg: {odb} ár jellegű számcella és képlet kitakarva (a munkafüzet így már nem számol)")
     if kdb: jelentes.append(f"Fejléc szerinti oszlopban (név, születési adat, telefon, azonosító, cím) egészében kitakart cella: {kdb} db")
     if csere_szoveg:                               # képletek és feltételes formázás szövegliteráljai, diagramcímek
         lit = lambda x: re.sub(r'"([^"]*)"', lambda m: '"' + csere_szoveg(m.group(1)) + '"', x)

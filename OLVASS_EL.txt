@@ -7,7 +7,7 @@ ki van kapcsolva: az ilyen adatokat kézzel takard ki.
 
 Használat
   1. Dupla kattintás: INDITAS.bat
-     Első indításkor feltelepíti a Python-csomagokat, és letölti a Hugging Face-ről a két felismerő modellt
+     Első indításkor feltelepíti a Python-csomagokat, és letölti a Hugging Face-ről a két felismerő modellt és az arcfelismerőt
      (egyszer, kb. 455 MB, internet kell hozzá). Utána internet nélkül is fut.
   2. Megnyílik a böngészőben: http://127.0.0.1:8765
   3. Húzd be a dokumentumo(ka)t, pipáld be, mit takarjon ki, „Anonimizálás”.
@@ -64,15 +64,22 @@ Hogyan ismer fel – a találatok összeadódnak (amit az egyik forrás nem tal�
   T  továbbterjesztés – egy megtalált név minden további előfordulása (1 betű OCR-eltéréssel is)
   L  saját listák (lásd lent)
   Kék tintás aláírás és bélyegző kitakarása (szkennelt/színes PDF).
+  Szerződésekhez, költségvetésekhez: a szerződés-, ajánlat- és iktatószám minden előfordulását kitakarja; a cég
+  rövid neve a teljes név álnevét kapja. Megmaradnak: gyártó- és terméknevek (Ytong, Porotherm, Baumit…),
+  szabványok, beton- és acélminőség, tervlapszám, tételszám, szakmaszavak („Lakatos munkák”), és alapból az árak.
+  Fejjel lefelé, fektetve vagy ferdén szkennelt lapot kiegyenesítve dolgoz fel.
+  Pénzösszeg kapcsoló (alapból ki): a pénznemmel írt összegeket és Excelben az ár jellegű oszlopokat takarja ki
+  (a munkafüzet ezután nem számol); PDF-táblázat pénznem nélküli számait és a betűvel kiírt összeget nem.
 
 Saját listák (a program mappájában, szövegszerkesztővel)
   mindig_takard.txt   – pl.  CÉG; Minta Építő Kft   vagy   SZEMÉLY; Kovács Péter
   soha_ne_takard.txt  – amit a modell tévesen kitakar (pl. Megrendelő)
 
 Amit NEM ismer fel – ezeket nézd át
-  fekete tintás aláírás, fekete-fehér bélyegző, logó, arc, rendszám; Wordben diagramfelirat,
-  SmartArt, beágyazott képen lévő szöveg; Excelben a képletek belseje (a diagramok és képek a
-  mentéskor kimaradhatnak).
+  fekete tintás aláírás, fekete-fehér bélyegző, logó, rendszám fényképen; Wordben és Excelben a beágyazott
+  képen lévő szöveg (ott csak QR-kódot és arcot takar); kisbetűvel írt név, címke nélküli belső azonosító;
+  nagyon ferde (8 foknál jobban dőlő) szkennelés, halvány vagy apró betűs kép. Excelben a képek és alakzatok
+  a mentéskor kimaradhatnak. A kimenet\ mappát a program nem üríti – a régi eredményeket magad töröld.
 
 Adatvédelem
   Az első indításkori modell-letöltés után minden a gépen fut, internet nélkül is. A dokumentum
