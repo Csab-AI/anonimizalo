@@ -63,7 +63,7 @@ Both models are downloaded on first start from a fixed revision and checked with
 
 - Not recognized: black-ink signatures, black-and-white stamps, logos, photos.
 - Word: embedded images, comments, tracked changes, text boxes.
-- Excel: identifiers stored as numbers, formulas, sheet names.
+- Excel: formulas, comments, images; numbers shorter than 8 digits.
 - No automatic tool finds everything. Review the result before you share a document.
 
 The internal list (`..._kitakarasi_lista_BELSO.html`) contains the original data.

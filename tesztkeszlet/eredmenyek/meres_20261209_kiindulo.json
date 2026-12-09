@@ -1,8 +1,8 @@
 {
- "datum": "2026-12-09 09:02",
- "modell_betoltes_s": 3.1,
+ "datum": "2026-12-09 09:10",
+ "modell_betoltes_s": 5.7,
  "cimkek": 86,
- "kiszivargott": 1,
+ "kiszivargott": 2,
  "kategoriak": {
   "CÉG": {
    "ossz": 12,
@@ -21,8 +21,8 @@
   },
   "SZEMÉLY": {
    "ossz": 35,
-   "kiszivargott": 0,
-   "felismeres_%": 100.0
+   "kiszivargott": 1,
+   "felismeres_%": 97.1
   },
   "ELÉRHETŐSÉG": {
    "ossz": 16,
@@ -60,7 +60,8 @@
   }
  ],
  "kiszivargott_reszletek": [
-  "04_oneletrajz: [AZONOSÍTÓ] '123 456 788'"
+  "04_oneletrajz: [AZONOSÍTÓ] '123 456 788'",
+  "05_email: [SZEMÉLY] 'Molnár Gábortól'"
  ],
  "dokumentumok": [
   {
@@ -75,14 +76,14 @@
   {
    "dok": "02_jegyzokonyv",
    "tipus": "pdf",
-   "ido_s": 0.7,
+   "ido_s": 0.8,
    "kitakart_elem": 16,
    "teves": []
   },
   {
    "dok": "03_ajanlat",
    "tipus": "pdf",
-   "ido_s": 0.4,
+   "ido_s": 0.3,
    "kitakart_elem": 8,
    "teves": []
   },
@@ -96,21 +97,21 @@
   {
    "dok": "05_email",
    "tipus": "txt",
-   "ido_s": 0.4,
+   "ido_s": 0.3,
    "kitakart_elem": 12,
    "teves": []
   },
   {
    "dok": "06_koltsegvetes",
    "tipus": "xlsx",
-   "ido_s": 0.5,
+   "ido_s": 0.4,
    "kitakart_elem": 5,
    "teves": []
   },
   {
    "dok": "07_szkennelt_level",
    "tipus": "szkennelt",
-   "ido_s": 2.7,
+   "ido_s": 2.8,
    "kitakart_elem": 7,
    "teves": []
   }

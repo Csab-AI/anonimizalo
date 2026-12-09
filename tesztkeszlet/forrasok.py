@@ -106,7 +106,7 @@ EMAIL = {
 KOLTSEGVETES = {
     "nev": "06_koltsegvetes",
     "tipus": "xlsx",
-    "munkalap": "Béta Generál ajánlat",          # munkalapnévben cégnév – ismert hiányosság
+    "munkalap": "Béta Generál ajánlat",          # munkalapnévben cégnév
     "munkalap_cimke": ("CÉG", "C2", "Béta Generál"),
     "sorok": [
         ["Tételszám", "Megnevezés", "Mennyiség", "Egység", "Egységár (Ft)", "Megjegyzés"],
@@ -115,7 +115,7 @@ KOLTSEGVETES = {
         ["3", "Acélszerkezet szerelése", 14.5, "t", 620000, "Alvállalkozó: [[CÉG:C5:Epszilon Acél Kft.]]"],
         ["", "", "", "", "", ""],
         ["Ajánlattevő", "[[CÉG:C2:Béta Generál Zrt.]]", "", "", "", ""],
-        ["Adószám", "{{SZÁM:AZONOSÍTÓ:I12:87654323241}}", "", "", "", "számként tárolt azonosító – ismert hiányosság"],
+        ["Adószám", "{{SZÁM:AZONOSÍTÓ:I12:87654323241}}", "", "", "", "számként tárolt azonosító"],
         ["Kapcsolattartó", "[[SZEMÉLY:P2:Kovács Péter]]", "", "", "", "[[ELÉRHETŐSÉG:E3:06-20-987-6543]]"],
     ],
 }

@@ -120,6 +120,79 @@ OSSZEG_MINTA = re.compile(r"^\d{1,3}(?:[ .]\d{3}){2,}(?:,\d+)?$")
 TELEFON_JEL = re.compile(r"[+/()]|^0?6|^36|-")
 
 
+# ---------------------------------------------------------------- ragok (név + toldalék)
+# Hosszabb ragok elöl. "Erős": 3+ betűs, önmagában is leválasztható. "Rövid": csak akkor, ha a tő máshol is előfordul.
+_RAG_EROS = ["éknek", "éknél", "éktől", "ékhez", "ékkel", "éknak", "ékét", "éké", "nak", "nek", "nál", "nél", "val", "vel",
+             "ban", "ben", "ból", "ből", "ról", "ről", "tól", "től", "hoz", "hez", "höz", "ért", "ként", "ék"]
+_RAG_ROVID = ["ra", "re", "ba", "be", "ig", "ot", "et", "öt", "at", "on", "en", "ön", "t", "n", "é"]
+_V_HASONULT = re.compile(r"([bcdfghjklmnprstvzy])\1(al|el)$")
+
+
+def _rag_jeloltek(szo):
+    """(tő, rag, erős?) jelöltek egy szó végéről; a tő végi á/é visszarövidül (Annát → Anna)."""
+    ki, sz = [], szo.lower()
+    m = _V_HASONULT.search(sz)                          # Péterrel → Péter + vel
+    if m and len(szo) - 3 >= 3:
+        ki.append((szo[:-3], "v" + m.group(2), True))
+    for lst, eros in ((_RAG_EROS, True), (_RAG_ROVID, False)):
+        for r in lst:
+            if sz.endswith(r) and len(szo) - len(r) >= 3:
+                to = szo[:-len(r)]
+                if to[-1] in "áé":
+                    ki.append((to[:-1] + {"á": "a", "é": "e"}[to[-1]], r, eros))
+                ki.append((to, r, eros))
+    return ki
+
+
+def nev_bontas(felulet, ismert):
+    """Név + rag; a családot jelölő -ék után álló rag is leválik (Kovácsékhoz → Kovács + ékhoz)."""
+    to, rag = _nev_bontas1(felulet, ismert)
+    if rag and rag != "ék" and to.lower().endswith("ék") and len(to) > 5:
+        to2, rag2 = _nev_bontas1(to, ismert)
+        if rag2 == "ék": return to2, "ék" + rag
+    return to, rag
+
+
+def _nev_bontas1(felulet, ismert):
+    """Név + rag szétválasztása: ('Kovács Péternek', ...) → ('Kovács Péter', 'nek').
+    ismert: a dokumentumban talált név- és cégalakok (alap formában)."""
+    m = re.match(r"^(.*\.)-([a-záéíóöőúüű]+)$", felulet)          # Kft.-nek, Zrt.-vel
+    if m: return m.group(1), m.group(2)
+    szavak = felulet.rstrip(" .,:;").split(" ")
+    utolso = szavak[-1]
+    if not utolso[:1].isupper() or "-" in utolso[-3:]: return felulet, ""
+    elotag = " ".join(szavak[:-1])
+    def teljes(to): return (elotag + " " + to).strip()
+    jeloltek = _rag_jeloltek(utolso)
+    for to, rag, _ in jeloltek:                           # 1. a tő máshol is szerepel a dokumentumban
+        if alap(teljes(to)) in ismert: return teljes(to), rag
+    for to, rag, eros in jeloltek:                        # 2. erős rag, ismeretlen tő
+        if eros and (len(rag) >= 3 or rag == "ék"): return teljes(to), rag
+    return felulet, ""
+
+
+def helyettesito(e):
+    """Az álnév a megtartott raggal: [SZEMÉLY-2]-nek."""
+    return e["alnev"] + ("-" + e["rag"] if e.get("rag") else "")
+
+
+TAJ_RX = re.compile(r"(?<![\d\-/])\d{3}[ \-]?\d{3}[ \-]?\d{3}(?![\d\-/])")
+
+
+def adoszam_ervenyes(s):
+    """Cég adószáma (8+1+2 jegy): a 8. jegy ellenőrző szám (9-7-3-1 súlyok), az áfakód 1–5."""
+    d = [int(c) for c in s if c.isdigit()]
+    if len(d) != 11 or d[8] not in (1, 2, 3, 4, 5): return False
+    return (10 - sum(x * w for x, w in zip(d[:7], (9, 7, 3, 1, 9, 7, 3))) % 10) % 10 == d[7]
+
+
+def taj_ervenyes(s):
+    """TAJ-szám ellenőrző számjegye: az első 8 jegy 3-as és 7-es súlyokkal vett összegének utolsó jegye."""
+    d = [int(c) for c in s if c.isdigit()]
+    if len(d) != 9 or len(set(d)) == 1: return False
+    return sum(x * (3 if i % 2 == 0 else 7) for i, x in enumerate(d[:8])) % 10 == d[8]
+
+
 def _egy_elteres(a, b):
     """Legfeljebb egy betű csere/beszúrás/törlés."""
     if a == b: return True
@@ -302,6 +375,10 @@ class Motor:
             v = m.group(0).rstrip()
             f = TEL_FOLYT.match(szoveg, m.start() + len(v) - 1) if v.endswith("-") else None
             if f: jel.append((f.start(1), f.end(1), "ELÉRHETŐSÉG", "R", 1.0))
+        for m in re.finditer(r"(?<![\d\-/])\d{11}(?![\d\-/])", szoveg):   # adószám kötőjelek nélkül
+            if adoszam_ervenyes(m.group(0)): jel.append((m.start(), m.end(), "AZONOSÍTÓ", "R", 1.0))
+        for m in TAJ_RX.finditer(szoveg):                 # TAJ-szám: 3-3-3 tagolás, ellenőrző számjeggyel
+            if taj_ervenyes(m.group(0)): jel.append((m.start(), m.end(), "AZONOSÍTÓ", "R", 1.0))
         nuj_lap = bool(re.search(r"(?i)\bN[ÜU]J\b", szoveg))
         for m in re.finditer(r"(?<![\d\-/])\d{9}(?![\d\-/])", szoveg):
             if nuj_lap: jel.append((m.start(), m.end(), "AZONOSÍTÓ", "R", 1.0))
@@ -346,6 +423,19 @@ class Motor:
         return ki
 
     @staticmethod
+    def _nev_kiegeszit(szoveg, tl):
+        ki = []
+        for i, (a, b, k, f, sc) in enumerate(tl):
+            if k == "SZEMÉLY" and " " not in szoveg[a:b].strip():
+                m = re.match(r" ([A-ZÁÉÍÓÖŐÚÜŰ][a-záéíóöőúüű]{2,})(?![\w.])", szoveg[b:b + 30])
+                kov = tl[i + 1][0] if i + 1 < len(tl) else len(szoveg)
+                if m and b + m.end() <= kov and alap(m.group(1)) not in ALTALANOS_A \
+                        and not any(alap(m.group(1)).startswith(u) for u in UTCA_SZAVAK):
+                    b += m.end(); f += "K"
+            ki.append((a, b, k, f, sc))
+        return ki
+
+    @staticmethod
     def _osszevon(jel):
         """Átfedő találatok összevonása; a kategóriát a szabály/lista, különben a legbiztosabb forrás adja."""
         def erosseg(j): return (1 if j[3] in ("R", "L") else 0, j[4])
@@ -385,6 +475,10 @@ class Motor:
                 if k not in ("SZEMÉLY", "CÉG"): continue
                 v = s[a:b].strip(" .,:;")
                 if len(v) >= 3: kifek.setdefault(alap(v), k)
+                if k == "CÉG":                        # „Béta Generál Zrt.” → „Béta Generál” is
+                    rov = CEGFORMA.sub("", v).strip(" .,:;-")
+                    if rov != v and (" " in rov or len(rov) >= 5) and alap(rov) not in ALTALANOS_A:
+                        kifek.setdefault(alap(rov), k)
                 for w in re.findall(r"[^\s,.;:()\-/]+", v):
                     wa = alap(w)
                     if len(w) >= 3 and w[0].isupper() and wa not in ALTALANOS_A and wa not in self.soha \
@@ -412,29 +506,41 @@ class Motor:
                             break
                 uj.append(self._osszevon(list(tl) + add))
             tal = uj
-        # egységes álnevek
-        tabla = {}
+        # egyszavas névtalálat után álló, nagybetűs (ragozott) keresztnév hozzávétele: „Molnár” + „Gábortól”
+        tal = [self._nev_kiegeszit(s, tl) for s, tl in zip(szegmensek, tal)]
+        # egységes álnevek: a ragozott alakok (Kovács Péternek, Kovácsék) a tő álnevét kapják, a rag megmarad
+        ismert = {alap(s[x:y]).strip(" .,:;") for s, tl in zip(szegmensek, tal)
+                  for x, y, k, f, sc in tl if k in ("SZEMÉLY", "CÉG")}
+        ismert |= {w for i in list(ismert) for w in i.replace("-", " ").split() if len(w) >= 3}
+        tabla, alnevek = {}, {}
         szaml = defaultdict(int)
         for s, tl in zip(szegmensek, tal):
             for a, b, k, f, sc in tl:
                 kulcs = (k, alap(s[a:b]).strip(" .,:;"))
                 if kulcs not in tabla:
-                    szaml[k] += 1
-                    tabla[kulcs] = {"alnev": f"[{k}-{szaml[k]}]", "kategoria": k, "eredeti": s[a:b],
-                                    "forras": set(), "db": 0, "min_pont": 1.0}
+                    egyszavas_hely = k == "CÍM" and re.fullmatch(r"[A-ZÁÉÍÓÖŐÚÜŰ][\w\-]+", s[a:b].strip())
+                    to, rag = nev_bontas(s[a:b].strip(), ismert) if k in ("SZEMÉLY", "CÉG") or egyszavas_hely \
+                        else (s[a:b], "")
+                    tk = (k, alap(CEGFORMA.sub("", to) if k == "CÉG" else to).strip(" .,:;-"))
+                    if tk not in alnevek:
+                        szaml[k] += 1; alnevek[tk] = f"[{k}-{szaml[k]}]"
+                    tabla[kulcs] = {"alnev": alnevek[tk], "rag": rag, "alap": tk[1], "kategoria": k,
+                                    "eredeti": s[a:b], "forras": set(), "db": 0, "min_pont": 1.0}
                 e = tabla[kulcs]; e["forras"].update(f); e["db"] += 1; e["min_pont"] = min(e["min_pont"], sc)
-        # névrészek az egész név álnevét kapják (pl. "Vigh" -> a "Vigh Tamás" álneve)
-        teljes = {kk[1]: v for kk, v in tabla.items() if kk[0] == "SZEMÉLY" and " " in kk[1]}
-        for (k, kulcs), v in list(tabla.items()):
-            if k == "SZEMÉLY" and " " not in kulcs:
-                cs = [tv for tk, tv in teljes.items() if kulcs in tk.split()]
-                if len(cs) == 1: v["alnev"] = cs[0]["alnev"]
+        # névrészek az egész név álnevét kapják (pl. "Kovácsék" -> a "Kovács Péter" álneve), ha egyértelmű
+        teljes = {}
+        for e in tabla.values():
+            if e["kategoria"] == "SZEMÉLY" and " " in e["alap"]: teljes.setdefault(e["alap"], e["alnev"])
+        for e in tabla.values():
+            if e["kategoria"] == "SZEMÉLY" and " " not in e["alap"]:
+                cs = {al for tk, al in teljes.items() if e["alap"] in tk.replace("-", " ").split()}
+                if len(cs) == 1: e["alnev"] = cs.pop()
         return tal, tabla
 
     @staticmethod
     def csere(szoveg, talalatok, tabla):
         ki, ut = [], 0
         for a, b, k, f, sc in talalatok:
-            al = tabla[(k, alap(szoveg[a:b]).strip(" .,:;"))]["alnev"]
+            al = helyettesito(tabla[(k, alap(szoveg[a:b]).strip(" .,:;"))])
             ki += [szoveg[ut:a], al]; ut = b
         return "".join(ki + [szoveg[ut:]])

@@ -66,8 +66,14 @@ def szamjegyek(s):
     return re.sub(r"\D", "", s)
 
 
-def kiszivargott(cimke, szoveg_n, szoveg_d):
+def kiszivargott(cimke, szoveg_n, szoveg_d, szoveg_eredeti=""):
     v = cimke["szoveg"]
+    if cimke["kategoria"] == "SZEMÉLY":
+        # névrészenként is: a „Molnár Gábortól” akkor is kiszivárgott, ha csak a „Gábortól” maradt meg
+        szavak = [w for w in re.findall(r"[^\s.,;:()]+", v) if w[:1].isupper() and len(w) >= 3]
+        ered = re.sub(r"\s+", " ", unicodedata.normalize("NFC", szoveg_eredeti))
+        if any(re.search(r"(?<!\w)" + re.escape(w) + r"(?!\w)", ered) for w in szavak):
+            return True
     if cimke["kategoria"] in ("AZONOSÍTÓ", "ELÉRHETŐSÉG") and len(szamjegyek(v)) >= 6 and "@" not in v:
         return szamjegyek(v) in szoveg_d
     return re.search(r"(?<!\w)" + re.escape(norm(v)) + r"(?!\w)", szoveg_n) is not None
@@ -117,7 +123,7 @@ def main():
             tabla = elkapott.get("tabla", {})
             # kiszivárgás címkénként
             for c in cimkek:
-                c = dict(c); c["kiszivargott"] = kiszivargott(c, kin, kid)
+                c = dict(c); c["kiszivargott"] = kiszivargott(c, kin, kid, ki)
                 c["alnevek"] = legjobb_alnev(tabla, c["szoveg"], c["kategoria"])
                 osszes.append(c)
             # téves találat: olyan kitakarás, amely egyik címkével sem fed át
@@ -186,7 +192,7 @@ def kiir(e, elozo):
           f"{valt(['kovetkezetesseg', 'egy_alnev'], k['egy_alnev'])}")
     for h in k["hibas"]: print("   ", h)
     print("Kiszivárgott:"); [print("   ", r) for r in e["kiszivargott_reszletek"]]
-    print("Ismert hiányosságok:"); [print(f"    {i['dok']} {i['hely']}: {'KISZIVÁRGOTT' if i['kiszivargott'] else 'kitakarva'}")
+    print("Excel különleges helyek (munkalapnév, számcella):"); [print(f"    {i['dok']} {i['hely']}: {'KISZIVÁRGOTT' if i['kiszivargott'] else 'kitakarva'}")
                                    for i in e["ismert_hianyossagok"]]
 
 

@@ -41,8 +41,8 @@ def feldolgoz(motor: Motor, ut, kimeneti_mappa, kategoriak, naplo=print):
         tal, tabla = motor.dokumentum(szeg, kategoriak, naplo)
         cel = os.path.join(kimeneti_mappa, f"{nev}_anonim{kit}")
         D.xlsx_kitakar(wb, szeg, terkep, tal, tabla, cel)
-        megj.append("Csak a szöveges cellákat vizsgálta; számcellákat (pl. számként tárolt adószám), "
-                    "képleteket, munkalapneveket, megjegyzéseket és képeket nem.")
+        megj.append("A szöveges cellákat, a munkalapneveket és a 8+ jegyű egész számcellákat (pl. számként tárolt "
+                    "adószám) vizsgálta; a képleteket, megjegyzéseket, rejtett munkalapok külön jelzését és a képeket nem.")
     else:
         szoveg, kod = D.szoveg_olvas(ut)
         tal, tabla = motor.dokumentum([szoveg], kategoriak, naplo)

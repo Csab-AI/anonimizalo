@@ -49,7 +49,7 @@ Saját listák (a program mappájában, szövegszerkesztővel)
 
 Amit NEM ismer fel – ezeket nézd át
   fekete tintás aláírás, fekete-fehér bélyegző, logó, fénykép; Word-ben beágyazott kép, megjegyzés,
-  követett változás, szövegdoboz; Excelben számként tárolt azonosító, képlet, munkalapnév.
+  követett változás, szövegdoboz; Excelben képlet, megjegyzés, kép.
 
 Adatvédelem
   Az első indításkori modell-letöltés után minden a gépen fut, internet nélkül is. A dokumentum

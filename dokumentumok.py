@@ -2,7 +2,7 @@
 import html, io, os, re, shutil, subprocess, tempfile
 from datetime import datetime
 
-from motor import KATEGORIAK, alap
+from motor import KATEGORIAK, alap, helyettesito
 
 TAMOGATOTT = (".pdf", ".docx", ".xlsx", ".xlsm", ".txt", ".md", ".csv")
 
@@ -144,7 +144,7 @@ def pdf_kitakar(oldalak, talalatok, tabla, cel, dpi=200, kek=True):
                     s = sorok[-1]; sorok[-1] = [min(s[0], bb[0]), min(s[1], bb[1]), max(s[2], bb[2]), max(s[3], bb[3])]
                 else:
                     sorok.append(list(bb))
-            al = tabla[(k, alap(sz[a:b]).strip(" .,:;"))]["alnev"]
+            al = helyettesito(tabla[(k, alap(sz[a:b]).strip(" .,:;"))])
             for x0, y0, x1, y1 in sorok:
                 p = 2
                 d.rectangle([x0 - p, y0 - p, x1 + p, y1 + p], fill="black")
@@ -179,7 +179,7 @@ def _docx_bekezdesek(doc):
 def _csere(szoveg, tl, tabla):
     ki, ut = [], 0
     for a, b, k, f, sc in tl:
-        ki += [szoveg[ut:a], tabla[(k, alap(szoveg[a:b]).strip(" .,:;"))]["alnev"]]; ut = b
+        ki += [szoveg[ut:a], helyettesito(tabla[(k, alap(szoveg[a:b]).strip(" .,:;"))])]; ut = b
     return "".join(ki + [szoveg[ut:]])
 
 
@@ -212,7 +212,7 @@ def docx_kitakar(doc, bek, talalatok, tabla, cel):
         for ri, r in enumerate(runs):
             for ci in range(len(r.text)): hatar.append((ri, ci))
         for a, b, k, f, sc in sorted(tl, reverse=True):
-            al = tabla[(k, alap(szoveg[a:b]).strip(" .,:;"))]["alnev"]
+            al = helyettesito(tabla[(k, alap(szoveg[a:b]).strip(" .,:;"))])
             for pi in range(a, b):
                 ri, ci = hatar[pi]; uj[ri][ci] = ""
             ri, ci = hatar[a]; uj[ri][ci] = al
@@ -226,31 +226,55 @@ def docx_kitakar(doc, bek, talalatok, tabla, cel):
 
 # ---------------------------------------------------------------- XLSX
 def xlsx_szegmensek(ut):
+    """Szövegcellák soronként, a 8+ jegyű egész számcellák szövegként (számként tárolt azonosító),
+    valamint a munkalapnevek külön szegmensként."""
     import openpyxl
     wb = openpyxl.load_workbook(ut)
     szeg, terkep = [], []
     for ws in wb.worksheets:
+        szeg.append(ws.title); terkep.append([(("LAP", ws), 0, len(ws.title))])
         for sor in ws.iter_rows():
             darabok, cellak, pos = [], [], 0
             for c in sor:
-                if isinstance(c.value, str) and c.value.strip():
+                v = c.value
+                if isinstance(v, bool): continue
+                if isinstance(v, int) and len(str(abs(v))) >= 8: v = str(v)
+                if isinstance(v, str) and v.strip():
                     if darabok: darabok.append(" | "); pos += 3
-                    cellak.append((c, pos, pos + len(c.value))); darabok.append(c.value); pos += len(c.value)
+                    cellak.append((c, pos, pos + len(v))); darabok.append(v); pos += len(v)
             if cellak:
                 szeg.append("".join(darabok)); terkep.append(cellak)
     return wb, szeg, terkep
 
 
+_LAPNEV_TILOS = re.compile(r"[\[\]:*?/\\]")
+
+
 def xlsx_kitakar(wb, szeg, terkep, talalatok, tabla, cel):
+    atnevezes = {}
     for s, cellak, tl in zip(szeg, terkep, talalatok):
         for c, ca, cb in cellak:
             belso = [(max(a, ca) - ca, min(b, cb) - ca, k, alap(s[a:b]).strip(" .,:;"))
                      for a, b, k, f, sc in tl if a < cb and b > ca]
             if not belso: continue
-            v = c.value; ki, ut = [], 0
+            v = c[1].title if isinstance(c, tuple) else str(c.value); ki, ut = [], 0
             for a, b, k, kulcs in sorted(belso):
-                ki += [v[ut:a], tabla[(k, kulcs)]["alnev"]]; ut = b
-            c.value = "".join(ki + [v[ut:]])
+                ki += [v[ut:a], helyettesito(tabla[(k, kulcs)])]; ut = b
+            uj = "".join(ki + [v[ut:]])
+            if isinstance(c, tuple):                       # munkalapnév: tiltott karakterek nélkül, max. 31 jel
+                ws = c[1]; uj = _LAPNEV_TILOS.sub("", uj)[:31].strip() or "Munkalap"
+                n, alapnev = 2, uj
+                while uj in wb.sheetnames and uj != ws.title: uj = f"{alapnev[:28]} {n}"; n += 1
+                atnevezes[ws.title] = uj; ws.title = uj
+            else:
+                c.value = uj
+    if atnevezes:                                          # képletekben a régi munkalapnév cseréje
+        for ws in wb.worksheets:
+            for sor in ws.iter_rows():
+                for c in sor:
+                    if isinstance(c.value, str) and c.value.startswith("="):
+                        for regi, uj in atnevezes.items():
+                            c.value = c.value.replace(f"'{regi}'!", f"'{uj}'!").replace(f"{regi}!", f"'{uj}'!")
     try:
         wb.properties.creator = ""; wb.properties.lastModifiedBy = ""
     except Exception:
@@ -267,7 +291,8 @@ def szoveg_olvas(ut):
 
 
 # ---------------------------------------------------------------- lista (belső)
-FORRAS = {"A": "EU-PII modell", "B": "magyar névfelismerő", "R": "szabály", "C": "címke (pl. „név:”)", "T": "továbbterjesztés", "L": "saját lista"}
+FORRAS = {"A": "EU-PII modell", "B": "magyar névfelismerő", "R": "szabály", "C": "címke (pl. „név:”)", "T": "továbbterjesztés", "L": "saját lista",
+          "K": "névkiegészítés (a név utáni nagybetűs szó)"}
 
 
 def lista_html(fajlnev, tabla, megjegyzesek, cel):
