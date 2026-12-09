@@ -1,0 +1,4 @@
+# Ezeket soha nem takarja ki (pl. általános szavak, amelyeket a modell tévesen névnek vél).
+# Soronként egy kifejezés.
+Megrendelő
+Vállalkozó

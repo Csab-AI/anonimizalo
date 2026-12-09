@@ -1,0 +1,17 @@
+# Models are downloaded on first start
+modellek/**/*.onnx
+modellek/**/*.part
+modellek/eu-pii/tokenizer.json
+modellek/hubert-ner/
+
+# Output and working files – may contain real document data
+kimenet/
+_munkajegyzet/
+*_BELSO.html
+.telepitve
+*.zip
+
+# Python
+__pycache__/
+*.pyc
+.venv/

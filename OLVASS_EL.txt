@@ -1,0 +1,60 @@
+ANONIMIZÁLÓ – helyben futó dokumentum-anonimizáló
+==================================================
+
+Használat
+  1. Dupla kattintás: INDITAS.bat
+     Első indításkor feltelepíti a Python-csomagokat, és letölti a Hugging Face-ről a két felismerő modellt
+     (egyszer, kb. 455 MB, internet kell hozzá). Utána internet nélkül is fut.
+  2. Megnyílik a böngészőben: http://127.0.0.1:8765
+  3. Húzd be a dokumentumo(ka)t, pipáld be, mit takarjon ki, „Anonimizálás”.
+  4. Letöltés: <név>_anonim.<kiterjesztés>  +  <név>_..._kitakarasi_lista_BELSO.html
+     (a kimenet a kimenet\ mappába is mentődik)
+
+Mit kezel
+  PDF (szöveges és szkennelt), Word (.docx), Excel (.xlsx/.xlsm), TXT/MD/CSV.
+  A PDF kimenet képalapú: a kitakart szöveg nem nyerhető vissza belőle.
+  Szkennelt PDF-hez a Tesseract kell (keresi: C:\AI\OCR\tesseract, C:\Program Files\Tesseract-OCR,
+  vagy a TESSERACT környezeti változóban megadott útvonal).
+
+Mi van benne
+  Mit                                         Honnan                       Méret    Mire kell
+  ------------------------------------------  ---------------------------  -------  ------------------------------------------
+  EU-PII felismerő modell                     Hugging Face, első indításkor  309 MB  Nevek, cégek, címek, elérhetőségek,
+   (bardsai/eu-pii-anonimization-multilang-v3,                                      azonosítók 24 európai nyelven, magyarul is
+   8 bites ONNX, Apache 2.0)
+  Az EU-PII modell szótára (tokenizer)        Hugging Face, első indításkor   34 MB  A szöveg felbontása a modellnek
+  Magyar névfelismerő                         Hugging Face, első indításkor  111 MB  Magyar személy-, cég- és helynevek
+   (NYTK/named-entity-recognition-nerkor-                                           második modellként
+   hubert-hungarian, huBERT-alapú,
+   8 bites ONNX: daraboscs/nerkor-hubert-
+   hungarian-onnx-int8, Apache 2.0)
+  A magyar modell szótára                     Hugging Face, első indításkor  0,5 MB  Ugyanez a huBERT-hez
+  ONNX Runtime (Microsoft) és Python-csomagok pip, első indításkor            –     A modellek futtatása, PDF/Word/Excel
+   (pypdfium2, OpenCV, openpyxl, python-docx,                                       kezelése, képfeldolgozás, felület
+   FastAPI)
+  Tesseract + magyar nyelvi adat              külön telepítve                 –     Szövegfelismerés szkennelt oldalakon
+
+Hogyan ismer fel – a találatok összeadódnak (amit az egyik forrás nem talál, a másik még kitakarhatja)
+  A  EU-PII modell – név, cég, cím, elérhetőség, azonosítók
+  B  magyar névfelismerő (huBERT) – személy, szervezet, hely
+  R  szabályok – e-mail, telefon, adószám, cégjegyzékszám, bankszámla, IBAN, NÜJ, kamarai szám,
+     hatósági iktatószám, hrsz., „név:/tel:/e-mail:” címkés mezők, OCR-hibás e-mailek
+  T  továbbterjesztés – egy megtalált név minden további előfordulása (1 betű OCR-eltéréssel is)
+  L  saját listák (lásd lent)
+  Kék tintás aláírás és bélyegző kitakarása (szkennelt/színes PDF).
+
+Saját listák (a program mappájában, szövegszerkesztővel)
+  mindig_takard.txt   – pl.  CÉG; Minta Építő Kft   vagy   SZEMÉLY; Kovács Péter
+  soha_ne_takard.txt  – amit a modell tévesen kitakar (pl. Megrendelő)
+
+Amit NEM ismer fel – ezeket nézd át
+  fekete tintás aláírás, fekete-fehér bélyegző, logó, fénykép; Word-ben beágyazott kép, megjegyzés,
+  követett változás, szövegdoboz; Excelben számként tárolt azonosító, képlet, munkalapnév.
+
+Adatvédelem
+  Az első indításkori modell-letöltés után minden a gépen fut, internet nélkül is. A dokumentum
+  semmilyen formában nem megy ki a gépről. A kitakarási lista (BELSO) az eredeti adatokat
+  tartalmazza – ne add tovább.
+
+Licencek: a modellek Apache-2.0; ONNX Runtime (MIT), pypdfium2 (Apache/BSD), OpenCV (Apache-2.0),
+többi csomag MIT/BSD.

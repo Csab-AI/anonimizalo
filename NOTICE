@@ -1,0 +1,21 @@
+Anonimizáló
+Copyright 2026 Csaba Darabos
+
+This product downloads and uses the following third-party models at runtime.
+They are not included in this repository.
+
+1. EU-PII anonymization model
+   bardsai/eu-pii-anonimization-multilang-v3 (Hugging Face), by bards.ai
+   Licensed under the Apache License, Version 2.0.
+
+2. Hungarian named-entity recognition model
+   NYTK/named-entity-recognition-nerkor-hubert-hungarian (Hugging Face),
+   by NYTK (Hungarian Research Centre for Linguistics),
+   fine-tuned from SZTAKI-HLT/hubert-base-cc.
+   Licensed under the Apache License, Version 2.0.
+   Used here as an int8 ONNX export: daraboscs/nerkor-hubert-hungarian-onnx-int8.
+
+Python dependencies (installed separately with pip) keep their own licenses:
+ONNX Runtime (MIT), tokenizers (Apache-2.0), NumPy (BSD), pypdfium2 (Apache-2.0/BSD),
+Pillow (MIT-CMU), OpenCV (Apache-2.0), openpyxl (MIT), python-docx (MIT),
+FastAPI (MIT), Uvicorn (BSD), python-multipart (Apache-2.0).

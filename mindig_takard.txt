@@ -1,0 +1,5 @@
+# Mindig kitakarandó kifejezések, soronként egy. Kategória megadható pontosvesszővel előtte.
+# Példák (a # jel kikapcsolja a sort):
+# CÉG; Minta Építő Kft
+# SZEMÉLY; Kovács Péter
+# CÍM; Minta utca 1

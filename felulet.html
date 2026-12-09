@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="hu"><head><meta charset="utf-8"><title>Anonimizáló</title>
+<style>
+  body{font:15px "Segoe UI",Arial,sans-serif;max-width:760px;margin:32px auto;padding:0 16px;color:#1d2433;background:#f6f7f9}
+  h1{font-size:22px;margin:0 0 4px} .al{color:#5b6475;margin:0 0 20px}
+  .doboz{background:#fff;border:1px solid #dde1e8;border-radius:10px;padding:18px;margin-bottom:16px}
+  #ejt{border:2px dashed #9aa6bb;border-radius:10px;padding:34px;text-align:center;cursor:pointer;background:#fbfcfe}
+  #ejt.ra{border-color:#2f6fde;background:#eef4ff} #lista{margin-top:10px;color:#333}
+  .kat{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px} .kat label{cursor:pointer}
+  button{font:inherit;padding:10px 22px;border:0;border-radius:8px;background:#2f6fde;color:#fff;cursor:pointer}
+  button:disabled{background:#9aa6bb;cursor:default} button.m{background:#e8ebf1;color:#1d2433}
+  #naplo{white-space:pre-wrap;font:13px Consolas,monospace;background:#11151c;color:#cfe3ff;border-radius:8px;padding:12px;max-height:260px;overflow:auto;display:none}
+  #eredm a{display:block;margin:6px 0;color:#2f6fde} .belso{color:#a15c00}
+  .megj{font-size:13px;color:#5b6475}
+  details{margin-top:4px} summary{cursor:pointer;font-weight:600}
+  table{border-collapse:collapse;width:100%;font-size:13px;margin-top:10px} td,th{border-bottom:1px solid #e6e9ef;padding:6px 6px;text-align:left;vertical-align:top}
+  th{color:#5b6475;font-weight:600} td.m{white-space:nowrap}
+</style></head><body>
+<h1>Anonimizáló</h1>
+<p class="al">Helyben fut, a dokumentum nem hagyja el a gépet. PDF (szöveges és szkennelt), Word, Excel, TXT/CSV.</p>
+
+<div class="doboz">
+  <div id="ejt">Húzd ide a dokumentumo(ka)t, vagy kattints a kiválasztáshoz
+    <input id="fajl" type="file" multiple accept=".pdf,.docx,.xlsx,.xlsm,.txt,.md,.csv" hidden></div>
+  <div id="lista"></div>
+</div>
+
+<div class="doboz">
+  <b>Mit takarjon ki?</b>
+  <div class="kat" id="kat" style="margin-top:10px"></div>
+</div>
+
+<div class="doboz">
+  <button id="indit" disabled>Anonimizálás</button>
+  <span id="allapot" class="megj" style="margin-left:12px">Modellek betöltése…</span>
+  <div id="naplo" style="margin-top:14px"></div>
+  <div id="eredm" style="margin-top:12px"></div>
+</div>
+
+
+<div class="doboz megj">
+<details><summary>Mi van benne, és hogyan ismer fel</summary>
+<p>Két felismerő modell dolgozik egymás mellett, és a találataik összeadódnak: amit az egyik nem talál meg, azt a másik még kitakarhatja. Ezt egészítik ki a magyar szabályok, a nevek továbbterjesztése és a saját listák.</p>
+<table>
+<tr><th>Mit</th><th>Honnan</th><th>Méret</th><th>Mire kell</th></tr>
+<tr><td>EU-PII felismerő modell (bardsai/eu-pii-anonimization-multilang-v3, 8 bites ONNX, Apache 2.0)</td><td>Hugging Face, első indításkor</td><td class="m">309 MB</td><td>Nevek, cégek, címek, elérhetőségek és azonosítók felismerése 24 európai nyelven, magyarul is</td></tr>
+<tr><td>Az EU-PII modell szótára (tokenizer)</td><td>Hugging Face, első indításkor</td><td class="m">34 MB</td><td>A szöveg felbontása a modell számára érthető egységekre</td></tr>
+<tr><td>Magyar névfelismerő (NYTK/named-entity-recognition-nerkor-hubert-hungarian, huBERT-alapú, 8 bites ONNX, Apache 2.0)</td><td>a csomagban</td><td class="m">111 MB</td><td>Magyar személy-, cég- és helynevek felismerése második modellként</td></tr>
+<tr><td>A magyar modell szótára</td><td>a csomagban</td><td class="m">0,8 MB</td><td>Ugyanez a huBERT-hez</td></tr>
+<tr><td>ONNX Runtime (Microsoft) és a Python-csomagok (pypdfium2, OpenCV, openpyxl, python-docx, FastAPI)</td><td>pip, első indításkor</td><td class="m">–</td><td>A modellek futtatása, PDF, Word és Excel megnyitása és újraírása, képfeldolgozás, ez a felület</td></tr>
+<tr><td>Tesseract és a magyar nyelvi adat</td><td>külön telepítve</td><td class="m">–</td><td>Szövegfelismerés a szkennelt oldalakon</td></tr>
+<tr><td>Szabályok (a program kódjában)</td><td>a csomagban</td><td class="m">–</td><td>E-mail, telefon, adószám, cégjegyzékszám, bankszámla, IBAN, NÜJ, kamarai szám, iktatószám, hrsz., „név:”/„tel:” mezők, OCR-hibás e-mailek; egy megtalált név minden további előfordulása</td></tr>
+</table>
+<p>A modellek letöltése után minden a gépen fut, internet nélkül is. A dokumentum semmilyen formában nem megy ki a gépről.</p>
+</details>
+</div>
+
+<p class="megj">A kitakarási lista (<span class="belso">BELSŐ</span>) az eredeti adatokat tartalmazza: ezt ne add tovább.
+Saját kifejezések: <code>mindig_takard.txt</code>, kivételek: <code>soha_ne_takard.txt</code> a program mappájában.</p>
+
+<script>
+const $ = s => document.querySelector(s);
+let fajlok = [], kesz = false;
+async function kategoriak(){
+  const r = await (await fetch('/kategoriak')).json();
+  if(!$('#kat').children.length)
+    $('#kat').innerHTML = r.kategoriak.map(k => `<label><input type="checkbox" value="${k.kod}" ${k.be?'checked':''}> ${k.nev}</label>`).join('');
+  kesz = r.kesz;
+  $('#allapot').textContent = r.hiba ? ('HIBA: ' + r.hiba) : (kesz ? 'Kész az indításra.' : (r.uzenet || 'Modellek betöltése…'));
+  frissit();
+  if(!kesz && !r.hiba) setTimeout(kategoriak, 1500);
+}
+function frissit(){
+  $('#lista').innerHTML = fajlok.map(f => '• ' + f.name).join('<br>');
+  $('#indit').disabled = !(fajlok.length && kesz);
+}
+const ejt = $('#ejt');
+ejt.onclick = () => $('#fajl').click();
+$('#fajl').onchange = e => { fajlok = [...e.target.files]; frissit(); };
+ejt.ondragover = e => { e.preventDefault(); ejt.classList.add('ra'); };
+ejt.ondragleave = () => ejt.classList.remove('ra');
+ejt.ondrop = e => { e.preventDefault(); ejt.classList.remove('ra'); fajlok = [...e.dataTransfer.files]; frissit(); };
+
+$('#indit').onclick = async () => {
+  const fd = new FormData();
+  fajlok.forEach(f => fd.append('fajlok', f));
+  fd.append('kategoriak', [...document.querySelectorAll('#kat input:checked')].map(x => x.value).join(','));
+  $('#indit').disabled = true; $('#eredm').innerHTML = ''; $('#naplo').style.display = 'block'; $('#naplo').textContent = '';
+  $('#allapot').textContent = 'Dolgozom…';
+  const { id } = await (await fetch('/feldolgoz', { method: 'POST', body: fd })).json();
+  const lep = async () => {
+    const a = await (await fetch('/allapot/' + id)).json();
+    $('#naplo').textContent = a.naplo.join('\n'); $('#naplo').scrollTop = 1e9;
+    if(!a.kesz) return setTimeout(lep, 1000);
+    $('#allapot').textContent = 'Kész.';
+    $('#eredm').innerHTML = a.fajlok.map(f => `<a href="/letolt/${id}/${encodeURIComponent(f)}" ${f.includes('BELSO')?'class="belso"':''}>${f}</a>`).join('')
+      + `<button class="m" style="margin-top:8px" onclick="fetch('/mappa/${id}',{method:'POST'})">Kimeneti mappa megnyitása</button>`;
+    fajlok = []; frissit();
+  };
+  lep();
+};
+kategoriak();
+</script>
+</body></html>
