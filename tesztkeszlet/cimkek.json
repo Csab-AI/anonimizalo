@@ -1,0 +1,571 @@
+{
+ "fajlok": [
+  {
+   "dok": "01_szerzodes",
+   "fajl": "01_szerzodes.docx",
+   "tipus": "docx"
+  },
+  {
+   "dok": "02_jegyzokonyv",
+   "fajl": "02_jegyzokonyv.pdf",
+   "tipus": "pdf"
+  },
+  {
+   "dok": "03_ajanlat",
+   "fajl": "03_ajanlat.pdf",
+   "tipus": "pdf"
+  },
+  {
+   "dok": "04_oneletrajz",
+   "fajl": "04_oneletrajz.docx",
+   "tipus": "docx"
+  },
+  {
+   "dok": "05_email",
+   "fajl": "05_email.txt",
+   "tipus": "txt"
+  },
+  {
+   "dok": "06_koltsegvetes",
+   "fajl": "06_koltsegvetes.xlsx",
+   "tipus": "xlsx"
+  },
+  {
+   "dok": "07_szkennelt_level",
+   "fajl": "07_szkennelt_level.pdf",
+   "tipus": "szkennelt"
+  }
+ ],
+ "cimkek": [
+  {
+   "dok": "01_szerzodes",
+   "kategoria": "CÉG",
+   "entitas": "C1",
+   "szoveg": "Alfa Építő Kft."
+  },
+  {
+   "dok": "01_szerzodes",
+   "kategoria": "CÍM",
+   "entitas": "A9",
+   "szoveg": "Tiszafüred, Kertész köz 4."
+  },
+  {
+   "dok": "01_szerzodes",
+   "kategoria": "CÉG",
+   "entitas": "C1",
+   "szoveg": "Alfa Építő Kft."
+  },
+  {
+   "dok": "01_szerzodes",
+   "kategoria": "CÍM",
+   "entitas": "A1",
+   "szoveg": "4024 Debrecen, Minta utca 12."
+  },
+  {
+   "dok": "01_szerzodes",
+   "kategoria": "AZONOSÍTÓ",
+   "entitas": "I1",
+   "szoveg": "12345676-2-09"
+  },
+  {
+   "dok": "01_szerzodes",
+   "kategoria": "AZONOSÍTÓ",
+   "entitas": "I2",
+   "szoveg": "09-09-123456"
+  },
+  {
+   "dok": "01_szerzodes",
+   "kategoria": "SZEMÉLY",
+   "entitas": "P1",
+   "szoveg": "Szabó Anna"
+  },
+  {
+   "dok": "01_szerzodes",
+   "kategoria": "CÉG",
+   "entitas": "C2",
+   "szoveg": "Béta Generál Zrt."
+  },
+  {
+   "dok": "01_szerzodes",
+   "kategoria": "CÍM",
+   "entitas": "A2",
+   "szoveg": "1134 Budapest, Próba út 7/B."
+  },
+  {
+   "dok": "01_szerzodes",
+   "kategoria": "AZONOSÍTÓ",
+   "entitas": "I3",
+   "szoveg": "87654323-2-41"
+  },
+  {
+   "dok": "01_szerzodes",
+   "kategoria": "AZONOSÍTÓ",
+   "entitas": "I4",
+   "szoveg": "11773016-12345678-00000000"
+  },
+  {
+   "dok": "01_szerzodes",
+   "kategoria": "SZEMÉLY",
+   "entitas": "P2",
+   "szoveg": "Kovács Péter"
+  },
+  {
+   "dok": "01_szerzodes",
+   "kategoria": "CÍM",
+   "entitas": "A3",
+   "szoveg": "Hajdúnánás, 2215/4 hrsz."
+  },
+  {
+   "dok": "01_szerzodes",
+   "kategoria": "SZEMÉLY",
+   "entitas": "P2",
+   "szoveg": "Kovács Péter"
+  },
+  {
+   "dok": "01_szerzodes",
+   "kategoria": "SZEMÉLY",
+   "entitas": "P2",
+   "szoveg": "Kovács Pétert"
+  },
+  {
+   "dok": "01_szerzodes",
+   "kategoria": "SZEMÉLY",
+   "entitas": "P3",
+   "szoveg": "Molnár Gábor"
+  },
+  {
+   "dok": "01_szerzodes",
+   "kategoria": "AZONOSÍTÓ",
+   "entitas": "I13",
+   "szoveg": "MV-É 09-12345"
+  },
+  {
+   "dok": "01_szerzodes",
+   "kategoria": "SZEMÉLY",
+   "entitas": "P2",
+   "szoveg": "Kovács Péternek"
+  },
+  {
+   "dok": "01_szerzodes",
+   "kategoria": "SZEMÉLY",
+   "entitas": "P1",
+   "szoveg": "Szabó Annával"
+  },
+  {
+   "dok": "01_szerzodes",
+   "kategoria": "SZEMÉLY",
+   "entitas": "P1",
+   "szoveg": "Szabó Anna"
+  },
+  {
+   "dok": "01_szerzodes",
+   "kategoria": "ELÉRHETŐSÉG",
+   "entitas": "E1",
+   "szoveg": "+36 30 123 4567"
+  },
+  {
+   "dok": "01_szerzodes",
+   "kategoria": "ELÉRHETŐSÉG",
+   "entitas": "E2",
+   "szoveg": "szabo.anna@alfaepito.hu"
+  },
+  {
+   "dok": "01_szerzodes",
+   "kategoria": "SZEMÉLY",
+   "entitas": "P2",
+   "szoveg": "Kovács Péter"
+  },
+  {
+   "dok": "01_szerzodes",
+   "kategoria": "ELÉRHETŐSÉG",
+   "entitas": "E3",
+   "szoveg": "06-20-987-6543"
+  },
+  {
+   "dok": "01_szerzodes",
+   "kategoria": "ELÉRHETŐSÉG",
+   "entitas": "E4",
+   "szoveg": "kovacs.p@betagen.hu"
+  },
+  {
+   "dok": "01_szerzodes",
+   "kategoria": "SZEMÉLY",
+   "entitas": "P4",
+   "szoveg": "dr. Takács Eszter"
+  },
+  {
+   "dok": "01_szerzodes",
+   "kategoria": "ELÉRHETŐSÉG",
+   "entitas": "E5",
+   "szoveg": "+36 70 555 1234"
+  },
+  {
+   "dok": "01_szerzodes",
+   "kategoria": "ELÉRHETŐSÉG",
+   "entitas": "E6",
+   "szoveg": "takacs.eszter@pelda-me.hu"
+  },
+  {
+   "dok": "02_jegyzokonyv",
+   "kategoria": "CÍM",
+   "entitas": "A3",
+   "szoveg": "Hajdúnánás, 2215/4 hrsz."
+  },
+  {
+   "dok": "02_jegyzokonyv",
+   "kategoria": "SZEMÉLY",
+   "entitas": "P2",
+   "szoveg": "Kovács Péter"
+  },
+  {
+   "dok": "02_jegyzokonyv",
+   "kategoria": "CÉG",
+   "entitas": "C2",
+   "szoveg": "Béta Generál Zrt."
+  },
+  {
+   "dok": "02_jegyzokonyv",
+   "kategoria": "SZEMÉLY",
+   "entitas": "P3",
+   "szoveg": "Molnár Gábor"
+  },
+  {
+   "dok": "02_jegyzokonyv",
+   "kategoria": "SZEMÉLY",
+   "entitas": "P4",
+   "szoveg": "dr. Takács Eszter"
+  },
+  {
+   "dok": "02_jegyzokonyv",
+   "kategoria": "SZEMÉLY",
+   "entitas": "P5",
+   "szoveg": "Horváth-Nagy Réka"
+  },
+  {
+   "dok": "02_jegyzokonyv",
+   "kategoria": "CÉG",
+   "entitas": "C3",
+   "szoveg": "Gamma Gépészet Bt."
+  },
+  {
+   "dok": "02_jegyzokonyv",
+   "kategoria": "SZEMÉLY",
+   "entitas": "P5",
+   "szoveg": "Horváth-Nagy Réka"
+  },
+  {
+   "dok": "02_jegyzokonyv",
+   "kategoria": "SZEMÉLY",
+   "entitas": "P3",
+   "szoveg": "Molnár Gáborral"
+  },
+  {
+   "dok": "02_jegyzokonyv",
+   "kategoria": "SZEMÉLY",
+   "entitas": "P2",
+   "szoveg": "Kovácsék"
+  },
+  {
+   "dok": "02_jegyzokonyv",
+   "kategoria": "SZEMÉLY",
+   "entitas": "P6",
+   "szoveg": "K. P."
+  },
+  {
+   "dok": "02_jegyzokonyv",
+   "kategoria": "CÉG",
+   "entitas": "C1",
+   "szoveg": "Alfa Építő Kft."
+  },
+  {
+   "dok": "02_jegyzokonyv",
+   "kategoria": "SZEMÉLY",
+   "entitas": "P7",
+   "szoveg": "Fekete Lilla"
+  },
+  {
+   "dok": "02_jegyzokonyv",
+   "kategoria": "ELÉRHETŐSÉG",
+   "entitas": "E7",
+   "szoveg": "+36 30 444 2211"
+  },
+  {
+   "dok": "03_ajanlat",
+   "kategoria": "CÉG",
+   "entitas": "C3",
+   "szoveg": "Gamma Gépészet Bt."
+  },
+  {
+   "dok": "03_ajanlat",
+   "kategoria": "CÍM",
+   "entitas": "A4",
+   "szoveg": "4400 Nyíregyháza, Tavasz utca 3."
+  },
+  {
+   "dok": "03_ajanlat",
+   "kategoria": "AZONOSÍTÓ",
+   "entitas": "I5",
+   "szoveg": "23456787-1-15"
+  },
+  {
+   "dok": "03_ajanlat",
+   "kategoria": "AZONOSÍTÓ",
+   "entitas": "I6",
+   "szoveg": "15-06-987654"
+  },
+  {
+   "dok": "03_ajanlat",
+   "kategoria": "AZONOSÍTÓ",
+   "entitas": "I7",
+   "szoveg": "HU42 1177 3016 1111 1018 0000 0000"
+  },
+  {
+   "dok": "03_ajanlat",
+   "kategoria": "SZEMÉLY",
+   "entitas": "P5",
+   "szoveg": "Horváth-Nagy Réka"
+  },
+  {
+   "dok": "03_ajanlat",
+   "kategoria": "ELÉRHETŐSÉG",
+   "entitas": "E8",
+   "szoveg": "reka.hn@gammagepeszet.hu"
+  },
+  {
+   "dok": "03_ajanlat",
+   "kategoria": "SZEMÉLY",
+   "entitas": "P5",
+   "szoveg": "Horváth-Nagy Rékának"
+  },
+  {
+   "dok": "04_oneletrajz",
+   "kategoria": "SZEMÉLY",
+   "entitas": "P8",
+   "szoveg": "Varga Bence"
+  },
+  {
+   "dok": "04_oneletrajz",
+   "kategoria": "CÍM",
+   "entitas": "A5",
+   "szoveg": "4031 Debrecen, Fenyő utca 21. 3/9."
+  },
+  {
+   "dok": "04_oneletrajz",
+   "kategoria": "ELÉRHETŐSÉG",
+   "entitas": "E9",
+   "szoveg": "06 30 222 3344"
+  },
+  {
+   "dok": "04_oneletrajz",
+   "kategoria": "ELÉRHETŐSÉG",
+   "entitas": "E10",
+   "szoveg": "varga.bence88@pelda.hu"
+  },
+  {
+   "dok": "04_oneletrajz",
+   "kategoria": "AZONOSÍTÓ",
+   "entitas": "I8",
+   "szoveg": "1988. 04. 12."
+  },
+  {
+   "dok": "04_oneletrajz",
+   "kategoria": "AZONOSÍTÓ",
+   "entitas": "I9",
+   "szoveg": "8412345673"
+  },
+  {
+   "dok": "04_oneletrajz",
+   "kategoria": "AZONOSÍTÓ",
+   "entitas": "I10",
+   "szoveg": "123 456 788"
+  },
+  {
+   "dok": "04_oneletrajz",
+   "kategoria": "CÉG",
+   "entitas": "C2",
+   "szoveg": "Béta Generál Zrt."
+  },
+  {
+   "dok": "04_oneletrajz",
+   "kategoria": "CÉG",
+   "entitas": "C4",
+   "szoveg": "Delta Tervező Kft."
+  },
+  {
+   "dok": "04_oneletrajz",
+   "kategoria": "CÍM",
+   "entitas": "A6",
+   "szoveg": "Szeged"
+  },
+  {
+   "dok": "04_oneletrajz",
+   "kategoria": "SZEMÉLY",
+   "entitas": "P2",
+   "szoveg": "Kovács Péter"
+  },
+  {
+   "dok": "04_oneletrajz",
+   "kategoria": "ELÉRHETŐSÉG",
+   "entitas": "E4",
+   "szoveg": "kovacs.p@betagen.hu"
+  },
+  {
+   "dok": "05_email",
+   "kategoria": "SZEMÉLY",
+   "entitas": "P1",
+   "szoveg": "Szabó Anna"
+  },
+  {
+   "dok": "05_email",
+   "kategoria": "ELÉRHETŐSÉG",
+   "entitas": "E2",
+   "szoveg": "szabo.anna@alfaepito.hu"
+  },
+  {
+   "dok": "05_email",
+   "kategoria": "SZEMÉLY",
+   "entitas": "P2",
+   "szoveg": "Kovács Péter"
+  },
+  {
+   "dok": "05_email",
+   "kategoria": "ELÉRHETŐSÉG",
+   "entitas": "E4",
+   "szoveg": "kovacs.p@betagen.hu"
+  },
+  {
+   "dok": "05_email",
+   "kategoria": "SZEMÉLY",
+   "entitas": "P3",
+   "szoveg": "Molnár Gábortól"
+  },
+  {
+   "dok": "05_email",
+   "kategoria": "SZEMÉLY",
+   "entitas": "P9",
+   "szoveg": "Kovácsné"
+  },
+  {
+   "dok": "05_email",
+   "kategoria": "AZONOSÍTÓ",
+   "entitas": "I11",
+   "szoveg": "1177301612345678"
+  },
+  {
+   "dok": "05_email",
+   "kategoria": "CÍM",
+   "entitas": "A7",
+   "szoveg": "Petőfi tér 2."
+  },
+  {
+   "dok": "05_email",
+   "kategoria": "ELÉRHETŐSÉG",
+   "entitas": "E11",
+   "szoveg": "30/123-4567"
+  },
+  {
+   "dok": "05_email",
+   "kategoria": "SZEMÉLY",
+   "entitas": "P1",
+   "szoveg": "Szabó"
+  },
+  {
+   "dok": "05_email",
+   "kategoria": "SZEMÉLY",
+   "entitas": "P1",
+   "szoveg": "Anna"
+  },
+  {
+   "dok": "05_email",
+   "kategoria": "SZEMÉLY",
+   "entitas": "P2",
+   "szoveg": "Kovács Péter"
+  },
+  {
+   "dok": "05_email",
+   "kategoria": "SZEMÉLY",
+   "entitas": "P10",
+   "szoveg": "Nagy\nIstván"
+  },
+  {
+   "dok": "06_koltsegvetes",
+   "kategoria": "CÉG",
+   "entitas": "C2",
+   "szoveg": "Béta Generál",
+   "hely": "munkalapnév"
+  },
+  {
+   "dok": "06_koltsegvetes",
+   "kategoria": "SZEMÉLY",
+   "entitas": "P3",
+   "szoveg": "Molnár Gábor"
+  },
+  {
+   "dok": "06_koltsegvetes",
+   "kategoria": "CÉG",
+   "entitas": "C5",
+   "szoveg": "Epszilon Acél Kft."
+  },
+  {
+   "dok": "06_koltsegvetes",
+   "kategoria": "CÉG",
+   "entitas": "C2",
+   "szoveg": "Béta Generál Zrt."
+  },
+  {
+   "dok": "06_koltsegvetes",
+   "kategoria": "AZONOSÍTÓ",
+   "entitas": "I12",
+   "szoveg": "87654323241",
+   "hely": "számcella"
+  },
+  {
+   "dok": "06_koltsegvetes",
+   "kategoria": "SZEMÉLY",
+   "entitas": "P2",
+   "szoveg": "Kovács Péter"
+  },
+  {
+   "dok": "06_koltsegvetes",
+   "kategoria": "ELÉRHETŐSÉG",
+   "entitas": "E3",
+   "szoveg": "06-20-987-6543"
+  },
+  {
+   "dok": "07_szkennelt_level",
+   "kategoria": "CÉG",
+   "entitas": "C6",
+   "szoveg": "Omega Ingatlan Kft."
+  },
+  {
+   "dok": "07_szkennelt_level",
+   "kategoria": "CÍM",
+   "entitas": "A8",
+   "szoveg": "4026 Debrecen, Rózsa köz 5."
+  },
+  {
+   "dok": "07_szkennelt_level",
+   "kategoria": "SZEMÉLY",
+   "entitas": "P11",
+   "szoveg": "Lakatos Zoltán"
+  },
+  {
+   "dok": "07_szkennelt_level",
+   "kategoria": "CÍM",
+   "entitas": "A3",
+   "szoveg": "Hajdúnánás, 2215/4 hrsz."
+  },
+  {
+   "dok": "07_szkennelt_level",
+   "kategoria": "SZEMÉLY",
+   "entitas": "P12",
+   "szoveg": "Balogh Henrietta"
+  },
+  {
+   "dok": "07_szkennelt_level",
+   "kategoria": "ELÉRHETŐSÉG",
+   "entitas": "E12",
+   "szoveg": "+36 52 123 456"
+  }
+ ]
+}

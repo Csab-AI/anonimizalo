@@ -1,0 +1,118 @@
+{
+ "datum": "2026-12-09 09:02",
+ "modell_betoltes_s": 3.1,
+ "cimkek": 86,
+ "kiszivargott": 1,
+ "kategoriak": {
+  "CÉG": {
+   "ossz": 12,
+   "kiszivargott": 0,
+   "felismeres_%": 100.0
+  },
+  "CÍM": {
+   "ossz": 11,
+   "kiszivargott": 0,
+   "felismeres_%": 100.0
+  },
+  "AZONOSÍTÓ": {
+   "ossz": 12,
+   "kiszivargott": 1,
+   "felismeres_%": 91.7
+  },
+  "SZEMÉLY": {
+   "ossz": 35,
+   "kiszivargott": 0,
+   "felismeres_%": 100.0
+  },
+  "ELÉRHETŐSÉG": {
+   "ossz": 16,
+   "kiszivargott": 0,
+   "felismeres_%": 100.0
+  }
+ },
+ "teves_talalat": {
+  "db": 1,
+  "kitakart_elem": 85,
+  "arany_%": 1.2
+ },
+ "kovetkezetesseg": {
+  "tobbalaku_szemely": 6,
+  "egy_alnev": 2,
+  "hibas": [
+   "01_szerzodes/P1: Szabó Anna→[SZEMÉLY-1] | Szabó Annával→[SZEMÉLY-6] | Szabó Anna→[SZEMÉLY-1]",
+   "01_szerzodes/P2: Kovács Péter→[SZEMÉLY-2] | Kovács Péter→[SZEMÉLY-2] | Kovács Pétert→[SZEMÉLY-3] | Kovács Péternek→[SZEMÉLY-5] | Kovács Péter→[SZEMÉLY-2]",
+   "02_jegyzokonyv/P2: Kovács Péter→[SZEMÉLY-1] | Kovácsék→[SZEMÉLY-8]",
+   "03_ajanlat/P5: Horváth-Nagy Réka→[SZEMÉLY-1] | Horváth-Nagy Rékának→[SZEMÉLY-2]"
+  ]
+ },
+ "ismert_hianyossagok": [
+  {
+   "dok": "06_koltsegvetes",
+   "hely": "munkalapnév",
+   "szoveg": "Béta Generál",
+   "kiszivargott": true
+  },
+  {
+   "dok": "06_koltsegvetes",
+   "hely": "számcella",
+   "szoveg": "87654323241",
+   "kiszivargott": true
+  }
+ ],
+ "kiszivargott_reszletek": [
+  "04_oneletrajz: [AZONOSÍTÓ] '123 456 788'"
+ ],
+ "dokumentumok": [
+  {
+   "dok": "01_szerzodes",
+   "tipus": "docx",
+   "ido_s": 1.4,
+   "kitakart_elem": 26,
+   "teves": [
+    "2026/118"
+   ]
+  },
+  {
+   "dok": "02_jegyzokonyv",
+   "tipus": "pdf",
+   "ido_s": 0.7,
+   "kitakart_elem": 16,
+   "teves": []
+  },
+  {
+   "dok": "03_ajanlat",
+   "tipus": "pdf",
+   "ido_s": 0.4,
+   "kitakart_elem": 8,
+   "teves": []
+  },
+  {
+   "dok": "04_oneletrajz",
+   "tipus": "docx",
+   "ido_s": 0.5,
+   "kitakart_elem": 11,
+   "teves": []
+  },
+  {
+   "dok": "05_email",
+   "tipus": "txt",
+   "ido_s": 0.4,
+   "kitakart_elem": 12,
+   "teves": []
+  },
+  {
+   "dok": "06_koltsegvetes",
+   "tipus": "xlsx",
+   "ido_s": 0.5,
+   "kitakart_elem": 5,
+   "teves": []
+  },
+  {
+   "dok": "07_szkennelt_level",
+   "tipus": "szkennelt",
+   "ido_s": 2.7,
+   "kitakart_elem": 7,
+   "teves": []
+  }
+ ]
+}
