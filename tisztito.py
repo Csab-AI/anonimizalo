@@ -26,6 +26,7 @@ NS = {"w": W}
 KEP_KIT = (".jpg", ".jpeg", ".png", ".tif", ".tiff", ".bmp", ".webp", ".gif")
 EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 SEMLEGES_EMAIL = "anonim@example.invalid"
+MAX_KICSOMAGOLT = 200 * 1024 * 1024
 
 
 def _w(tag): return f"{{{W}}}{tag}"
@@ -37,6 +38,8 @@ class Csomag:
 
     def __init__(self, ut):
         with zipfile.ZipFile(ut) as z:
+            if sum(i.file_size for i in z.infolist()) > MAX_KICSOMAGOLT:
+                raise ValueError("A fájl kicsomagolva túl nagy (200 MB felett) – nem dolgozzuk fel.")
             self.infok = {i.filename: i for i in z.infolist()}
             self.reszek = {n: z.read(n) for n in z.namelist()}
 
@@ -276,6 +279,11 @@ def docx_extra_szovegek(ut):
     for n in [x for x in cs.reszek if re.fullmatch(WORD_RAJZ, x)]:
         el = cs.xml(n)
         ki += [x.text for x in el.iter() if isinstance(x.tag, str) and etree.QName(x).localname in ("t", "v") and x.text]
+    if cs.van("word/styles.xml"):                            # csak az egyéni stílusok neve
+        for st in cs.xml("word/styles.xml").iter(_w("style")):
+            if st.get(_w("customStyle")) in ("1", "true"):
+                nm = st.find(_w("name"))
+                if nm is not None and nm.get(_w("val")): ki.append(nm.get(_w("val")))
     return [re.sub(r"[_]+", " ", x) for x in ki if x and x.strip()]
 
 
@@ -411,6 +419,19 @@ def docx_utofeldolgoz(ut, jelentes, csere_szoveg):
             if isinstance(x.tag, str) and etree.QName(x).localname == "docId":
                 x.getparent().remove(x); valt = True
         if valt: cs.ir("word/settings.xml", el); jelentes.append("Eltávolítva: dokumentumazonosító (docId)")
+    rs = 0                                                   # szerkesztési azonosítók (rsid) az összes részben
+    for n in [x for x in cs.reszek if re.fullmatch(WORD_TORZS + r"|word/(styles|numbering)\.xml", x)]:
+        el = cs.xml(n); valt = False
+        for x in el.iter():
+            for a_ in [a_ for a_ in x.attrib if "rsid" in a_.lower()]:
+                del x.attrib[a_]; valt = True; rs += 1
+        if valt: cs.ir(n, el)
+    if cs.van("word/styles.xml"):                            # egyéni stílusnevekben lévő név
+        el = cs.xml("word/styles.xml"); valt = 0
+        for x in el.iter(_w("name"), _w("aliases")):
+            v = x.get(_w("val"), ""); uj = csere_szoveg(v)
+            if uj != v: x.set(_w("val"), uj); valt += 1
+        if valt: cs.ir("word/styles.xml", el); jelentes.append(f"Anonimizálva: stílusnév – {valt} db")
     _docx_extra_csere(cs, csere_szoveg, jelentes)
     _kivagott_kepek(cs, jelentes)
     for k, v in db.items(): jelentes.append(f"Anonimizálva / eltávolítva: {k} – {v} db")

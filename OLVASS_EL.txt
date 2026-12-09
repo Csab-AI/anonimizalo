@@ -1,6 +1,10 @@
 ANONIMIZÁLÓ – helyben futó dokumentum-anonimizáló
 ==================================================
 
+FONTOS: korai változat. A kimenetet továbbadás előtt mindig nézd át – egyetlen automatikus eszköz
+sem talál meg mindent. A „különleges adat” (egészség, vallás stb.) felismerése kísérleti, alapból
+ki van kapcsolva: az ilyen adatokat kézzel takard ki.
+
 Használat
   1. Dupla kattintás: INDITAS.bat
      Első indításkor feltelepíti a Python-csomagokat, és letölti a Hugging Face-ről a két felismerő modellt
@@ -8,7 +12,8 @@ Használat
   2. Megnyílik a böngészőben: http://127.0.0.1:8765
   3. Húzd be a dokumentumo(ka)t, pipáld be, mit takarjon ki, „Anonimizálás”.
   4. Letöltés: <név>_anonim.<kiterjesztés>  +  <név>_..._kitakarasi_lista_BELSO.html
-     (a kimenet a kimenet\ mappába is mentődik)
+     (a kimenet a kimenet\ mappába is mentődik; a BELSO lista külön, BELSO_ne_add_tovabb almappába.
+      A feltöltött eredeti fájl a feldolgozás után törlődik.)
 
 Mit kezel
   PDF (szöveges és szkennelt), Word (.docx), Excel (.xlsx/.xlsm), kép (JPG, PNG, TIFF, BMP, WebP), TXT/MD/CSV.
@@ -25,8 +30,10 @@ Mit kezel
   Régi formátum (.doc, .xls, .rtf, .odt, .ods): LibreOffice-szal (ha telepítve van) alakítja át.
   Minden eltávolítás a belső listában szerepel.
   A PDF kimenet képalapú: a kitakart szöveg nem nyerhető vissza belőle.
-  Szkennelt PDF-hez a Tesseract kell (keresi: C:\AI\OCR\tesseract, C:\Program Files\Tesseract-OCR,
-  vagy a TESSERACT környezeti változóban megadott útvonal).
+  A Tesseract szkennelt PDF-hez és képhez kell, de minden PDF-hez erősen ajánlott: a program a kitakart
+  oldalt visszaolvassa, és ami még olvasható, azt újra kitakarja. Keresi: a TESSERACT környezeti
+  változóban, a program mappájában lévő tesseract_utvonal.txt fájlban megadott helyen,
+  a C:\Program Files\Tesseract-OCR mappában és a PATH-on.
 
 Mi van benne
   Mit                                         Honnan                       Méret    Mire kell

@@ -1,17 +1,18 @@
 """Egy fájl teljes útja: beolvasás → rejtett adatok előkészítése → felismerés → kitakarás → rejtett adatok
-tisztítása → kitakarási lista. A kimeneti fájl neve is anonimizált."""
-import os, re, shutil, subprocess, tempfile
+tisztítása → a kimenet visszaolvasása (ellenőrzés) → kitakarási lista. A kimeneti fájl neve is anonimizált."""
+import os, re, shutil, subprocess, tempfile, zipfile
 
 import dokumentumok as D
 import tisztito as T
 from motor import ALTALANOS_A, Motor, alap, helyettesito
 
 
-def szoveg_csere(tabla, x, szavankent=False):
-    """Tetszőleges szövegben (fájlnév, mezőkód, hivatkozás) a dokumentumban már kitakart adatok cseréje.
-    Ékezet- és kisbetű-független; a szóközt aláhúzás vagy pont is helyettesítheti (Kovacs_Peter).
-    szavankent: a név- és cégnevek egyes szavai is (pl. fájlnévben csak „Omega”)."""
-    if not x: return x
+# ---------------------------------------------------------------- ismert adatok keresése tetszőleges szövegben
+def ismert_keres(tabla, x, szavankent=False):
+    """A táblában lévő (már kitakart) adatok előfordulásai egy szövegben: [(a, b, helyettesítő)].
+    Ékezet- és kisbetű-független; a szóközt aláhúzás, pont vagy sortörés is helyettesítheti (Kovacs_Peter).
+    szavankent: a név- és cégnevek egyes nagybetűs szavai is (pl. fájlnévben csak „Omega”)."""
+    if not x: return []
     parok = {}
     for e in tabla.values():
         h = helyettesito(dict(e, rag=""))
@@ -27,31 +28,41 @@ def szoveg_csere(tabla, x, szavankent=False):
         for m in re.finditer(rx, xa):
             if not any(m.start() < b and m.end() > a for a, b, _ in talalat):
                 talalat.append((m.start(), m.end(), parok[v]))
-    for a, b, h in sorted(talalat, reverse=True):
+    return sorted(talalat)
+
+
+def szoveg_csere(tabla, x, szavankent=False):
+    """Fájlnévben, mezőkódban, hivatkozásban, képletben a dokumentumban már kitakart adatok cseréje."""
+    for a, b, h in reversed(ismert_keres(tabla, x, szavankent)):
         x = x[:a] + h + x[b:]
     return x
 
 
 def _fajlnev(motor, nev, tabla, kategoriak):
     """A kimeneti fájl neve: a dokumentumban talált adatok (és szavaik) kicserélve, valamint a fájlnévben
-    talált személynevek, elérhetőségek és azonosítók. Cég- és helyneveket a fájlnévben nem keresünk a modellel,
-    mert a rövid, tagolatlan nevekben (pl. „09 Omega költségkeret”) sok a téves találat."""
+    talált személynevek és a szabállyal felismert adatok. Cég-, helynevet és azonosítót a fájlnévben a modellel
+    nem keresünk, mert a rövid, tagolatlan nevekben sok a téves találat."""
     szoveg = nev.replace("_", " ")
     fogad = {"SZEMÉLY", "ELÉRHETŐSÉG", "AZONOSÍTÓ"} & set(kategoriak)
-    tal = [j for j in motor.felismer(szoveg, fogad)[0] if "R" in j[3] or j[4] >= 0.8]
+    tal = [j for j in motor.felismer(szoveg, fogad)[0] if "R" in j[3] or (j[2] == "SZEMÉLY" and j[4] >= 0.8)]
     ki, ut = [], 0
     for a, b, k, f, sc in tal:
-        kulcs = (k, alap(szoveg[a:b]).strip(" .,:;"))
-        if kulcs not in tabla:
-            n = len({e["alnev"] for e in tabla.values() if e["kategoria"] == k}) + 1
-            tabla[kulcs] = {"alnev": f"[{k}-{n}]", "rag": "", "alap": kulcs[1], "kategoria": k,
-                            "eredeti": szoveg[a:b], "forras": {"F"}, "db": 1, "min_pont": sc}
-        ki += [szoveg[ut:a], helyettesito(dict(tabla[kulcs], rag=""))]; ut = b
+        e = Motor.tabla_bovit(tabla, k, szoveg[a:b], "F", sc)
+        ki += [szoveg[ut:a], helyettesito(dict(e, rag=""))]; ut = b
     uj = "".join(ki + [szoveg[ut:]])
     uj = szoveg_csere(tabla, uj, szavankent=True).replace(" ", "_")
     return re.sub(r'[<>:"/\\|?*\x00-\x1f]', "", uj).strip("._") or "dokumentum"
 
 
+def _egyedi(ut):
+    """Nem ír felül meglévő kimenetet: név, név_2, név_3 …"""
+    if not os.path.exists(ut): return ut
+    alapn, kit = os.path.splitext(ut); n = 2
+    while os.path.exists(f"{alapn}_{n}{kit}"): n += 1
+    return f"{alapn}_{n}{kit}"
+
+
+# ---------------------------------------------------------------- régi formátumok
 REGI = {".doc": "docx", ".rtf": "docx", ".odt": "docx", ".xls": "xlsx", ".ods": "xlsx"}
 
 
@@ -81,99 +92,191 @@ def regi_atalakit(ut, mappa, naplo):
     return cel
 
 
+# ---------------------------------------------------------------- kimenet visszaolvasása (PDF)
+def _fedo_maszk(meret, dobozok, lepes=4, tagitas=3):
+    import numpy as np
+    W, H = meret
+    m = np.zeros((H // lepes + 2, W // lepes + 2), dtype=bool)
+    for x0, y0, x1, y1 in dobozok:
+        m[max(0, int(y0 - tagitas)) // lepes:int(y1 + tagitas) // lepes + 1,
+          max(0, int(x0 - tagitas)) // lepes:int(x1 + tagitas) // lepes + 1] = True
+    return m
+
+
+def _oldal_ellenorzes(motor, o, kep, takart, tabla, kategoriak):
+    """A kitakart oldalkép visszaolvasása szövegfelismeréssel.
+    1) Ha a táblában szereplő adat még olvasható, kitakarja (pl. rossz helyre került doboz).
+    2) Szöveges oldalon a szövegrétegben nem szereplő szöveget (kép, körvonalazott betű) felismerteti.
+    Visszaad: (utólag kitakart ismert adat db, új találat db) vagy None, ha nincs Tesseract."""
+    from PIL import ImageDraw
+    r = D.kep_ocr(kep)
+    if r is None: return None
+    sz, dob = r
+    d = ImageDraw.Draw(kep); maradt = uj = 0
+    def takar(a, b, felirat):
+        for x0, y0, x1, y1 in D._sor_dobozok(dob, a, b):
+            d.rectangle([x0 - 2, y0 - 2, x1 + 2, y1 + 2], fill="black")
+            D._felirat(d, x0 - 2, y0 - 2, x1 + 2, y1 + 2, felirat)
+    for a, b, h in ismert_keres(tabla, sz):
+        takar(a, b, h); maradt += 1
+    # azonosítók, telefonszámok: a számjegyek sorozata alapján (az OCR a tagolást másképp adhatja vissza)
+    for e in tabla.values():
+        jegy = re.sub(r"\D", "", e["eredeti"])
+        if e["kategoria"] in ("AZONOSÍTÓ", "ELÉRHETŐSÉG") and len(jegy) >= 7 and "@" not in e["eredeti"]:
+            for m in re.finditer(r"(?<!\d)" + r"[\s\-/.()]{0,3}".join(jegy) + r"(?!\d)", sz):
+                takar(m.start(), m.end(), e["alnev"]); maradt += 1
+    if not o["szkennelt"]:
+        tm = _fedo_maszk(kep.size, list(o["szovegdobozok"]) + list(takart))
+        szavak, i = [], 0
+        for m in re.finditer(r"\S+", sz):
+            bb = dob[m.start()]
+            if bb is None: continue
+            cx, cy = int((bb[0] + bb[2]) / 2) // 4, int((bb[1] + bb[3]) / 2) // 4
+            if 0 <= cy < tm.shape[0] and 0 <= cx < tm.shape[1] and not tm[cy, cx] and len(m.group(0)) > 1:
+                sor = sz.count("\n", 0, m.start())
+                szavak.append((m.group(0), bb, 0, sor))
+        if szavak:
+            s2, d2 = D.szavakbol_szoveg(szavak)
+            dob_ment, dob = dob, d2
+            for a, b, k, f, sc in motor.felismer(s2, kategoriak)[0]:
+                e = Motor.tabla_bovit(tabla, k, s2[a:b], f + "O", sc)
+                takar(a, b, helyettesito(e)); uj += 1
+            dob = dob_ment
+    return maradt, uj
+
+
+# ---------------------------------------------------------------- fő belépési pont
 def feldolgoz(motor: Motor, ut, kimeneti_mappa, kategoriak, naplo=print):
     nev, kit = os.path.splitext(os.path.basename(ut))
     kit = kit.lower()
     if kit not in D.TAMOGATOTT and kit not in REGI:
         raise ValueError(f"Nem támogatott fájltípus: {kit} (támogatott: {', '.join(D.TAMOGATOTT + tuple(REGI))})")
-    atalakitas_tmp = None
+    if os.path.getsize(ut) == 0:
+        raise ValueError("A fájl üres.")
+    atalakitas_tmp, elo = None, []
     if kit in REGI:
         atalakitas_tmp = tempfile.mkdtemp()
         try:
             ut = regi_atalakit(ut, atalakitas_tmp, naplo)
         except Exception:
             shutil.rmtree(atalakitas_tmp, ignore_errors=True); raise
-        eredeti_kit, kit = kit, "." + REGI[kit]
+        elo = [f"A {kit} fájl helyben .{REGI[kit]} formátumra alakítva, a kimenet .{REGI[kit]}."]
+        kit = "." + REGI[kit]
     try:
-        cel, lista, n = _feldolgoz(motor, ut, nev, kit, kimeneti_mappa, kategoriak, naplo,
-                                   [f"A {eredeti_kit} fájl helyben .{kit[1:]} formátumra alakítva, a kimenet .{kit[1:]}."]
-                                   if atalakitas_tmp else [])
+        if kit in (".docx", ".xlsx", ".xlsm"):
+            with zipfile.ZipFile(ut) as z:
+                if sum(i.file_size for i in z.infolist()) > T.MAX_KICSOMAGOLT:
+                    raise ValueError("A fájl kicsomagolva túl nagy (200 MB felett) – nem dolgozzuk fel.")
+        return _feldolgoz(motor, ut, nev, kit, kimeneti_mappa, kategoriak, naplo, elo)
+    except zipfile.BadZipFile:
+        raise ValueError("A fájl sérült, vagy nem az a formátum, amit a kiterjesztése mutat (nem nyitható meg).")
+    except Exception as e:
+        u = str(e)
+        if "password" in u.lower() or "encrypted" in u.lower():
+            raise ValueError("A fájl jelszóval védett. Mentsd el jelszó nélkül, és azt töltsd be.")
+        if "Failed to load document" in u or "Data format error" in u or "cannot identify image" in u:
+            raise ValueError("A fájl sérült vagy nem nyitható meg.")
+        raise
     finally:
         if atalakitas_tmp: shutil.rmtree(atalakitas_tmp, ignore_errors=True)
-    return cel, lista, n
 
 
 def _feldolgoz(motor, ut, nev, kit, kimeneti_mappa, kategoriak, naplo, rejtett_elo):
     motor.listak_betolt()
     os.makedirs(kimeneti_mappa, exist_ok=True)
     megj, rejtett = [], list(rejtett_elo)
+    kategoriak = set(kategoriak)
 
     def felismer(szegmensek):
         return motor.dokumentum(list(szegmensek), kategoriak, naplo)
+
+    def celfajl(uj_nev, kiterjesztes):
+        return _egyedi(os.path.join(kimeneti_mappa, f"{uj_nev}_anonim{kiterjesztes}"))
 
     with tempfile.TemporaryDirectory() as tmp:
         if kit == ".pdf":
             naplo("PDF beolvasása…")
             D.pdf_rejtett(ut, rejtett)
             oldalak = D.pdf_oldalak(ut, naplo, jelentes=rejtett)
-            szk = sum(1 for o in oldalak if o[3])
-            naplo(f"{len(oldalak)} oldal ({szk} szkennelt). Felismerés…")
-            tal, tabla = felismer([sz for o in oldalak for sz in o[0]])
+            szk = sum(1 for o in oldalak if o["szkennelt"])
+            naplo(f"{len(oldalak)} oldal ({szk} szkennelt vagy képalapú). Felismerés…")
+            tal, tabla = felismer([sz for o in oldalak for sz in o["szk"]])
+            naplo("Kitakarás és a kimenet visszaolvasása…")
+            fajlok, maradt_ossz, uj_ossz, ellenorizve = [], 0, 0, True
+            for i, (o, kep, takart) in enumerate(D.oldalak_kitakar(oldalak, tal, tabla)):
+                if not o["szkennelt"]:
+                    er = _oldal_ellenorzes(motor, o, kep, takart, tabla, kategoriak)
+                    if er is None: ellenorizve = False
+                    else:
+                        if er[0]: rejtett.append(f"{i + 1}. oldal: az ellenőrzés {er[0]} helyen talált még olvasható, "
+                                                 "már ismert adatot – utólag kitakarva")
+                        if er[1]: rejtett.append(f"{i + 1}. oldal: {er[1]} adat képben vagy nem kijelölhető szövegben – kitakarva")
+                        maradt_ossz += er[0]; uj_ossz += er[1]
+                p = os.path.join(tmp, f"o{i:05d}.png"); kep.save(p, "PNG", compress_level=1); fajlok.append(p)
+                del kep
+                if (i + 1) % 10 == 0: naplo(f"  kitakarás: {i + 1}/{len(oldalak)} oldal")
             uj_nev = _fajlnev(motor, nev, tabla, kategoriak)
-            cel = os.path.join(kimeneti_mappa, f"{uj_nev}_anonim.pdf")
-            naplo("Kitakarás, új PDF készítése…")
-            D.pdf_kitakar(oldalak, tal, tabla, cel)
+            cel = celfajl(uj_nev, ".pdf")
+            D.pdf_ment(fajlok, cel)
             megj.append("A kimeneti PDF képalapú (a kitakart szöveg nem nyerhető vissza belőle); szövege nem kijelölhető. "
                         "A metaadatok, megjegyzések, csatolmányok, űrlapmezők, rejtett rétegek és korábbi változatok "
                         "nem kerülnek át a kimenetbe.")
             megj.append("A kék tintás aláírásokat és bélyegzőket kitakarja; a fekete tintás aláírást, a fekete-fehér "
                         "szkennelésű bélyegzőt, a logókat és a fényképeket nem ismeri fel – ezeket nézd át.")
-            if szk: megj.append(f"{szk} szkennelt oldal: a felismerés a szövegfelismerés minőségén múlik; "
+            if not ellenorizve:
+                megj.append("FIGYELEM: Tesseract nélkül a kimenet visszaolvasása (ellenőrzés) és a képekben lévő szöveg "
+                            "vizsgálata nem futott le. Telepítsd a Tesseractot, vagy nézd át különösen gondosan a kimenetet.")
+            if szk: megj.append(f"{szk} szkennelt vagy képalapú oldal: a felismerés a szövegfelismerés minőségén múlik; "
                                 "elmosódott, kézírásos részek kimaradhatnak.")
         elif kit in D.KEPEK:
             naplo("Kép beolvasása…")
             with open(ut, "rb") as f: _, volt = T.kep_metaadat_nelkul(f.read(), kit)
             if volt: rejtett.append("Eltávolítva a képből: " + ", ".join(volt))
             oldalak = D.kep_oldalak(ut, naplo, rejtett)
-            tal, tabla = felismer(oldalak[0][0])
+            tal, tabla = felismer(oldalak[0]["szk"])
             uj_nev = _fajlnev(motor, nev, tabla, kategoriak)
-            cel = os.path.join(kimeneti_mappa, f"{uj_nev}_anonim{kit}")
-            D.kep_kitakar(oldalak, tal, tabla, cel)
+            cel = celfajl(uj_nev, kit)
+            for o, kep, takart in D.oldalak_kitakar(oldalak, tal, tabla, kek=False):
+                D.kep_ment(kep, cel)
             megj.append("A képen a felismert szöveget, a QR-kódokat és az arcokat takarja ki. Rendszámot, logót, "
                         "aláírást, vonalkódot nem ismer fel – ezeket nézd át.")
         elif kit == ".docx":
-            elo = T.docx_elokeszit(ut, os.path.join(tmp, "elo.docx"), rejtett)
-            doc, bek, szeg = D.docx_szegmensek(elo)
-            extra = T.docx_extra_szovegek(elo)       # kép leírása, könyvjelző, diagram stb.
+            elokeszitett = T.docx_elokeszit(ut, os.path.join(tmp, "elo.docx"), rejtett)
+            doc, bek, szeg = D.docx_szegmensek(elokeszitett)
+            extra = T.docx_extra_szovegek(elokeszitett)       # kép leírása, könyvjelző, diagram stb.
             naplo(f"{len(szeg)} bekezdés. Felismerés…")
             tal, tabla = felismer(szeg + extra)
             tal = tal[:len(szeg)]
             uj_nev = _fajlnev(motor, nev, tabla, kategoriak)
-            cel = os.path.join(kimeneti_mappa, f"{uj_nev}_anonim.docx")
+            cel = celfajl(uj_nev, ".docx")
             D.docx_kitakar(doc, bek, tal, tabla, cel)
             T.docx_utofeldolgoz(cel, rejtett, lambda x: szoveg_csere(tabla, x))
-            megj.append("A diagramok feliratait és a SmartArt-ábrák szövegét a program nem vizsgálta; "
-                        "a képeken lévő szöveget sem.")
+            megj.append("A beágyazott képeken lévő szöveget a program nem olvassa (csak QR-kódot és arcot takar ki rajtuk).")
         elif kit in (".xlsx", ".xlsm"):
-            wb, szeg, terkep = D.xlsx_szegmensek(ut)
+            wb, szeg, terkep, kenyszer = D.xlsx_szegmensek(ut)
             naplo(f"{len(szeg)} szegmens. Felismerés…")
             tal, tabla = felismer(szeg)
             uj_nev = _fajlnev(motor, nev, tabla, kategoriak)
-            cel = os.path.join(kimeneti_mappa, f"{uj_nev}_anonim{kit}")
-            D.xlsx_kitakar(wb, szeg, terkep, tal, tabla, cel, rejtett, lambda x: szoveg_csere(tabla, x))
+            cel = celfajl(uj_nev, ".xlsx")
+            if kit == ".xlsm": rejtett.append("A makrók eltávolítva; a kimenet makró nélküli .xlsx.")
+            D.xlsx_kitakar(wb, szeg, terkep, tal, tabla, cel, rejtett, lambda x: szoveg_csere(tabla, x), kenyszer)
             T.xlsx_utofeldolgoz(cel, rejtett)
-            megj.append("A cellák, munkalapnevek, élőfejek, legördülő listák, definiált nevek és a 8+ jegyű egész "
-                        "számcellák szövegét vizsgálta. A képletek belsejét, a diagramokat és a képeket nem; "
-                        "a diagramok és képek a mentéskor kimaradhatnak a fájlból.")
+            megj.append("A cellák, munkalapnevek, élőfejek, legördülő listák, definiált nevek, a képletekbe írt szövegek és a "
+                        "8+ jegyű egész számcellák szövegét vizsgálta; a név, születési adat, telefon, azonosító és cím "
+                        "fejlécű oszlopokat teljes egészében kitakarta. Képek és alakzatok a mentéskor kimaradhatnak.")
         else:
-            szoveg, kod = D.szoveg_olvas(ut)
+            szoveg, kod, bom = D.szoveg_olvas(ut)
             tal, tabla = felismer([szoveg])
             uj_nev = _fajlnev(motor, nev, tabla, kategoriak)
-            cel = os.path.join(kimeneti_mappa, f"{uj_nev}_anonim{kit}")
-            open(cel, "w", encoding=kod if kod != "latin-1" else "utf-8").write(Motor.csere(szoveg, tal[0], tabla))
+            cel = celfajl(uj_nev, kit)
+            with open(cel, "wb") as f:
+                f.write(bom + Motor.csere(szoveg, tal[0], tabla).encode(kod, "replace"))
 
     if uj_nev != nev: rejtett.append("A kimeneti fájl nevéből is kitakarva a felismert adat.")
-    lista = os.path.join(kimeneti_mappa, f"{uj_nev}_{kit[1:]}_kitakarasi_lista_BELSO.html")
+    if "KÜLÖNLEGES" in kategoriak:
+        megj.append("A „különleges személyes adat” (egészség, vallás, származás stb.) felismerése kísérleti és hiányos: "
+                    "az ilyen adatokat kézzel keresd meg és takard ki.")
+    lista = _egyedi(os.path.join(kimeneti_mappa, f"{uj_nev}_{kit[1:]}_kitakarasi_lista_BELSO.html"))
     D.lista_html(os.path.basename(ut), tabla, megj, lista, rejtett)
     naplo(f"Kész: {len(tabla)} különböző elem kitakarva" + (f", {len(rejtett)} rejtett-adat bejegyzés." if rejtett else "."))
     return cel, lista, len(tabla)

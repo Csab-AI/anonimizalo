@@ -15,7 +15,7 @@ sys.path.insert(0, PROG)
 
 import dokumentumok as D  # noqa: E402
 from feldolgozo import feldolgoz  # noqa: E402
-from motor import ALAP_BE, Motor  # noqa: E402
+from motor import ALAP_BE, ALTALANOS_A, Motor, alap  # noqa: E402
 
 EREDM = os.path.join(ITT, "eredmenyek")
 
@@ -132,9 +132,14 @@ def kiszivargott(cimke, szoveg_n, szoveg_d, szoveg_eredeti=""):
     v = cimke["szoveg"]
     if "GPS" in cimke.get("hely", ""):
         return "gpsinfo_bent" in szoveg_n
-    if cimke["kategoria"] == "SZEMÉLY":
-        # névrészenként is: a „Molnár Gábortól” akkor is kiszivárgott, ha csak a „Gábortól” maradt meg
-        szavak = [w for w in re.findall(r"[^\s.,;:()]+", v) if w[:1].isupper() and len(w) >= 3]
+    if "dátumcella" in cimke.get("hely", ""):
+        return re.search(r"(?<!\d)" + re.escape(v) + r"(?!\d)", szoveg_n) is not None
+    if cimke["kategoria"] in ("SZEMÉLY", "CÉG"):
+        # névrészenként is: a „Molnár Gábortól” akkor is kiszivárgott, ha csak a „Gábortól” maradt meg;
+        # cégnévnél a legalább 5 betűs, nem általános szavak számítanak
+        minh = 3 if cimke["kategoria"] == "SZEMÉLY" else 5
+        szavak = [w for w in re.findall(r"[^\s.,;:()_]+", v) if w[:1].isupper() and len(w) >= minh
+                  and alap(w).strip(".") not in ALTALANOS_A]
         ered = re.sub(r"\s+", " ", unicodedata.normalize("NFC", szoveg_eredeti))
         if any(re.search(r"(?<!\w)" + re.escape(w) + r"(?!\w)", ered) for w in szavak):
             return True
@@ -177,7 +182,7 @@ def main():
         tal, tabla = eredeti(self, szeg, kat, naplo); elkapott["tabla"] = tabla; return tal, tabla
     Motor.dokumentum = figyelo
 
-    dokok, osszes = [], []
+    dokok, osszes, tultakart, egyeb = [], [], [], []
     with tempfile.TemporaryDirectory() as tmp:
         for f in adat["fajlok"]:
             ut = os.path.join(ITT, "fajlok", f["fajl"])
@@ -188,7 +193,15 @@ def main():
             except Exception as ex:              # nem támogatott vagy hibás: az eredeti fájl számít kimenetnek
                 hiba, cel = str(ex), ut
             ido = time.time() - t
-            ki = kimenet_szoveg(cel); kin, kid = norm(ki), szamjegyek(ki)
+            ki = kimenet_szoveg(cel)
+            marad = [c for c in cimkek if c.get("marad")]; cimkek = [c for c in cimkek if not c.get("marad")]
+            for c in marad:                       # aminek meg kell maradnia: megvan-e, és a szivárgáskeresésből kivéve
+                tultakart.append(f"{f['dok']}: {c['szoveg']}") if c["szoveg"] not in ki else None
+                ki = ki.replace(c["szoveg"], " ")
+            if f.get("kep_megmarad") and cel.endswith(".docx"):
+                import zipfile
+                if b"<w:drawing" not in zipfile.ZipFile(cel).read("word/document.xml"): egyeb.append(f"{f['dok']}: a kép eltűnt a dokumentumból")
+            kin, kid = norm(ki), szamjegyek(ki)
             tabla = elkapott.get("tabla", {})
             # kiszivárgás címkénként
             for c in cimkek:
@@ -229,6 +242,7 @@ def main():
         "kovetkezetesseg": {"tobbalaku_szemely": len(tobbalaku), "egy_alnev": len(kovetkezetes),
                             "hibas": [f"{k[0]}/{k[1]}: " + " | ".join(f"{x['szoveg']}→{','.join(x['alnevek']) or '–'}" for x in v)
                                       for k, v in tobbalaku.items() if k not in kovetkezetes]},
+        "tultakaras": tultakart, "egyeb_hiba": egyeb,
         "ismert_hianyossagok": [{"dok": c["dok"], "hely": c["hely"], "szoveg": c["szoveg"],
                                  "kiszivargott": c["kiszivargott"]} for c in ismert],
         "kiszivargott_reszletek": [f"{c['dok']}: [{c['kategoria']}] {c['szoveg']!r}" for c in fo if c["kiszivargott"]],
@@ -261,6 +275,8 @@ def kiir(e, elozo):
           f"{valt(['kovetkezetesseg', 'egy_alnev'], k['egy_alnev'])}")
     for h in k["hibas"]: print("   ", h)
     print("Kiszivárgott:"); [print("   ", r) for r in e["kiszivargott_reszletek"]]
+    print(f"Túltakarás (köznév, amelynek meg kellett volna maradnia): {len(e.get('tultakaras', []))}", *e.get("tultakaras", []), sep="\n    ")
+    if e.get("egyeb_hiba"): print("Egyéb hiba:", *e["egyeb_hiba"], sep="\n    ")
     rh = e["ismert_hianyossagok"]
     print(f"Rejtett és különleges helyek: {sum(not i['kiszivargott'] for i in rh)}/{len(rh)} kitakarva")
     for i in rh:

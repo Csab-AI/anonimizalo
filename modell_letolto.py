@@ -70,7 +70,12 @@ def ellenoriz(naplo=print):
     for rel, url, sha in FAJLOK:
         ut = os.path.join(MODELLEK, rel)
         if os.path.exists(ut):
-            continue
+            if sha and _sha(ut) != sha:        # sérült vagy kicserélt modellfájl
+                if not url: raise RuntimeError(f"A modellek/{rel} fájl sérült – töltsd le újra a programot.")
+                naplo(f"A modellek/{rel} fájl ellenőrzőösszege nem egyezik, újra letöltöm…")
+                os.remove(ut)
+            else:
+                continue
         if not url:
             raise RuntimeError(f"Hiányzik: modellek/{rel} – töltsd le újra a programot.")
         os.makedirs(os.path.dirname(ut), exist_ok=True)

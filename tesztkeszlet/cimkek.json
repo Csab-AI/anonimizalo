@@ -84,6 +84,47 @@
    "dok": "17_regi_doc",
    "fajl": "17_megbizas.doc",
    "tipus": "doc"
+  },
+  {
+   "dok": "18_pdf_forgatott_90",
+   "fajl": "18_forgatott_90.pdf",
+   "tipus": "pdf"
+  },
+  {
+   "dok": "18_pdf_forgatott_180",
+   "fajl": "18_forgatott_180.pdf",
+   "tipus": "pdf"
+  },
+  {
+   "dok": "19_pdf_eltolt_lap",
+   "fajl": "19_eltolt_lap.pdf",
+   "tipus": "pdf"
+  },
+  {
+   "dok": "20_pdf_hibas_szovegreteg",
+   "fajl": "20_hibas_szovegreteg.pdf",
+   "tipus": "pdf"
+  },
+  {
+   "dok": "21_word_urlap",
+   "fajl": "21_urlap.docx",
+   "tipus": "docx",
+   "kep_megmarad": true
+  },
+  {
+   "dok": "22_excel_berlista",
+   "fajl": "22_berlista.xlsx",
+   "tipus": "xlsx"
+  },
+  {
+   "dok": "23_txt_utf16",
+   "fajl": "23_level_utf16.txt",
+   "tipus": "txt"
+  },
+  {
+   "dok": "24_txt_nyelvi",
+   "fajl": "24_nyelvi_esetek.txt",
+   "tipus": "txt"
   }
  ],
  "cimkek": [
@@ -1155,6 +1196,472 @@
    "entitas": "P7",
    "szoveg": "Fekete Lilla",
    "hely": "Régi .doc: szerző"
+  },
+  {
+   "dok": "18_pdf_forgatott_90",
+   "kategoria": "SZEMÉLY",
+   "entitas": "Q3",
+   "szoveg": "Wágner Őzikével",
+   "hely": "PDF: elforgatott oldal (90°)"
+  },
+  {
+   "dok": "18_pdf_forgatott_90",
+   "kategoria": "SZEMÉLY",
+   "entitas": "Q1",
+   "szoveg": "Ördögh Jácint",
+   "hely": "PDF: elforgatott oldal (90°)"
+  },
+  {
+   "dok": "18_pdf_forgatott_90",
+   "kategoria": "SZEMÉLY",
+   "entitas": "Q2",
+   "szoveg": "Pleskó Franciska",
+   "hely": "PDF: elforgatott oldal (90°)"
+  },
+  {
+   "dok": "18_pdf_forgatott_90",
+   "kategoria": "SZEMÉLY",
+   "entitas": "Q3",
+   "szoveg": "Wágner Őzike",
+   "hely": "PDF: elforgatott oldal (90°)"
+  },
+  {
+   "dok": "18_pdf_forgatott_90",
+   "kategoria": "ELÉRHETŐSÉG",
+   "entitas": "QE1",
+   "szoveg": "+36 66 441 902",
+   "hely": "PDF: elforgatott oldal (90°)"
+  },
+  {
+   "dok": "18_pdf_forgatott_90",
+   "kategoria": "ELÉRHETŐSÉG",
+   "entitas": "QE2",
+   "szoveg": "wagner.ozike@pelda.example",
+   "hely": "PDF: elforgatott oldal (90°)"
+  },
+  {
+   "dok": "18_pdf_forgatott_90",
+   "kategoria": "AZONOSÍTÓ",
+   "entitas": "QI1",
+   "szoveg": "11733003-20114558",
+   "hely": "PDF: elforgatott oldal (90°)"
+  },
+  {
+   "dok": "18_pdf_forgatott_90",
+   "kategoria": "CÍM",
+   "entitas": "QA1",
+   "szoveg": "Vajda Péter utca 19",
+   "hely": "PDF: elforgatott oldal (90°)"
+  },
+  {
+   "dok": "18_pdf_forgatott_180",
+   "kategoria": "SZEMÉLY",
+   "entitas": "Q3",
+   "szoveg": "Wágner Őzikével",
+   "hely": "PDF: elforgatott oldal (180°)"
+  },
+  {
+   "dok": "18_pdf_forgatott_180",
+   "kategoria": "SZEMÉLY",
+   "entitas": "Q1",
+   "szoveg": "Ördögh Jácint",
+   "hely": "PDF: elforgatott oldal (180°)"
+  },
+  {
+   "dok": "18_pdf_forgatott_180",
+   "kategoria": "SZEMÉLY",
+   "entitas": "Q2",
+   "szoveg": "Pleskó Franciska",
+   "hely": "PDF: elforgatott oldal (180°)"
+  },
+  {
+   "dok": "18_pdf_forgatott_180",
+   "kategoria": "SZEMÉLY",
+   "entitas": "Q3",
+   "szoveg": "Wágner Őzike",
+   "hely": "PDF: elforgatott oldal (180°)"
+  },
+  {
+   "dok": "18_pdf_forgatott_180",
+   "kategoria": "ELÉRHETŐSÉG",
+   "entitas": "QE1",
+   "szoveg": "+36 66 441 902",
+   "hely": "PDF: elforgatott oldal (180°)"
+  },
+  {
+   "dok": "18_pdf_forgatott_180",
+   "kategoria": "ELÉRHETŐSÉG",
+   "entitas": "QE2",
+   "szoveg": "wagner.ozike@pelda.example",
+   "hely": "PDF: elforgatott oldal (180°)"
+  },
+  {
+   "dok": "18_pdf_forgatott_180",
+   "kategoria": "AZONOSÍTÓ",
+   "entitas": "QI1",
+   "szoveg": "11733003-20114558",
+   "hely": "PDF: elforgatott oldal (180°)"
+  },
+  {
+   "dok": "18_pdf_forgatott_180",
+   "kategoria": "CÍM",
+   "entitas": "QA1",
+   "szoveg": "Vajda Péter utca 19",
+   "hely": "PDF: elforgatott oldal (180°)"
+  },
+  {
+   "dok": "19_pdf_eltolt_lap",
+   "kategoria": "SZEMÉLY",
+   "entitas": "Q3",
+   "szoveg": "Wágner Őzikével",
+   "hely": "PDF: eltolt lapméret (MediaBox)"
+  },
+  {
+   "dok": "19_pdf_eltolt_lap",
+   "kategoria": "SZEMÉLY",
+   "entitas": "Q1",
+   "szoveg": "Ördögh Jácint",
+   "hely": "PDF: eltolt lapméret (MediaBox)"
+  },
+  {
+   "dok": "19_pdf_eltolt_lap",
+   "kategoria": "SZEMÉLY",
+   "entitas": "Q2",
+   "szoveg": "Pleskó Franciska",
+   "hely": "PDF: eltolt lapméret (MediaBox)"
+  },
+  {
+   "dok": "19_pdf_eltolt_lap",
+   "kategoria": "SZEMÉLY",
+   "entitas": "Q3",
+   "szoveg": "Wágner Őzike",
+   "hely": "PDF: eltolt lapméret (MediaBox)"
+  },
+  {
+   "dok": "19_pdf_eltolt_lap",
+   "kategoria": "ELÉRHETŐSÉG",
+   "entitas": "QE1",
+   "szoveg": "+36 66 441 902",
+   "hely": "PDF: eltolt lapméret (MediaBox)"
+  },
+  {
+   "dok": "19_pdf_eltolt_lap",
+   "kategoria": "ELÉRHETŐSÉG",
+   "entitas": "QE2",
+   "szoveg": "wagner.ozike@pelda.example",
+   "hely": "PDF: eltolt lapméret (MediaBox)"
+  },
+  {
+   "dok": "19_pdf_eltolt_lap",
+   "kategoria": "AZONOSÍTÓ",
+   "entitas": "QI1",
+   "szoveg": "11733003-20114558",
+   "hely": "PDF: eltolt lapméret (MediaBox)"
+  },
+  {
+   "dok": "19_pdf_eltolt_lap",
+   "kategoria": "CÍM",
+   "entitas": "QA1",
+   "szoveg": "Vajda Péter utca 19",
+   "hely": "PDF: eltolt lapméret (MediaBox)"
+  },
+  {
+   "dok": "20_pdf_hibas_szovegreteg",
+   "kategoria": "SZEMÉLY",
+   "entitas": "Q3",
+   "szoveg": "Wágner Őzikével",
+   "hely": "PDF: képalapú oldal hibás szövegréteggel"
+  },
+  {
+   "dok": "20_pdf_hibas_szovegreteg",
+   "kategoria": "SZEMÉLY",
+   "entitas": "Q1",
+   "szoveg": "Ördögh Jácint",
+   "hely": "PDF: képalapú oldal hibás szövegréteggel"
+  },
+  {
+   "dok": "20_pdf_hibas_szovegreteg",
+   "kategoria": "SZEMÉLY",
+   "entitas": "Q2",
+   "szoveg": "Pleskó Franciska",
+   "hely": "PDF: képalapú oldal hibás szövegréteggel"
+  },
+  {
+   "dok": "20_pdf_hibas_szovegreteg",
+   "kategoria": "SZEMÉLY",
+   "entitas": "Q3",
+   "szoveg": "Wágner Őzike",
+   "hely": "PDF: képalapú oldal hibás szövegréteggel"
+  },
+  {
+   "dok": "20_pdf_hibas_szovegreteg",
+   "kategoria": "ELÉRHETŐSÉG",
+   "entitas": "QE1",
+   "szoveg": "+36 66 441 902",
+   "hely": "PDF: képalapú oldal hibás szövegréteggel"
+  },
+  {
+   "dok": "20_pdf_hibas_szovegreteg",
+   "kategoria": "ELÉRHETŐSÉG",
+   "entitas": "QE2",
+   "szoveg": "wagner.ozike@pelda.example",
+   "hely": "PDF: képalapú oldal hibás szövegréteggel"
+  },
+  {
+   "dok": "20_pdf_hibas_szovegreteg",
+   "kategoria": "AZONOSÍTÓ",
+   "entitas": "QI1",
+   "szoveg": "11733003-20114558",
+   "hely": "PDF: képalapú oldal hibás szövegréteggel"
+  },
+  {
+   "dok": "20_pdf_hibas_szovegreteg",
+   "kategoria": "CÍM",
+   "entitas": "QA1",
+   "szoveg": "Vajda Péter utca 19",
+   "hely": "PDF: képalapú oldal hibás szövegréteggel"
+  },
+  {
+   "dok": "21_word_urlap",
+   "kategoria": "SZEMÉLY",
+   "entitas": "Q4",
+   "szoveg": "Zombori Ignác",
+   "hely": "Word: szöveg képet tartalmazó bekezdésben"
+  },
+  {
+   "dok": "21_word_urlap",
+   "kategoria": "SZEMÉLY",
+   "entitas": "Q5",
+   "szoveg": "Vízvári Emőke",
+   "hely": "Word: tartalomvezérlő szövege"
+  },
+  {
+   "dok": "21_word_urlap",
+   "kategoria": "SZEMÉLY",
+   "entitas": "Q6",
+   "szoveg": "Bencsik Nándor",
+   "hely": "Word: egyszerű mező szövege"
+  },
+  {
+   "dok": "21_word_urlap",
+   "kategoria": "SZEMÉLY",
+   "entitas": "Q7",
+   "szoveg": "Gyarmati Lőrinc",
+   "hely": "Word: smartTag szövege"
+  },
+  {
+   "dok": "22_excel_berlista",
+   "kategoria": "SZEMÉLY",
+   "entitas": "Q8",
+   "szoveg": "Őri",
+   "hely": "Excel: névoszlop, egyszavas név"
+  },
+  {
+   "dok": "22_excel_berlista",
+   "kategoria": "SZEMÉLY",
+   "entitas": "Q9",
+   "szoveg": "Pelyhe",
+   "hely": "Excel: névoszlop, egyszavas név"
+  },
+  {
+   "dok": "22_excel_berlista",
+   "kategoria": "SZEMÉLY",
+   "entitas": "Q8",
+   "szoveg": "Hajna",
+   "hely": "Excel: névoszlop, keresztnév"
+  },
+  {
+   "dok": "22_excel_berlista",
+   "kategoria": "SZEMÉLY",
+   "entitas": "Q10",
+   "szoveg": "Lestyán Dénes",
+   "hely": "Excel: képletbe írt szöveg"
+  },
+  {
+   "dok": "22_excel_berlista",
+   "kategoria": "SZEMÉLY",
+   "entitas": "Q11",
+   "szoveg": "Csorba Tihamér",
+   "hely": "Excel: névlista fejléc nélkül"
+  },
+  {
+   "dok": "22_excel_berlista",
+   "kategoria": "AZONOSÍTÓ",
+   "entitas": "QI2",
+   "szoveg": "30819",
+   "hely": "Excel: dátumcella (születési dátum, sorszámként tárolva)"
+  },
+  {
+   "dok": "22_excel_berlista",
+   "kategoria": "ELÉRHETŐSÉG",
+   "entitas": "QE3",
+   "szoveg": "301234567",
+   "hely": "Excel: számként tárolt telefonszám"
+  },
+  {
+   "dok": "22_excel_berlista",
+   "kategoria": "ELÉRHETŐSÉG",
+   "entitas": "QE6",
+   "szoveg": "205557788",
+   "hely": "Excel: számként tárolt telefonszám"
+  },
+  {
+   "dok": "22_excel_berlista",
+   "kategoria": "SZEMÉLY",
+   "entitas": "Q9",
+   "szoveg": "Zalán",
+   "hely": "Excel: névoszlop / névlista"
+  },
+  {
+   "dok": "22_excel_berlista",
+   "kategoria": "SZEMÉLY",
+   "entitas": "Q23",
+   "szoveg": "Rigó Boglárka",
+   "hely": "Excel: névoszlop / névlista"
+  },
+  {
+   "dok": "22_excel_berlista",
+   "kategoria": "SZEMÉLY",
+   "entitas": "Q24",
+   "szoveg": "Bakos Levente",
+   "hely": "Excel: névoszlop / névlista"
+  },
+  {
+   "dok": "22_excel_berlista",
+   "kategoria": "AZONOSÍTÓ",
+   "entitas": "QI2",
+   "szoveg": "1984.05.17.",
+   "hely": "Excel: dátumcella (megjelenített alak)"
+  },
+  {
+   "dok": "22_excel_berlista",
+   "kategoria": "AZONOSÍTÓ",
+   "entitas": "QI2",
+   "szoveg": "1979.11.02.",
+   "hely": "Excel: dátumcella (megjelenített alak)"
+  },
+  {
+   "dok": "23_txt_utf16",
+   "kategoria": "SZEMÉLY",
+   "entitas": "Q12",
+   "szoveg": "Kecskés Otília",
+   "hely": "TXT: UTF-16 kódolás"
+  },
+  {
+   "dok": "23_txt_utf16",
+   "kategoria": "SZEMÉLY",
+   "entitas": "Q13",
+   "szoveg": "Bódis Vencelt",
+   "hely": "TXT: UTF-16 kódolás"
+  },
+  {
+   "dok": "23_txt_utf16",
+   "kategoria": "ELÉRHETŐSÉG",
+   "entitas": "QE4",
+   "szoveg": "+36 30 611 2040",
+   "hely": "TXT: UTF-16 kódolás"
+  },
+  {
+   "dok": "23_txt_utf16",
+   "kategoria": "ELÉRHETŐSÉG",
+   "entitas": "QE5",
+   "szoveg": "otilia.kecskes@pelda.example",
+   "hely": "TXT: UTF-16 kódolás"
+  },
+  {
+   "dok": "24_txt_nyelvi",
+   "kategoria": "SZEMÉLY",
+   "entitas": "Q14",
+   "szoveg": "Vas István"
+  },
+  {
+   "dok": "24_txt_nyelvi",
+   "kategoria": "SZEMÉLY",
+   "entitas": "Q15",
+   "szoveg": "Lakatos Gergő"
+  },
+  {
+   "dok": "24_txt_nyelvi",
+   "kategoria": "SZEMÉLY",
+   "entitas": "Q16",
+   "szoveg": "Asztalos Kristóf"
+  },
+  {
+   "dok": "24_txt_nyelvi",
+   "kategoria": "SZEMÉLY",
+   "entitas": "Q17",
+   "szoveg": "Kis János"
+  },
+  {
+   "dok": "24_txt_nyelvi",
+   "kategoria": "SZEMÉLY",
+   "entitas": "Q18",
+   "szoveg": "Nagy Ágnes"
+  },
+  {
+   "dok": "24_txt_nyelvi",
+   "kategoria": "SZEMÉLY",
+   "entitas": "Q19",
+   "szoveg": "Postás Jánost"
+  },
+  {
+   "dok": "24_txt_nyelvi",
+   "kategoria": "SZEMÉLY",
+   "entitas": "Q20",
+   "szoveg": "Szabó Kornél"
+  },
+  {
+   "dok": "24_txt_nyelvi",
+   "kategoria": "SZEMÉLY",
+   "entitas": "Q21",
+   "szoveg": "Fazekas Gellért"
+  },
+  {
+   "dok": "24_txt_nyelvi",
+   "kategoria": "SZEMÉLY",
+   "entitas": "Q22",
+   "szoveg": "Ungvári Benedeket"
+  },
+  {
+   "dok": "24_txt_nyelvi",
+   "kategoria": "SZEMÉLY",
+   "entitas": "Q22",
+   "szoveg": "Benedek"
+  },
+  {
+   "dok": "24_txt_nyelvi",
+   "kategoria": "MARAD",
+   "entitas": "-",
+   "szoveg": "Vasbeton",
+   "marad": true
+  },
+  {
+   "dok": "24_txt_nyelvi",
+   "kategoria": "MARAD",
+   "entitas": "-",
+   "szoveg": "Lakatosmunkák",
+   "marad": true
+  },
+  {
+   "dok": "24_txt_nyelvi",
+   "kategoria": "MARAD",
+   "entitas": "-",
+   "szoveg": "Asztalosmunkák",
+   "marad": true
+  },
+  {
+   "dok": "24_txt_nyelvi",
+   "kategoria": "MARAD",
+   "entitas": "-",
+   "szoveg": "Kis értékű",
+   "marad": true
+  },
+  {
+   "dok": "24_txt_nyelvi",
+   "kategoria": "MARAD",
+   "entitas": "-",
+   "szoveg": "Nagy örömmel",
+   "marad": true
   }
  ]
 }

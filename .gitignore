@@ -20,3 +20,5 @@ __pycache__/
 tesztkeszlet/fajlok/
 tesztkeszlet/fuggetlen/*.parquet
 tesztkeszlet/fuggetlen/hu400.json
+tesseract_utvonal.txt
+kimenet/

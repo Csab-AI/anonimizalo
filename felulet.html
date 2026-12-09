@@ -55,23 +55,28 @@
 </details>
 </div>
 
+<p class="megj"><b>A kimenetet továbbadás előtt mindig nézd át</b> – egyetlen automatikus eszköz sem talál meg mindent.
+A feltöltött eredeti fájl a feldolgozás után törlődik; a kimenet a program <code>kimenet</code> mappájába kerül.</p>
 <p class="megj">A kitakarási lista (<span class="belso">BELSŐ</span>) az eredeti adatokat tartalmazza: ezt ne add tovább.
 Saját kifejezések: <code>mindig_takard.txt</code>, kivételek: <code>soha_ne_takard.txt</code> a program mappájában.</p>
 
 <script>
 const $ = s => document.querySelector(s);
+const KULCS = '__KULCS__';
+const hiv = (ut, opc = {}) => fetch(ut, { ...opc, headers: { ...(opc.headers || {}), 'X-Anon-Kulcs': KULCS } });
+const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 let fajlok = [], kesz = false;
 async function kategoriak(){
-  const r = await (await fetch('/kategoriak')).json();
+  const r = await (await hiv('/kategoriak')).json();
   if(!$('#kat').children.length)
-    $('#kat').innerHTML = r.kategoriak.map(k => `<label><input type="checkbox" value="${k.kod}" ${k.be?'checked':''}> ${k.nev}</label>`).join('');
+    $('#kat').innerHTML = r.kategoriak.map(k => `<label><input type="checkbox" value="${esc(k.kod)}" ${k.be?'checked':''}> ${esc(k.nev)}</label>`).join('');
   kesz = r.kesz;
   $('#allapot').textContent = r.hiba ? ('HIBA: ' + r.hiba) : (kesz ? 'Kész az indításra.' : (r.uzenet || 'Modellek betöltése…'));
   frissit();
   if(!kesz && !r.hiba) setTimeout(kategoriak, 1500);
 }
 function frissit(){
-  $('#lista').innerHTML = fajlok.map(f => '• ' + f.name).join('<br>');
+  $('#lista').innerHTML = fajlok.map(f => '• ' + esc(f.name)).join('<br>');
   $('#indit').disabled = !(fajlok.length && kesz);
 }
 const ejt = $('#ejt');
@@ -87,14 +92,16 @@ $('#indit').onclick = async () => {
   fd.append('kategoriak', [...document.querySelectorAll('#kat input:checked')].map(x => x.value).join(','));
   $('#indit').disabled = true; $('#eredm').innerHTML = ''; $('#naplo').style.display = 'block'; $('#naplo').textContent = '';
   $('#allapot').textContent = 'Dolgozom…';
-  const { id } = await (await fetch('/feldolgoz', { method: 'POST', body: fd })).json();
+  const v = await (await hiv('/feldolgoz', { method: 'POST', body: fd })).json();
+  if(!v.id){ $('#allapot').textContent = 'HIBA: ' + (v.hiba || 'a feltöltés nem sikerült'); frissit(); return; }
+  const id = v.id;
   const lep = async () => {
-    const a = await (await fetch('/allapot/' + id)).json();
+    const a = await (await hiv('/allapot/' + id)).json();
     $('#naplo').textContent = a.naplo.join('\n'); $('#naplo').scrollTop = 1e9;
     if(!a.kesz) return setTimeout(lep, 1000);
     $('#allapot').textContent = 'Kész.';
-    $('#eredm').innerHTML = a.fajlok.map(f => `<a href="/letolt/${id}/${encodeURIComponent(f)}" ${f.includes('BELSO')?'class="belso"':''}>${f}</a>`).join('')
-      + `<button class="m" style="margin-top:8px" onclick="fetch('/mappa/${id}',{method:'POST'})">Kimeneti mappa megnyitása</button>`;
+    $('#eredm').innerHTML = a.fajlok.map(f => `<a href="/letolt/${id}/${encodeURIComponent(f)}?k=${encodeURIComponent(KULCS)}" ${f.includes('BELSO')?'class="belso"':''}>${esc(f)}</a>`).join('')
+      + `<button class="m" style="margin-top:8px" onclick="hiv('/mappa/${id}',{method:'POST'})">Kimeneti mappa megnyitása</button>`;
     fajlok = []; frissit();
   };
   lep();
