@@ -35,7 +35,7 @@ async def vedelem(request: Request, call_next):
         return JSONResponse({"hiba": "idegen oldalról érkező kérés"}, 403)
     if request.url.path != "/":
         kulcs = request.headers.get("x-anon-kulcs") or request.query_params.get("k", "")
-        if not secrets.compare_digest(kulcs, KULCS):
+        if not secrets.compare_digest(kulcs.encode("utf-8", "replace"), KULCS.encode()):
             return JSONResponse({"hiba": "hiányzó vagy hibás kulcs"}, 403)
     valasz = await call_next(request)
     valasz.headers["Cache-Control"] = "no-store"
@@ -50,7 +50,14 @@ def motor_betolt():
         ellenoriz(jelez)                     # első indításkor letölti a hiányzó modelleket, és ellenőrzi az épségüket
         jelez("Modellek betöltése…")
         _motor["m"] = Motor(naplo=lambda *a: None)
-    except Exception as e: _motor["hiba"] = str(e)
+    except Exception as e: _motor["hiba"] = str(e); return
+    try:
+        import dokumentumok
+        if not dokumentumok.tesseract_onteszt():
+            _motor["figyelem"] = ("Nincs Tesseract (szövegfelismerő): szkennelt PDF és kép nem dolgozható fel, és a "
+                                  "PDF-kimenet visszaolvasó ellenőrzése sem fut.")
+    except Exception as e: _motor["figyelem"] = str(e).replace(" A feldolgozás leállt, kimenet nem készült.", "") + \
+        " Szkennelt PDF és kép feldolgozása hibával megáll, amíg ez nincs rendben."
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -61,7 +68,8 @@ def fooldal():
 @app.get("/kategoriak")
 def kategoriak():
     return {"kategoriak": [{"kod": k, "nev": v, "be": k in ALAP_BE} for k, v in KATEGORIAK.items()],
-            "kesz": _motor["m"] is not None, "hiba": _motor["hiba"], "uzenet": _motor["uzenet"]}
+            "kesz": _motor["m"] is not None, "hiba": _motor["hiba"], "uzenet": _motor["uzenet"],
+            "figyelem": _motor.get("figyelem")}
 
 
 def _fut(mid, utak, kat, ideiglenes):
@@ -90,6 +98,8 @@ def _fut(mid, utak, kat, ideiglenes):
 def _biztonsagos_nev(nev):
     nev = os.path.basename((nev or "").replace("\\", "/"))
     nev = re.sub(r'[<>:"/\\|?*\x00-\x1f]', "_", nev).strip(" .")
+    if len(nev) > 120:                                     # túl hosszú név: a kiterjesztés megmarad
+        t, k = os.path.splitext(nev); nev = t[:120 - len(k[:10])] + k[:10]
     return nev or "fajl"
 
 
@@ -114,7 +124,11 @@ async def feldolgoz_vegpont(fajlok: list[UploadFile] = File(...), kategoriak: st
     except ValueError as e:
         shutil.rmtree(ideiglenes, ignore_errors=True)
         return JSONResponse({"hiba": str(e)}, 413)
+    except BaseException:                                  # bármilyen hiba (megszakadt feltöltés, lemezhiba): az
+        shutil.rmtree(ideiglenes, ignore_errors=True)      # addig feltöltött eredetik nem maradhatnak a gépen
+        raise
     kat = [k for k in kategoriak.split(",") if k in KATEGORIAK] or ALAP_BE
+    for regi in [k for k, v in _munkak.items() if v["kesz"]][:-20]: _munkak.pop(regi, None)   # csak az utolsó 20 kész munka
     _munkak[mid] = {"naplo": [], "kesz": False, "fajlok": {}, "mappa": mappa}
     threading.Thread(target=_fut, args=(mid, utak, kat, ideiglenes), daemon=True).start()
     return {"id": mid}

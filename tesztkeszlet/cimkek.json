@@ -125,6 +125,31 @@
    "dok": "24_txt_nyelvi",
    "fajl": "24_nyelvi_esetek.txt",
    "tipus": "txt"
+  },
+  {
+   "dok": "25_pdf_reszkep_hibas_reteg",
+   "fajl": "25_reszkep_hibas_reteg.pdf",
+   "tipus": "pdf"
+  },
+  {
+   "dok": "26_pdf_gorbe_betuk",
+   "fajl": "26_gorbe_betuk.pdf",
+   "tipus": "pdf"
+  },
+  {
+   "dok": "27_word_mezok",
+   "fajl": "27_mezok.docx",
+   "tipus": "docx"
+  },
+  {
+   "dok": "28_excel_fejlecek",
+   "fajl": "28_fejlecek.xlsx",
+   "tipus": "xlsx"
+  },
+  {
+   "dok": "29_txt_nyelvi2",
+   "fajl": "29_nyelvi_esetek2.txt",
+   "tipus": "txt"
   }
  ],
  "cimkek": [
@@ -1661,6 +1686,348 @@
    "kategoria": "MARAD",
    "entitas": "-",
    "szoveg": "Nagy örömmel",
+   "marad": true
+  },
+  {
+   "dok": "25_pdf_reszkep_hibas_reteg",
+   "kategoria": "SZEMÉLY",
+   "entitas": "Q3",
+   "szoveg": "Wágner Őzikével",
+   "hely": "PDF: kis kép hibás szövegréteggel (a lap kevesebb mint fele kép)"
+  },
+  {
+   "dok": "25_pdf_reszkep_hibas_reteg",
+   "kategoria": "SZEMÉLY",
+   "entitas": "Q1",
+   "szoveg": "Ördögh Jácint",
+   "hely": "PDF: kis kép hibás szövegréteggel (a lap kevesebb mint fele kép)"
+  },
+  {
+   "dok": "25_pdf_reszkep_hibas_reteg",
+   "kategoria": "SZEMÉLY",
+   "entitas": "Q2",
+   "szoveg": "Pleskó Franciska",
+   "hely": "PDF: kis kép hibás szövegréteggel (a lap kevesebb mint fele kép)"
+  },
+  {
+   "dok": "25_pdf_reszkep_hibas_reteg",
+   "kategoria": "SZEMÉLY",
+   "entitas": "Q3",
+   "szoveg": "Wágner Őzike",
+   "hely": "PDF: kis kép hibás szövegréteggel (a lap kevesebb mint fele kép)"
+  },
+  {
+   "dok": "25_pdf_reszkep_hibas_reteg",
+   "kategoria": "ELÉRHETŐSÉG",
+   "entitas": "QE1",
+   "szoveg": "+36 66 441 902",
+   "hely": "PDF: kis kép hibás szövegréteggel (a lap kevesebb mint fele kép)"
+  },
+  {
+   "dok": "25_pdf_reszkep_hibas_reteg",
+   "kategoria": "ELÉRHETŐSÉG",
+   "entitas": "QE2",
+   "szoveg": "wagner.ozike@pelda.example",
+   "hely": "PDF: kis kép hibás szövegréteggel (a lap kevesebb mint fele kép)"
+  },
+  {
+   "dok": "25_pdf_reszkep_hibas_reteg",
+   "kategoria": "AZONOSÍTÓ",
+   "entitas": "QI1",
+   "szoveg": "11733003-20114558",
+   "hely": "PDF: kis kép hibás szövegréteggel (a lap kevesebb mint fele kép)"
+  },
+  {
+   "dok": "25_pdf_reszkep_hibas_reteg",
+   "kategoria": "CÍM",
+   "entitas": "QA1",
+   "szoveg": "Vajda Péter utca 19",
+   "hely": "PDF: kis kép hibás szövegréteggel (a lap kevesebb mint fele kép)"
+  },
+  {
+   "dok": "26_pdf_gorbe_betuk",
+   "kategoria": "SZEMÉLY",
+   "entitas": "Q3",
+   "szoveg": "Wágner Őzikével",
+   "hely": "PDF: görbévé alakított betűk hibás szövegréteggel"
+  },
+  {
+   "dok": "26_pdf_gorbe_betuk",
+   "kategoria": "SZEMÉLY",
+   "entitas": "Q1",
+   "szoveg": "Ördögh Jácint",
+   "hely": "PDF: görbévé alakított betűk hibás szövegréteggel"
+  },
+  {
+   "dok": "26_pdf_gorbe_betuk",
+   "kategoria": "SZEMÉLY",
+   "entitas": "Q2",
+   "szoveg": "Pleskó Franciska",
+   "hely": "PDF: görbévé alakított betűk hibás szövegréteggel"
+  },
+  {
+   "dok": "26_pdf_gorbe_betuk",
+   "kategoria": "SZEMÉLY",
+   "entitas": "Q3",
+   "szoveg": "Wágner Őzike",
+   "hely": "PDF: görbévé alakított betűk hibás szövegréteggel"
+  },
+  {
+   "dok": "26_pdf_gorbe_betuk",
+   "kategoria": "ELÉRHETŐSÉG",
+   "entitas": "QE1",
+   "szoveg": "+36 66 441 902",
+   "hely": "PDF: görbévé alakított betűk hibás szövegréteggel"
+  },
+  {
+   "dok": "26_pdf_gorbe_betuk",
+   "kategoria": "ELÉRHETŐSÉG",
+   "entitas": "QE2",
+   "szoveg": "wagner.ozike@pelda.example",
+   "hely": "PDF: görbévé alakított betűk hibás szövegréteggel"
+  },
+  {
+   "dok": "26_pdf_gorbe_betuk",
+   "kategoria": "AZONOSÍTÓ",
+   "entitas": "QI1",
+   "szoveg": "11733003-20114558",
+   "hely": "PDF: görbévé alakított betűk hibás szövegréteggel"
+  },
+  {
+   "dok": "26_pdf_gorbe_betuk",
+   "kategoria": "CÍM",
+   "entitas": "QA1",
+   "szoveg": "Vajda Péter utca 19",
+   "hely": "PDF: görbévé alakított betűk hibás szövegréteggel"
+  },
+  {
+   "dok": "27_word_mezok",
+   "kategoria": "SZEMÉLY",
+   "entitas": "R1",
+   "szoveg": "Bánlaki Ottó",
+   "hely": "Word: legördülő lista eleme"
+  },
+  {
+   "dok": "27_word_mezok",
+   "kategoria": "SZEMÉLY",
+   "entitas": "R2",
+   "szoveg": "Fenyvesi Ramóna",
+   "hely": "Word: legördülő lista eleme"
+  },
+  {
+   "dok": "27_word_mezok",
+   "kategoria": "ELÉRHETŐSÉG",
+   "entitas": "RE1",
+   "szoveg": "banlaki.otto@pelda.example",
+   "hely": "Word: legördülő lista értéke"
+  },
+  {
+   "dok": "27_word_mezok",
+   "kategoria": "ELÉRHETŐSÉG",
+   "entitas": "RE2",
+   "szoveg": "fenyvesi.ramona@pelda.example",
+   "hely": "Word: legördülő lista értéke"
+  },
+  {
+   "dok": "27_word_mezok",
+   "kategoria": "SZEMÉLY",
+   "entitas": "R3",
+   "szoveg": "Pásztélyi Gedeon",
+   "hely": "Word: űrlapmező alapértéke és súgószövege"
+  },
+  {
+   "dok": "27_word_mezok",
+   "kategoria": "ELÉRHETŐSÉG",
+   "entitas": "RE3",
+   "szoveg": "06 30 229 6614",
+   "hely": "Word: űrlapmező súgószövege"
+  },
+  {
+   "dok": "27_word_mezok",
+   "kategoria": "SZEMÉLY",
+   "entitas": "R4",
+   "szoveg": "Zsigrai Tivadar",
+   "hely": "Word: mezőkódba írt szöveg"
+  },
+  {
+   "dok": "27_word_mezok",
+   "kategoria": "SZEMÉLY",
+   "entitas": "R5",
+   "szoveg": "Szentgyörgyvári Kolos",
+   "hely": "Word: egyenletbe írt szöveg"
+  },
+  {
+   "dok": "28_excel_fejlecek",
+   "kategoria": "SZEMÉLY",
+   "entitas": "R6",
+   "szoveg": "Vizkeleti Ambrus",
+   "hely": "Excel: űrlapcímke melletti név"
+  },
+  {
+   "dok": "28_excel_fejlecek",
+   "kategoria": "ELÉRHETŐSÉG",
+   "entitas": "RE4",
+   "szoveg": "06 30 771 2093",
+   "hely": "Excel: űrlapcímke melletti telefon"
+  },
+  {
+   "dok": "28_excel_fejlecek",
+   "kategoria": "SZEMÉLY",
+   "entitas": "R7",
+   "szoveg": "Halmágyi Etelka",
+   "hely": "Excel: névoszlop"
+  },
+  {
+   "dok": "28_excel_fejlecek",
+   "kategoria": "ELÉRHETŐSÉG",
+   "entitas": "RE5",
+   "szoveg": "06 20 418 5567",
+   "hely": "Excel: telefonoszlop"
+  },
+  {
+   "dok": "28_excel_fejlecek",
+   "kategoria": "AZONOSÍTÓ",
+   "entitas": "RI1",
+   "szoveg": "8398765432",
+   "hely": "Excel: számként tárolt adóazonosító"
+  },
+  {
+   "dok": "28_excel_fejlecek",
+   "kategoria": "MARAD",
+   "entitas": "-",
+   "szoveg": "Porotherm 30 N+F",
+   "marad": true
+  },
+  {
+   "dok": "28_excel_fejlecek",
+   "kategoria": "MARAD",
+   "entitas": "-",
+   "szoveg": "Baumit Klima vakolat",
+   "marad": true
+  },
+  {
+   "dok": "28_excel_fejlecek",
+   "kategoria": "MARAD",
+   "entitas": "-",
+   "szoveg": "Teherhordó falak",
+   "marad": true
+  },
+  {
+   "dok": "28_excel_fejlecek",
+   "kategoria": "MARAD",
+   "entitas": "-",
+   "szoveg": "Anyaglista",
+   "marad": true
+  },
+  {
+   "dok": "28_excel_fejlecek",
+   "kategoria": "MARAD",
+   "entitas": "-",
+   "szoveg": "Darukezelő",
+   "marad": true
+  },
+  {
+   "dok": "28_excel_fejlecek",
+   "kategoria": "MARAD",
+   "entitas": "-",
+   "szoveg": "Zsaluzás",
+   "marad": true
+  },
+  {
+   "dok": "28_excel_fejlecek",
+   "kategoria": "MARAD",
+   "entitas": "-",
+   "szoveg": "Betonozás",
+   "marad": true
+  },
+  {
+   "dok": "28_excel_fejlecek",
+   "kategoria": "MARAD",
+   "entitas": "-",
+   "szoveg": "125000000",
+   "marad": true
+  },
+  {
+   "dok": "28_excel_fejlecek",
+   "kategoria": "MARAD",
+   "entitas": "-",
+   "szoveg": "1250000",
+   "marad": true
+  },
+  {
+   "dok": "29_txt_nyelvi2",
+   "kategoria": "SZEMÉLY",
+   "entitas": "R8",
+   "szoveg": "Fehér Hajnal"
+  },
+  {
+   "dok": "29_txt_nyelvi2",
+   "kategoria": "SZEMÉLY",
+   "entitas": "R9",
+   "szoveg": "Kis Vendel"
+  },
+  {
+   "dok": "29_txt_nyelvi2",
+   "kategoria": "SZEMÉLY",
+   "entitas": "R8",
+   "szoveg": "Hajnalnak"
+  },
+  {
+   "dok": "29_txt_nyelvi2",
+   "kategoria": "SZEMÉLY",
+   "entitas": "R10",
+   "szoveg": "Nagy úr"
+  },
+  {
+   "dok": "29_txt_nyelvi2",
+   "kategoria": "SZEMÉLY",
+   "entitas": "R11",
+   "szoveg": "Lakatoséknál"
+  },
+  {
+   "dok": "29_txt_nyelvi2",
+   "kategoria": "SZEMÉLY",
+   "entitas": "R12",
+   "szoveg": "Tar Benedekné"
+  },
+  {
+   "dok": "29_txt_nyelvi2",
+   "kategoria": "SZEMÉLY",
+   "entitas": "R12",
+   "szoveg": "Tarné"
+  },
+  {
+   "dok": "29_txt_nyelvi2",
+   "kategoria": "SZEMÉLY",
+   "entitas": "R13",
+   "szoveg": "Bíró úr"
+  },
+  {
+   "dok": "29_txt_nyelvi2",
+   "kategoria": "MARAD",
+   "entitas": "-",
+   "szoveg": "Hajnal öt órakor",
+   "marad": true
+  },
+  {
+   "dok": "29_txt_nyelvi2",
+   "kategoria": "MARAD",
+   "entitas": "-",
+   "szoveg": "Nagy gondot",
+   "marad": true
+  },
+  {
+   "dok": "29_txt_nyelvi2",
+   "kategoria": "MARAD",
+   "entitas": "-",
+   "szoveg": "Lakatos szerkezetek",
+   "marad": true
+  },
+  {
+   "dok": "29_txt_nyelvi2",
+   "kategoria": "MARAD",
+   "entitas": "-",
+   "szoveg": "123456789",
    "marad": true
   }
  ]

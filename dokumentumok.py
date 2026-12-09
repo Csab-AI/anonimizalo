@@ -24,17 +24,67 @@ def tesseract_utvonal():
     return None
 
 
+_TESS_OK = {}
+
+
+def _tess_env(tess):
+    env = dict(os.environ)
+    td = os.path.join(os.path.dirname(tess), "tessdata")
+    if os.path.isdir(td): env["TESSDATA_PREFIX"] = td
+    return env
+
+
+def tesseract_onteszt(tess=None):
+    """A Tesseract tényleges kipróbálása (egyszer futásonként): elindul-e, megvan-e a magyar nyelvi adat, és
+    olvas-e egy próbaképet. Hiba esetén RuntimeError – a feldolgozás megáll, nem készül kitakaratlan kimenet.
+    Visszaad: az útvonal, vagy None, ha nincs Tesseract telepítve."""
+    tess = tess or tesseract_utvonal()
+    if not tess: return None
+    if tess in _TESS_OK:
+        if _TESS_OK[tess] is not True: raise RuntimeError(_TESS_OK[tess])
+        return tess
+    hiba = None
+    try:
+        kw = dict(capture_output=True, env=_tess_env(tess), timeout=120,
+                  creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        r = subprocess.run([tess, "--list-langs"], **kw)
+        nyelvek = (r.stdout + r.stderr).decode("utf-8", "replace").split()
+        if r.returncode != 0:
+            hiba = "A Tesseract (szövegfelismerő) nem indítható el: " + (r.stderr.decode("utf-8", "replace").strip()[:200] or tess)
+        elif "hun" not in nyelvek:
+            hiba = ("A Tesseract (szövegfelismerő) telepítve van, de hiányzik a magyar nyelvi adat (hun.traineddata). "
+                    "Másold a tessdata mappájába, különben a szkennelt oldalak szövege nem ismerhető fel.")
+        else:
+            from PIL import Image, ImageDraw
+            kep = Image.new("RGB", (900, 160), "white")
+            ImageDraw.Draw(kep).text((30, 40), "Ellenorzo proba 48213", fill="black", font=_betu(56))
+            with tempfile.TemporaryDirectory() as d:
+                pp = os.path.join(d, "p.png"); kep.save(pp)
+                r = subprocess.run([tess, pp, "stdout", "-l", "hun", "--psm", "7"], **kw)
+            if r.returncode != 0 or "48213" not in re.sub(r"\s", "", r.stdout.decode("utf-8", "replace")):
+                hiba = ("A Tesseract (szövegfelismerő) elindul, de a próbaképet nem olvasta el: "
+                        + (r.stderr.decode("utf-8", "replace").strip()[:200] or "üres eredmény"))
+    except Exception as e:
+        hiba = f"A Tesseract (szövegfelismerő) nem futtatható: {e}"
+    _TESS_OK[tess] = hiba or True
+    if hiba: raise RuntimeError(hiba + " A feldolgozás leállt, kimenet nem készült.")
+    return tess
+
+
 def ocr_szavak(kep, tess, psm=3):
-    """Tesseract TSV → [(szó, (x0,y0,x1,y1), blokk, sor)] képpontban."""
+    """Tesseract TSV → [(szó, (x0,y0,x1,y1), blokk, sor)] képpontban. Ha a Tesseract hibával tér vissza,
+    RuntimeError (üres eredményt hibának álcázva nem adunk vissza)."""
     with tempfile.TemporaryDirectory() as d:
         p = os.path.join(d, "o.png"); kep.save(p)
-        env = dict(os.environ)
-        td = os.path.join(os.path.dirname(tess), "tessdata")
-        if os.path.isdir(td): env["TESSDATA_PREFIX"] = td
-        nyelv = "hun" if not os.path.isdir(td) or os.path.exists(os.path.join(td, "hun.traineddata")) else "eng"
-        r = subprocess.run([tess, p, "stdout", "-l", nyelv, "--psm", str(psm), "-c", "tessedit_create_tsv=1"], capture_output=True, env=env,
+        r = subprocess.run([tess, p, "stdout", "-l", "hun", "--psm", str(psm), "-c", "tessedit_create_tsv=1"],
+                           capture_output=True, env=_tess_env(tess),
                            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-        sorok = r.stdout.decode("utf-8", "replace").splitlines()[1:]
+        ki_szoveg = r.stdout.decode("utf-8", "replace")
+        if r.returncode != 0 or not ki_szoveg.startswith("level"):
+            raise RuntimeError("A szövegfelismerés (Tesseract) hibával állt le: "
+                               + (r.stderr.decode("utf-8", "replace").strip()[:200] or f"visszatérési kód {r.returncode}")
+                               + " A feldolgozás leállt, kimenet nem készült.")
+        sorok = ki_szoveg.splitlines()[1:]
     ki = []
     for l in sorok:
         c = l.split("\t")
@@ -117,7 +167,7 @@ def pdf_oldalak(ut, naplo, dpi=200, jelentes=None):
     from kepvedelem import vedendo_teruletek
     jelentes = jelentes if jelentes is not None else []
     doc = pdfium.PdfDocument(ut)
-    tess = tesseract_utvonal()
+    tess = tesseract_onteszt()
     ki = []
     for i in range(len(doc)):
         lap = doc[i]
@@ -279,7 +329,7 @@ def oldalak_kitakar(oldalak, talalatok, tabla, kek=True):
 
 def kep_ocr(kep, nagyitas=1.5):
     """Egy (kitakart) oldalkép visszaolvasása: (szöveg, karakterdobozok) vagy None, ha nincs Tesseract."""
-    tess = tesseract_utvonal()
+    tess = tesseract_onteszt()
     if not tess: return None
     nagy = kep.resize((int(kep.width * nagyitas), int(kep.height * nagyitas))) if nagyitas != 1 else kep
     szavak = [(w, tuple(v / nagyitas for v in bb), bl, so) for w, bb, bl, so in ocr_szavak(nagy, tess, 11)]
@@ -300,7 +350,7 @@ def kep_oldalak(ut, naplo, jelentes=None):
     if im.width * im.height > 4 * MAX_KEPPONT:
         raise RuntimeError("A kép túl nagy a feldolgozáshoz.")
     kep = ImageOps.exif_transpose(im).convert("RGB")
-    tess = tesseract_utvonal()
+    tess = tesseract_onteszt()
     if not tess:
         raise RuntimeError("Képfájlhoz Tesseract kell: telepítsd, vagy add meg az útvonalát a TESSERACT környezeti változóban.")
     naplo("Szövegfelismerés a képen…")
@@ -410,8 +460,10 @@ def docx_kitakar(doc, bek, talalatok, tabla, cel):
 # Oszlopfejlécek, amelyek alatt minden cella személyes adat (ékezet nélküli, kisbetűs alakra illesztve)
 _FEJLEC = [
     ("SZEMÉLY", r"(teljes |szuletesi |leanykori |anyja |csaladi |vezetek|kereszt|uto|dolgozo |munkavallalo |ugyfel |berlo |tulajdonos )?nev(e)?"
-                r"|dolgozo|munkavallalo|kapcsolattarto|ugyintezo|alairo|kepviselo"),
-    ("AZONOSÍTÓ", r"szul(etesi)?\.? ?(datum|ido|ev|hely( es ido)?)?|taj( ?szam)?|ado(azonosito( jel)?|szam)|szemelyi( ig(azolvany)?)?( ?szam)?\.?"
+                r"|dolgozo|munkavallalo|kapcsolattarto|ugyintezo|alairo|kepviselo"
+                r"|(kapcsolattarto|ugyintezo|alairo|kepviselo|megrendelo|vevo|elado|felelos|vezeto|igazgato|hozzatartozo|ertesitendo|tanu|szerzo|keszito) neve"
+                r"|becenev|felhasznalonev|felhasznalo|leanykori nev"),
+    ("AZONOSÍTÓ", r"szul(etesi)?\.? ?(datum|ido|ev|adat(ok)?|hely(( es|,|/| -)? ?(ido|datum))?)?|taj( ?szam)?|ado(azonosito( jel)?|szam)|szemelyi( ig(azolvany)?)?( ?szam)?\.?"
                   r"|bankszamla(szam)?|szamlaszam|iban|utlevel(szam)?|jogositvany(szam)?|rendszam|torzsszam"),
     ("ELÉRHETŐSÉG", r"tel(efon)?(szam)?\.?|mobil(szam)?|e-?mail( ?cim)?|elerhetoseg"),
     ("CÍM", r"(lak|allando lak|levelezesi |szallitasi |szamlazasi )?cim|lakhely|lakohely|tartozkodasi hely|szekhely|telephely"),
@@ -436,16 +488,37 @@ def xlsx_szegmensek(ut):
     kenyszer_cellak = set()
     for ws in wb.worksheets:
         oszlop = {}
+        def ures(c): return c is None or c.value is None or (isinstance(c.value, str) and not c.value.strip())
         for sor in ws.iter_rows(min_row=1, max_row=min(ws.max_row, 10)):
             for c in sor:
                 k = _fejlec_kategoria(c.value)
-                if k and c.column not in oszlop: oszlop[c.column] = (c.row, k)
+                if not k: continue
+                jobb = ws.cell(row=c.row, column=c.column + 1)
+                alatta = ws.cell(row=c.row + 1, column=c.column)
+                if c.value.strip().endswith(":") and not ures(jobb) and not _fejlec_kategoria(jobb.value):
+                    # űrlapcímke („Név:” mellett jobbra az érték) – nem oszlopfejléc: csak a mellette álló cella
+                    if not (isinstance(jobb.value, str) and jobb.value.startswith("=")):
+                        kenyszer.append((jobb, k, False)); kenyszer_cellak.add((ws.title, jobb.coordinate))
+                    continue
+                if ures(alatta) or c.column in oszlop: continue       # fejléc alatt adatnak kell állnia
+                oszlop[c.column] = (c.row, k)
+        # a magában álló „Név” / „Cím” fejléc terméklistában is előfordul: csak akkor kényszerítünk, ha a lapon
+        # más személyes fejléc is van, vagy a felismerő az oszlop celláinak számottevő részét annak találta
+        egyertelmu = sum(1 for col, (r_, k) in oszlop.items()
+                         if alap(str(ws.cell(row=r_, column=col).value)).strip(" :.") not in ("nev", "neve", "cim", "cime"))
         for col, (fejsor, k) in oszlop.items():
+            ketes = egyertelmu == 0
+            ures_db = 0
             for (c,) in ws.iter_rows(min_row=fejsor + 1, min_col=col, max_col=col):
                 v = c.value
-                if v is None or isinstance(v, bool) or (isinstance(v, str) and (not v.strip() or v.startswith("="))): continue
+                if v is None or (isinstance(v, str) and not v.strip()):
+                    ures_db += 1
+                    if ures_db >= 3 or all(x.value is None for x in ws[c.row]): break   # a táblázat vége
+                    continue
+                ures_db = 0
+                if isinstance(v, bool) or (isinstance(v, str) and v.startswith("=")): continue
                 if _fejlec_kategoria(v) or (isinstance(v, str) and alap(v).strip(" :.") in ALTALANOS_A): continue
-                kenyszer.append((c, k)); kenyszer_cellak.add((ws.title, c.coordinate))
+                kenyszer.append((c, k, ketes)); kenyszer_cellak.add((ws.title, c.coordinate))
 
     def kulon(fajta, obj, szoveg):
         if szoveg and szoveg.strip():
@@ -505,9 +578,11 @@ def xlsx_kitakar(wb, szeg, terkep, talalatok, tabla, cel, jelentes=None, csere_s
     from motor import Motor
     jelentes = jelentes if jelentes is not None else []
     atnevezes, nevcsere, szamforma = {}, {}, {}
+    eredeti_ertek = {}
     oszlop_stat, kenyszer = {}, list(kenyszer)             # oszloponként: [szövegcellák, névnek felismert cellák, a többi cella]
     for s, cellak, tl in zip(szeg, terkep, talalatok):
         for c, ca, cb in cellak:
+            uj_kesz = None
             belso = [(max(a, ca) - ca, min(b, cb) - ca, k, alap(s[a:b]).strip(" .,:;"))
                      for a, b, k, f, sc in tl if a < cb and b > ca]
             if not isinstance(c, tuple) and isinstance(c.value, str):
@@ -515,11 +590,35 @@ def xlsx_kitakar(wb, szeg, terkep, talalatok, tabla, cel, jelentes=None, csere_s
                 st[0] += 1
                 if sum(b - a for a, b, k, _ in belso if k == "SZEMÉLY") >= 0.6 * max(1, cb - ca): st[1] += 1
                 elif not belso: st[2].append(c)
-            if not belso: continue
-            v = s[ca:cb]; ki, ut = [], 0
+            if isinstance(c, tuple) and c[0] in ("LAP", "TBL", "NEV"):
+                # rövid, környezet nélküli név: a modell itt sokat téved („Anyaglista”) – csak szabály, lista,
+                # többszavas személynév vagy a dokumentumban máshol is megtalált adat számít
+                jo = []
+                for (a, b, k, kulcs), (_, _, _, f, sc) in zip(belso, [t for t in tl if t[0] < cb and t[1] > ca]):
+                    e = tabla.get((k, kulcs))
+                    if set(f) & set("RL") or (k == "SZEMÉLY" and " " in s[ca:cb][a:b].strip() and sc >= 0.8) \
+                            or (e and e["db"] > 1):
+                        jo.append((a, b, k, kulcs))
+                    elif e and e["db"] <= 1: tabla.pop((k, kulcs), None)
+                belso = jo
+                if not belso and csere_szoveg and csere_szoveg(s[ca:cb]) != s[ca:cb]:
+                    uj_kesz = csere_szoveg(s[ca:cb])        # a dokumentumban máshol megtalált adat (ékezet nélkül is)
+            if not belso and uj_kesz is None: continue
+            v = s[ca:cb]
+            if not isinstance(c, tuple): eredeti_ertek[(c.parent.title, c.coordinate)] = v
+            szavak_ = v.split()
+            if not isinstance(c, tuple) and len(v) <= 40 and 2 <= len(szavak_) <= 4 \
+                    and all(w[0].isupper() and w.strip(".-").replace("-", "").isalpha() for w in szavak_) \
+                    and sum(b - a for a, b, k, _ in belso) < len(v.strip()) \
+                    and any(k in ("SZEMÉLY", "CÍM") for a, b, k, _ in belso):
+                # rövid, csupa nagybetűs szavakból álló cella részleges találattal (pl. „Hidegkuti [CÍM]”): az egész
+                # cella egy adat – a név másik fele nem maradhat olvasható
+                k_ = "SZEMÉLY" if any(k == "SZEMÉLY" for a, b, k, _ in belso) or not any(ch.isdigit() for ch in v) else belso[0][2]
+                c.value = helyettesito(dict(Motor.tabla_bovit(tabla, k_, v.strip(), "H"), rag="")); continue
+            ki, ut = [], 0
             for a, b, k, kulcs in sorted(belso):
                 ki += [v[ut:a], helyettesito(tabla[(k, kulcs)])]; ut = b
-            uj = "".join(ki + [v[ut:]])
+            uj = "".join(ki + [v[ut:]]) if uj_kesz is None else uj_kesz
             if not isinstance(c, tuple):
                 c.value = uj; continue
             fajta, obj = c
@@ -573,15 +672,28 @@ def xlsx_kitakar(wb, szeg, terkep, talalatok, tabla, cel, jelentes=None, csere_s
                 v = c.value.strip()
                 if 2 <= len(v) <= 40 and v[0].isupper() and not any(ch.isdigit() for ch in v) \
                         and alap(v).strip(" :.") not in ALTALANOS_A and not _fejlec_kategoria(v):
-                    kenyszer.append((c, "SZEMÉLY"))
+                    kenyszer.append((c, "SZEMÉLY", False))
     # fejléc szerinti oszlopok: ami a felismerés után is eredeti maradt, egészében kitakarva
     kdb = 0
-    for c, k in kenyszer:
+    talalt_cella = {}                                       # (lap, oszlop) -> [kényszerített cellák, ebből felismert]
+    for c, k, ketes in kenyszer:
+        st = talalt_cella.setdefault((c.parent.title, c.column), [0, 0]); st[0] += 1
+        if isinstance(c.value, str) and "[" in c.value and re.search(r"\[[^\]]+-\d+\]", c.value): st[1] += 1
+    for c, k, ketes in kenyszer:
         v = c.value
         if v is None: continue
+        if ketes:
+            ossz, tal_db = talalt_cella[(c.parent.title, c.column)]
+            if tal_db / max(1, ossz) < 0.3: continue
         if hasattr(v, "strftime"): sv = v.strftime("%Y.%m.%d.")
         else: sv = str(v)
-        if re.fullmatch(r"\s*(\[[^\]]+\](-\w+)?[\s.,;|]*)+", sv): continue          # már csak álnév van benne
+        csak_alnev = re.fullmatch(r"\s*(\[[^\]]+\](-\w+)?[\s.,;|]*)+", sv)
+        if k == "SZEMÉLY" and isinstance(v, str) and "[" in v and not re.fullmatch(r"\s*\[SZEMÉLY-\d+\](-\w+)?\s*", v):
+            # névoszlopban más kategóriájúnak nézett vagy csak részben kitakart név: az egész cella egy személy
+            sv = eredeti_ertek.get((c.parent.title, c.coordinate), sv)
+            if not sv.startswith("["):
+                c.value = helyettesito(dict(Motor.tabla_bovit(tabla, k, sv.strip(), "H"), rag="")); kdb += 1; continue
+        if csak_alnev: continue                                                  # már csak álnév van benne
         maradek = re.sub(r"\[[^\]]+\](-\w+)?", "", sv).strip(" .,;|")
         if isinstance(v, str) and "[" in v and len(maradek) < 2: continue
         c.value = helyettesito(dict(Motor.tabla_bovit(tabla, k, sv.strip(), "H"), rag=""))

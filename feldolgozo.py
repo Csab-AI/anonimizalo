@@ -126,15 +126,29 @@ def _oldal_ellenorzes(motor, o, kep, takart, tabla, kategoriak):
             for m in re.finditer(r"(?<!\d)" + r"[\s\-/.()]{0,3}".join(jegy) + r"(?!\d)", sz):
                 takar(m.start(), m.end(), e["alnev"]); maradt += 1
     if not o["szkennelt"]:
-        tm = _fedo_maszk(kep.size, list(o["szovegdobozok"]) + list(takart))
-        szavak, i = [], 0
+        # Ami a kitakarás után még olvasható, azt összevetjük a szövegréteggel. Ahol a látható szó nincs benne a
+        # szövegrétegben (kép, görbévé alakított betű, hibás karaktertábla, a láthatótól eltérő rejtett réteg),
+        # ott a szövegréteg alapján készült kitakarásban nem bízunk: a látott szöveget ismertetjük fel.
+        norm = lambda w: re.sub(r"[\W_]+", "", alap(w))
+        reteg = {norm(w) for w in re.findall(r"\S+", " ".join(o["szk"][:1]))} - {""}
+        retegbetuk = "".join(sorted(reteg))
+        tk = _fedo_maszk(kep.size, list(takart), tagitas=1)
+        tm = _fedo_maszk(kep.size, list(o["szovegdobozok"]))
+        lathato, idegen = [], set()
         for m in re.finditer(r"\S+", sz):
             bb = dob[m.start()]
             if bb is None: continue
             cx, cy = int((bb[0] + bb[2]) / 2) // 4, int((bb[1] + bb[3]) / 2) // 4
-            if 0 <= cy < tm.shape[0] and 0 <= cx < tm.shape[1] and not tm[cy, cx] and len(m.group(0)) > 1:
-                sor = sz.count("\n", 0, m.start())
-                szavak.append((m.group(0), bb, 0, sor))
+            if not (0 <= cy < tk.shape[0] and 0 <= cx < tk.shape[1]) or tk[cy, cx]: continue   # már kitakart helyen
+            w = m.group(0); n = norm(w)
+            lathato.append((w, bb, 0, sz.count("\n", 0, m.start())))
+            if len(n) >= 2 and (not tm[cy, cx] or (len(n) >= 3 and n not in reteg and n not in retegbetuk)):
+                idegen.add(len(lathato) - 1)
+        erdemi = [i for i, x in enumerate(lathato) if len(norm(x[0])) >= 3]
+        elteres = len([i for i in erdemi if i in idegen]) / max(1, len(erdemi))
+        megbizhatatlan = len(erdemi) >= 8 and elteres >= 0.3
+        if megbizhatatlan: szavak = lathato          # az egész látható szöveg újra felismertetve
+        else: szavak = [lathato[i] for i in sorted(idegen)]
         if szavak:
             s2, d2 = D.szavakbol_szoveg(szavak)
             dob_ment, dob = dob, d2
@@ -142,7 +156,8 @@ def _oldal_ellenorzes(motor, o, kep, takart, tabla, kategoriak):
                 e = Motor.tabla_bovit(tabla, k, s2[a:b], f + "O", sc)
                 takar(a, b, helyettesito(e)); uj += 1
             dob = dob_ment
-    return maradt, uj
+        return maradt, uj, megbizhatatlan
+    return maradt, uj, False
 
 
 # ---------------------------------------------------------------- fő belépési pont
@@ -204,10 +219,13 @@ def _feldolgoz(motor, ut, nev, kit, kimeneti_mappa, kategoriak, naplo, rejtett_e
             naplo("Kitakarás és a kimenet visszaolvasása…")
             fajlok, maradt_ossz, uj_ossz, ellenorizve = [], 0, 0, True
             for i, (o, kep, takart) in enumerate(D.oldalak_kitakar(oldalak, tal, tabla)):
-                if not o["szkennelt"]:
+                if True:
                     er = _oldal_ellenorzes(motor, o, kep, takart, tabla, kategoriak)
                     if er is None: ellenorizve = False
                     else:
+                        if er[2]: rejtett.append(f"{i + 1}. oldal: FIGYELEM – a PDF szövegrétege eltér a látható szövegtől "
+                                                 "(hibás vagy rejtett szövegréteg); a látható szöveget szövegfelismeréssel "
+                                                 "vizsgáltuk – ezt az oldalt nézd át")
                         if er[0]: rejtett.append(f"{i + 1}. oldal: az ellenőrzés {er[0]} helyen talált még olvasható, "
                                                  "már ismert adatot – utólag kitakarva")
                         if er[1]: rejtett.append(f"{i + 1}. oldal: {er[1]} adat képben vagy nem kijelölhető szövegben – kitakarva")
@@ -278,5 +296,6 @@ def _feldolgoz(motor, ut, nev, kit, kimeneti_mappa, kategoriak, naplo, rejtett_e
                     "az ilyen adatokat kézzel keresd meg és takard ki.")
     lista = _egyedi(os.path.join(kimeneti_mappa, f"{uj_nev}_{kit[1:]}_kitakarasi_lista_BELSO.html"))
     D.lista_html(os.path.basename(ut), tabla, megj, lista, rejtett)
+    for f_ in [x for x in megj + rejtett if "FIGYELEM" in x]: naplo(f_)
     naplo(f"Kész: {len(tabla)} különböző elem kitakarva" + (f", {len(rejtett)} rejtett-adat bejegyzés." if rejtett else "."))
     return cel, lista, len(tabla)

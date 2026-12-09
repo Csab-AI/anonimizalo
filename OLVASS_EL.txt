@@ -34,6 +34,9 @@ Mit kezel
   oldalt visszaolvassa, és ami még olvasható, azt újra kitakarja. Keresi: a TESSERACT környezeti
   változóban, a program mappájában lévő tesseract_utvonal.txt fájlban megadott helyen,
   a C:\Program Files\Tesseract-OCR mappában és a PATH-on.
+  Induláskor a program kipróbálja a Tesseractot (elindul-e, megvan-e a magyar nyelvi adat, olvas-e).
+  Ha telepítve van, de nem működik, a PDF- és képfeldolgozás hibaüzenettel megáll – ellenőrizetlen
+  kimenet nem készül –, az okot a kezdőlap is kiírja.
 
 Mi van benne
   Mit                                         Honnan                       Méret    Mire kell

@@ -76,7 +76,12 @@ SZABALYOK = [
     ("CÍM", r"\b[1-9]\d{3}\s+[A-ZÁÉÍÓÖŐÚÜŰ][a-záéíóöőúüű]+,\s*[A-ZÁÉÍÓÖŐÚÜŰ][\wáéíóöőúüű.\- ]{1,40}?\s(?:utca|út|útja|tér|tere|körút|krt\.|u\.|sor|köz|dűlő)\s*\d+[\w/\-]*\.?"),
 ]
 _SZABALY_RX = [(k, re.compile(p)) for k, p in SZABALYOK]
-_KONTEXTUS_9 = re.compile(r"(?i)(n[üu]j|azonos|nyilvántart|szám)")
+_KONTEXTUS_9 = re.compile(r"(?i)(n[üu]j|azonos|nyilvántart|taj|adó|igazolv|okmány|ügyszám|iktatósz|törzssz|biztosít|(?<![a-záéíóöőúüű])száma?\W*$)")
+_OSSZEG_UTAN = re.compile(r"(?i)\s*(ft|huf|forint|eur|€|usd|db|kg|m2|m3|,-)")
+# megszólítás, rang a név után: „Bíró úr”, „Kis doktornő” – a köznévi vezetéknév is név
+_MEGSZOLITAS = re.compile(r"(?<![\w\-])([A-ZÁÉÍÓÖŐÚÜŰ][a-záéíóöőúüű]{2,}(?:-[A-ZÁÉÍÓÖŐÚÜŰ][a-záéíóöőúüű]+)?)\s+"
+                          r"(?:úr|asszony|doktor(?:nő)?|kolléga|kolléganő|bácsi|néni|elvtárs|mester)(?:[a-záéíóöőúüű]{0,5})(?![\w])")
+_MONDATKOZI_NAGY = re.compile(r"(?<=[a-záéíóöőúüű,;] )([A-ZÁÉÍÓÖŐÚÜŰ][a-záéíóöőúüű]{3,})(?![\w\-])")
 
 # Címke: érték párok (űrlapok, névjegyzékek) – a sor végéig az érték a kitakarandó
 CIMKES = re.compile(
@@ -128,16 +133,18 @@ TELEFON_JEL = re.compile(r"[+/()]|^0?6|^36|-")
 # ---------------------------------------------------------------- ragok (név + toldalék)
 # Hosszabb ragok elöl. "Erős": 3+ betűs, önmagában is leválasztható. "Rövid": csak akkor, ha a tő máshol is előfordul.
 _RAG_EROS = ["éknek", "éknél", "éktől", "ékhez", "ékkel", "éknak", "ékét", "éké", "nak", "nek", "nál", "nél", "val", "vel",
-             "ban", "ben", "ból", "ből", "ról", "ről", "tól", "től", "hoz", "hez", "höz", "ért", "ként", "ék"]
+             "ban", "ben", "ból", "ből", "ról", "ről", "tól", "től", "hoz", "hez", "höz", "ért", "ként", "stul", "stül", "ostul", "estül", "ék"]
 _RAG_ROVID = ["ra", "re", "ba", "be", "ig", "ot", "et", "öt", "at", "on", "en", "ön", "t", "n", "é",
               "tol", "bol", "rol", "nal", "ert", "kent"]                 # az utolsó sor: ékezet nélkül írt ragok
-_RAG_EK = sorted({"ék" + r for r in ("at", "et", "hoz", "hez", "ből", "ből", "ről", "ben", "re", "en", "kel", "é", "ig", "ért")},
+_RAG_EK = sorted({"ék" + r for r in ("at", "et", "hoz", "hez", "ből", "ből", "ről", "ben", "re", "en", "kel", "kal", "é", "ig", "ért",
+                                    "éhoz", "éhez", "énél", "étől", "ével", "ében", "ére")},
                  key=len, reverse=True)
 _KOTOHANGZOS = {"ot", "et", "öt", "at", "on", "en", "ön"}                # csak mássalhangzóra végződő tő után
 _MGH = "aáeéiíoóöőuúüű"
 _V_HASONULT = re.compile(r"([bcdfghjklmnprstvzy])\1(al|el)$")
 # nevek, amelyek vége ragnak látszik (Kornél ≠ Kor + nél)
-_RAG_KIVETEL = {"kornél", "gellért", "esteban", "ruben", "alban", "pável", "ábel", "hummel"}
+_RAG_KIVETEL = {"kornél", "gellért", "esteban", "ruben", "alban", "pável", "ábel", "hummel", "menyhért", "albert",
+                "róbert", "norbert", "herbert", "hubert", "gilbert", "lambert", "adalbert", "bernát", "dániel", "gábriel"}
 
 
 # a továbbterjesztésben elfogadott toldalékok (ékezet nélküli alakban), a hasonult -val/-vel is
@@ -181,7 +188,9 @@ def nev_bontas(felulet, ismert):
     to, rag = _nev_bontas1(felulet, ismert)
     if rag and rag != "ék" and to.lower().endswith("ék") and len(to) > 5:
         to2, rag2 = _nev_bontas1(to, ismert)
-        if rag2 == "ék": return to2, "ék" + rag
+        if rag2 == "ék":
+            if rag in ("val", "vel") and felulet.lower().endswith(("kkal", "kkel")): rag = "k" + rag[1:]
+            return to2, "ék" + rag
     return to, rag
 
 
@@ -208,7 +217,8 @@ def _nev_bontas1(felulet, ismert):
 
 def szemely_kulcs(nev):
     """Névsorrend-független kulcs: „Váradi Lili” és „Lili Váradi” ugyanaz a személy."""
-    szavak = alap(nev).strip(" .,:;").split()
+    szavak = [{"ifjabb": "ifj", "idosebb": "id"}.get(w.strip("."), w.strip(".")) for w in alap(nev).strip(" .,:;").split()]
+    szavak = [w for w in szavak if w and w not in ("ozv", "ozvegy", "dr", "prof", "mr", "mrs")] or szavak
     return " ".join(sorted(szavak)) if len(szavak) > 1 else " ".join(szavak)
 
 
@@ -222,7 +232,10 @@ SZUL_DATUM = re.compile(r"(?i)\bsz[üu]l\w*\.?[^\n.;]{0,30}?(\d{4}\.\s?(?:\d{1,2
 KOZSZO_NEV = _alap_halmaz({"kis", "nagy", "fehér", "fekete", "vörös", "vas", "hajnal", "ősz", "nyár", "tél", "tavasz", "barna",
                            "szőke", "király", "pap", "bíró", "sas", "farkas", "medve", "róka", "nyúl", "erdős", "mező", "hosszú",
                            "kövér", "sovány", "új", "jó", "szép", "bátor", "vitéz", "víg", "boldog", "kerek", "kedves", "balog",
-                           "gazdag", "szegény", "magyar", "német", "horvát", "török", "rác", "lengyel", "olasz", "orosz"})
+                           "gazdag", "szegény", "magyar", "német", "horvát", "török", "rác", "lengyel", "olasz", "orosz",
+                           "lakatos", "kovács", "szabó", "molnár", "takács", "asztalos", "kőműves", "ács", "bognár", "mészáros",
+                           "juhász", "halász", "vadász", "kertész", "szűcs", "varga", "fazekas", "kádár", "pintér", "festő",
+                           "szekeres", "kocsis", "kalmár", "bodnár", "bakos", "kántor", "deák", "diák", "kerekes", "süveges"})
 TAJ_RX = re.compile(r"(?<![\d\-/])\d{3}[ \-]?\d{3}[ \-]?\d{3}(?![\d\-/])")
 
 
@@ -341,6 +354,9 @@ class Osztalyozo:
 
 
 # ---------------------------------------------------------------- motor
+KOTEG_MIN, KOTEG_SZEGMENS, KOTEG_OSSZ = 40, 300, 1500          # ennél rövidebb szegmensek kötegelve, egy köteg legfeljebb ennyi jel
+
+
 class Motor:
     def __init__(self, naplo=print):
         naplo("Modellek betöltése…")
@@ -377,6 +393,7 @@ class Motor:
                 # ezres tagolású szám = összeg; a 3-3-3 tagolású, nem 000-ra végződő 9 jegy (TAJ alak) kivétel
                 if not (sc >= 0.95 and re.fullmatch(r"\d{3} \d{3} \d{3}", v) and not v.endswith("000")):
                     return False
+        if k == "SZEMÉLY" and v.islower() and " " not in v: return False        # „zsaluzás” – köznév, nem név
         if k == "CÉG" and f == "A" and sc < 0.85 and not CEGFORMA.search(v) and not (v.isupper() and len(v) >= 3):
             return False
         return True
@@ -395,9 +412,23 @@ class Motor:
                     kor = szoveg[max(0, m.start() - 60):m.start()]
                     if not _KONTEXTUS_9.search(kor) and not re.search(r"\s{3,}$", kor):
                         continue
+                    if _OSSZEG_UTAN.match(szoveg[m.end():m.end() + 10]): continue
                 a, b = m.start(), m.end()
                 while b > a and szoveg[b - 1].isspace(): b -= 1
                 jel.append((a, b, k, "R", 1.0))
+        for m in _MEGSZOLITAS.finditer(szoveg):
+            w = alap(m.group(1))
+            if w not in ALTALANOS_A and w not in self.soha:
+                jel.append((m.start(1), m.end(1), "SZEMÉLY", "R", 0.9))
+        for m in _MONDATKOZI_NAGY.finditer(szoveg):          # mondat közben nagybetűs, ragozott köznév-vezetéknév
+            w = m.group(1); wl = w.lower()                   # (Kisnek, Hajnalnak), család: Lakatoséknál, Vitézék
+            if alap(w) in ALTALANOS_A or alap(w) in self.soha: continue
+            csalad = re.search(r"ék(?:nak|nek|nál|nél|hoz|hez|tól|től|kal|kel|at|et|ról|ről|ban|ben|é|ig|ért)?$", wl) \
+                and len(re.sub(r"ék\w*$", "", wl)) >= 3 and re.sub(r"ék\w*$", "", alap(w)) not in ALTALANOS_A \
+                and not wl.endswith(("lék", "dék", "ték", "mék", "ség", "vidék", "környék", "érték", "mérték", "játék"))
+            koz = any(eros and alap(to) in KOZSZO_NEV for to, rag, eros in _rag_jeloltek(w))
+            if csalad or koz:
+                jel.append((m.start(1), m.end(1), "SZEMÉLY", "R", 0.8))
         for m in CIMKES.finditer(szoveg):
             sor_a = szoveg.rfind("\n", 0, m.start()) + 1
             sor_b = szoveg.find("\n", m.start()); sor_b = len(szoveg) if sor_b < 0 else sor_b
@@ -469,6 +500,13 @@ class Motor:
             return bool(m) and (m.group(1)[0].islower() or m.group(1)[0].isdigit()) \
                 and not re.match(r"(úr|asszony|kolléga|kollégan[őo]|mester|elvtárs)", m.group(1))
         jel = [j for j in jel if not koznev(j)]; nyers = [j for j in nyers if not koznev(j)]
+        b_hely = [(j[0], j[1]) for j in jel if j[3] in ("B", "R", "L")]
+        def kepzett_koznev(j):                         # „Zsaluzás”, „Anyaglista”: csak az egyik modell nézte névnek
+            v = szoveg[j[0]:j[1]].strip()
+            return j[2] == "SZEMÉLY" and j[3] == "A" and " " not in v and "-" not in v \
+                and v.lower().endswith(("ás", "és", "lista", "munka", "munkák", "zat", "zet", "ség", "ság")) \
+                and not any(a < j[1] and b > j[0] for a, b in b_hely)
+        jel = [j for j in jel if not kepzett_koznev(j)]; nyers = [j for j in nyers if not kepzett_koznev(j)]
         jel = self._levag(szoveg, [j for j in jel if ok(j)])
         nyers = self._levag(szoveg, [j for j in nyers if ok(j)])
         return self._osszevon(jel), nyers
@@ -501,6 +539,9 @@ class Motor:
     def _nev_kiegeszit(szoveg, tl):
         ki = []
         for i, (a, b, k, f, sc) in enumerate(tl):
+            if k == "SZEMÉLY":                                  # „ifj.”, „özv.”, „id.” a név része
+                e_ = re.search(r"(?i)(?<!\w)(ifj\.|ifjabb|id\.|idősebb|özv\.|özvegy)\s*$", szoveg[max(0, a - 12):a])
+                if e_ and (not ki or ki[-1][1] <= a - len(e_.group(0))): a -= len(e_.group(0))
             if k == "SZEMÉLY" and " " not in szoveg[a:b].strip():
                 m = re.match(r" ([A-ZÁÉÍÓÖŐÚÜŰ][a-záéíóöőúüű]{2,})(?!\w)(?!\.\w)", szoveg[b:b + 30])
                 kov = tl[i + 1][0] if i + 1 < len(tl) else len(szoveg)
@@ -531,11 +572,37 @@ class Motor:
     # -- teljes dokumentum: szegmensek listája
     def dokumentum(self, szegmensek, kategoriak, naplo=print):
         """szegmensek: [str]. Visszaad: (talalatok per szegmens, entitás-tábla)."""
-        tal, nyersek = [], []
+        # A rövid szegmenseket (táblázatsor, rövid bekezdés) kötegben, üres sorral elválasztva adjuk a modelleknek:
+        # sokkal gyorsabb, mint egyenként. A találatokat utána visszaosztjuk a saját szegmensükre.
+        tal, nyersek = [None] * len(szegmensek), [None] * len(szegmensek)
+        kotegek, akt, hossz = [], [], 0
         for i, s in enumerate(szegmensek):
-            t, ny = self.felismer(s, kategoriak)
-            tal.append(t); nyersek.append(ny)
-            if (i + 1) % 20 == 0: naplo(f"  felismerés: {i + 1}/{len(szegmensek)}")
+            if len(s) > KOTEG_SZEGMENS or len(s) < KOTEG_MIN or "\n\n" in s:   # a nagyon rövid szegmenst (cella, név)
+                                                                                   # a szomszédok félrevinnék
+                if akt: kotegek.append(akt); akt, hossz = [], 0
+                kotegek.append([i]); continue
+            if akt and hossz + len(s) > KOTEG_OSSZ: kotegek.append(akt); akt, hossz = [], 0
+            akt.append(i); hossz += len(s) + 2
+        if akt: kotegek.append(akt)
+        kesz = 0
+        for kt in kotegek:
+            if len(kt) == 1:
+                tal[kt[0]], nyersek[kt[0]] = self.felismer(szegmensek[kt[0]], kategoriak)
+            else:
+                hatar, pos = [], 0
+                for i in kt: hatar.append((pos, pos + len(szegmensek[i]), i)); pos += len(szegmensek[i]) + 2
+                t, ny = self.felismer("\n\n".join(szegmensek[i] for i in kt), kategoriak)
+                for i in kt: tal[i], nyersek[i] = [], []
+                for lista, cel in ((t, tal), (ny, nyersek)):
+                    for a, b, k, f, sc in lista:
+                        for ha, hb, i in hatar:
+                            x, y = max(a, ha), min(b, hb)          # szegmenshatáron átnyúló találat: darabolva
+                            s_ = szegmensek[i]
+                            while x < y and s_[x - ha].isspace(): x += 1
+                            while y > x and s_[y - ha - 1].isspace(): y -= 1
+                            if y - x >= 2: cel[i].append((x - ha, y - ha, k, f, sc))
+            kesz += len(kt)
+            if kesz // 100 != (kesz - len(kt)) // 100: naplo(f"  felismerés: {kesz}/{len(szegmensek)}")
         # továbbterjesztés: a modellek által talált nevek/cégnevek minden további előfordulása
         kifek = {}
         for s, ny in zip(szegmensek, nyersek):
@@ -571,7 +638,8 @@ class Motor:
                 if rag and not _rag_illik(nev, rag): return False
                 if " " not in nev and nev in KOZSZO_NEV:        # mondat elején álló köznév-vezetéknév nem terjed
                     elotte = s[:m.start()].rstrip(" \t")
-                    if not elotte or elotte[-1] in ".!?:;\n•–-(\"„": return False
+                    if not elotte or elotte[-1] in ".!?:;\n•–-(\"„":
+                        return len(rag) >= 3 and rag not in ("ban", "ben", "kent")   # „Kisnek kell…”, de „Nagy gondot…” nem
                 return True
             uj = []
             hosszuak = [k for k in kifek if len(k) >= 6 and " " not in k]
@@ -619,8 +687,17 @@ class Motor:
             if e["kategoria"] == "SZEMÉLY" and " " in e["alap"]: teljes.setdefault(e["alap"], e["alnev"])
         for e in tabla.values():
             if e["kategoria"] == "SZEMÉLY" and " " not in e["alap"]:
-                cs = {al for tk, al in teljes.items() if e["alap"] in tk.replace("-", " ").split()}
+                def illik(tk):
+                    szavak = tk.replace("-", " ").split()
+                    if e["alap"] in szavak: return True          # „Tarné” ~ „Tar Benedekné”
+                    return e["alap"].endswith("ne") and e["alap"][:-2] in szavak and any(w.endswith("ne") for w in szavak)
+                cs = {al for tk, al in teljes.items() if illik(tk)}
                 if len(cs) == 1: e["alnev"] = cs.pop()
+        szemelyek = {e["alap"]: e["alnev"] for e in tabla.values() if e["kategoria"] == "SZEMÉLY"}
+        for e in tabla.values():                                   # cégnek nézett (ragozott) személynév
+            if e["kategoria"] == "CÉG" and not CEGFORMA.search(e["eredeti"]):
+                al = szemelyek.get(szemely_kulcs(e["alap"]))
+                if al: e["alnev"] = al
         return tal, tabla
 
     @staticmethod

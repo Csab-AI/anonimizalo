@@ -26,8 +26,8 @@ FAJLOK = [
      "762c851fd948915cc40c5b226f0c8d19dd3a48064a171368fbc56ba97a8d1ce5"),
     ("eu-pii/tokenizer.json", _EU + "tokenizer.json",
      "609d8f4c067cd3950f88594c5a802616cea245823836ef5848ee4fc40aab5b6f"),
-    ("eu-pii/config.json", None, None),
-    ("eu-pii/tokenizer_config.json", None, None),
+    ("eu-pii/config.json", None, "szoveg:9f34718817db63125b1dcd85b0b6923381ea7c443802675e81dd163d1f12b06c"),
+    ("eu-pii/tokenizer_config.json", None, "szoveg:02055b886266b1a475bc324da83e273fe96e4974002f9d970f26e94aa73e5885"),
     ("hubert-ner/model_int8.onnx", _HU + "model_int8.onnx",
      "1b92282718489d4645b7445cb076358d41a1955f0347b2bd9a0fdf73385761e5"),
     ("hubert-ner/tokenizer.json", _HU + "tokenizer.json",
@@ -37,6 +37,14 @@ FAJLOK = [
     ("arc/face_detection_yunet_2023mar.onnx", _ARC + "face_detection_yunet_2023mar.onnx",
      "8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4"),
 ]
+
+
+def _sha_egyezik(ut, sha):
+    """A „szoveg:” kezdetű összeg a programmal együtt terjesztett szövegfájlé: sorvég-független (CRLF = LF)."""
+    if sha.startswith("szoveg:"):
+        with open(ut, "rb") as f:
+            return hashlib.sha256(f.read().replace(b"\r\n", b"\n")).hexdigest() == sha[7:]
+    return _sha(ut) == sha
 
 
 def _sha(ut):
@@ -70,7 +78,7 @@ def ellenoriz(naplo=print):
     for rel, url, sha in FAJLOK:
         ut = os.path.join(MODELLEK, rel)
         if os.path.exists(ut):
-            if sha and _sha(ut) != sha:        # sérült vagy kicserélt modellfájl
+            if sha and not _sha_egyezik(ut, sha):        # sérült vagy kicserélt modellfájl
                 if not url: raise RuntimeError(f"A modellek/{rel} fájl sérült – töltsd le újra a programot.")
                 naplo(f"A modellek/{rel} fájl ellenőrzőösszege nem egyezik, újra letöltöm…")
                 os.remove(ut)

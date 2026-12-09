@@ -71,7 +71,7 @@ async function kategoriak(){
   if(!$('#kat').children.length)
     $('#kat').innerHTML = r.kategoriak.map(k => `<label><input type="checkbox" value="${esc(k.kod)}" ${k.be?'checked':''}> ${esc(k.nev)}</label>`).join('');
   kesz = r.kesz;
-  $('#allapot').textContent = r.hiba ? ('HIBA: ' + r.hiba) : (kesz ? 'Kész az indításra.' : (r.uzenet || 'Modellek betöltése…'));
+  $('#allapot').textContent = r.hiba ? ('HIBA: ' + r.hiba) : (kesz ? ('Kész az indításra.' + (r.figyelem ? ' FIGYELEM: ' + r.figyelem : '')) : (r.uzenet || 'Modellek betöltése…'));
   frissit();
   if(!kesz && !r.hiba) setTimeout(kategoriak, 1500);
 }

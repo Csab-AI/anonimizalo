@@ -16,3 +16,4 @@ Mérőszámok: kiszivárgás, felismerési arány kategóriánként, téves tal�
 valamint az ismert hiányosságok (Excel számcella, munkalapnév) külön.
 
 Szkennelt PDF-hez Tesseract kell magyar nyelvi adattal (`hun.traineddata`).
+A fájlok előállításához (generalo.py) a `reportlab`, `fonttools` és `python-docx` csomag is kell.

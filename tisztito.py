@@ -258,6 +258,18 @@ A = "http://schemas.openxmlformats.org/drawingml/2006/main"
 WORD_RAJZ = r"word/(charts/chart\d+|diagrams/(data|drawing)\d+)\.xml"
 
 
+_MT = "{http://schemas.openxmlformats.org/officeDocument/2006/math}t"
+_URLAP_ELEMEK = ("default", "statusText", "helpText", "listEntry")
+
+
+def _urlapban(x):
+    p = x.getparent()
+    while p is not None:
+        if p.tag == _w("ffData"): return True
+        p = p.getparent()
+    return False
+
+
 def docx_extra_szovegek(ut):
     """A törzsszövegen kívüli, de szöveget hordozó helyek – ezek is bekerülnek a felismerésbe:
     képek neve és leírása, könyvjelzőnevek, tartalomvezérlők címe, hivatkozások tooltipje,
@@ -276,6 +288,14 @@ def docx_extra_szovegek(ut):
                 ki.append(x.get(_w("val")))
             elif ln == "hyperlink" and x.get(_w("tooltip")):
                 ki.append(x.get(_w("tooltip")))
+            elif ln == "listItem":                            # legördülő lista elemei (tartalomvezérlő)
+                ki += [x.get(_w(a_)) for a_ in ("displayText", "value") if x.get(_w(a_))]
+            elif ln in _URLAP_ELEMEK and x.get(_w("val")) and _urlapban(x):   # régi űrlapmezők adatai
+                ki.append(x.get(_w("val")))
+            elif ln == "instrText" and x.text and x.text.strip():             # mezőkódba írt szöveg
+                ki += re.findall(r'"([^"]{3,})"', x.text)
+            elif ln == "t" and x.tag == _MT and x.text and x.text.strip():   # egyenletbe írt szöveg
+                ki.append(x.text)
     for n in [x for x in cs.reszek if re.fullmatch(WORD_RAJZ, x)]:
         el = cs.xml(n)
         ki += [x.text for x in el.iter() if isinstance(x.tag, str) and etree.QName(x).localname in ("t", "v") and x.text]
@@ -318,6 +338,15 @@ def _docx_extra_csere(cs, csere_szoveg, jelentes):
             elif ln == "hyperlink" and x.get(_w("tooltip")):
                 v = x.get(_w("tooltip"))
                 if cs_(v) != v: x.set(_w("tooltip"), cs_(v)); db["hivatkozás tooltipje"] += 1; valt = True
+            elif ln == "listItem":
+                for a_ in ("displayText", "value"):
+                    v = x.get(_w(a_))
+                    if v and cs_(v) != v: x.set(_w(a_), cs_(v)); db["legördülő lista eleme"] += 1; valt = True
+            elif ln in _URLAP_ELEMEK and x.get(_w("val")) and _urlapban(x):
+                v = x.get(_w("val"))
+                if cs_(v) != v: x.set(_w("val"), cs_(v)); db["űrlapmező adata"] += 1; valt = True
+            elif ln == "t" and x.tag == _MT and x.text:
+                if cs_(x.text) != x.text: x.text = cs_(x.text); db["egyenlet szövege"] += 1; valt = True
         if konyvjelzo:                                    # a könyvjelzőre mutató hivatkozások is
             for x in el.iter(_w("hyperlink")):
                 if x.get(_w("anchor")) in konyvjelzo: x.set(_w("anchor"), konyvjelzo[x.get(_w("anchor"))])
