@@ -112,7 +112,9 @@ def _oldal_ellenorzes(motor, o, kep, takart, tabla, kategoriak):
     2) Szöveges oldalon a szövegrétegben nem szereplő szöveget (kép, körvonalazott betű) felismerteti.
     Visszaad: (utólag kitakart ismert adat db, új találat db) vagy None, ha nincs Tesseract."""
     from PIL import ImageDraw
-    r = D.kep_ocr(kep)
+    # Tervlapon a kép már eleve nagy felbontású (nagyítás nélkül is olvasható), és a rajz vonalait, méretszámait a
+    # felismerő „szövegnek” olvassa: itt csak a már ismert adatok maradékát keressük, a szövegréteget nem vetjük össze.
+    r = D.kep_ocr(kep, nagyitas=1.0 if o.get("rajzlap") else 1.5)
     if r is None: return None
     sz, dob = r
     ocr_pont = D.OCR_ALLAPOT["pont"]
@@ -129,7 +131,7 @@ def _oldal_ellenorzes(motor, o, kep, takart, tabla, kategoriak):
         if e["kategoria"] in ("AZONOSÍTÓ", "ELÉRHETŐSÉG") and len(jegy) >= 7 and "@" not in e["eredeti"]:
             for m in re.finditer(r"(?<!\d)" + r"[\s\-/.()]{0,3}".join(jegy) + r"(?!\d)", sz):
                 takar(m.start(), m.end(), e["alnev"]); maradt += 1
-    if not o["szkennelt"]:
+    if not o["szkennelt"] and not o.get("rajzlap"):
         # Ami a kitakarás után még olvasható, azt összevetjük a szövegréteggel. Ahol a látható szó nincs benne a
         # szövegrétegben (kép, görbévé alakított betű, hibás karaktertábla, a láthatótól eltérő rejtett réteg),
         # ott a szövegréteg alapján készült kitakarásban nem bízunk: a látott szöveget ismertetjük fel.
@@ -272,7 +274,7 @@ def _feldolgoz(motor, ut, nev, kit, kimeneti_mappa, kategoriak, naplo, rejtett_e
             naplo(f"{len(oldalak)} oldal ({szk} szkennelt vagy képalapú). Felismerés…")
             tal, tabla = felismer([sz for o in oldalak for sz in o["szk"]])
             naplo("Kitakarás és a kimenet visszaolvasása…")
-            fajlok, maradt_ossz, uj_ossz, ellenorizve = [], 0, 0, True
+            fajlok, felbontas, maradt_ossz, uj_ossz, ellenorizve = [], [], 0, 0, True
             for i, (o, kep, takart) in enumerate(D.oldalak_kitakar(oldalak, tal, tabla)):
                 if True:
                     if ellenorizve and o.get("kepdobozok") and D.tesseract_utvonal():
@@ -294,11 +296,12 @@ def _feldolgoz(motor, ut, nev, kit, kimeneti_mappa, kategoriak, naplo, rejtett_e
                         if er[1]: rejtett.append(f"{i + 1}. oldal: {er[1]} adat képben vagy nem kijelölhető szövegben – kitakarva")
                         maradt_ossz += er[0]; uj_ossz += er[1]
                 p = os.path.join(tmp, f"o{i:05d}.png"); kep.save(p, "PNG", compress_level=1); fajlok.append(p)
+                felbontas.append(o.get("dpi", 200))
                 del kep
                 if (i + 1) % 10 == 0: naplo(f"  kitakarás: {i + 1}/{len(oldalak)} oldal")
             uj_nev = _fajlnev(motor, nev, tabla, kategoriak)
             cel = celfajl(uj_nev, ".pdf")
-            D.pdf_ment(fajlok, cel)
+            D.pdf_ment(fajlok, cel, felbontas)
             megj.append("A kimeneti PDF képalapú (a kitakart szöveg nem nyerhető vissza belőle); szövege nem kijelölhető. "
                         "A metaadatok, megjegyzések, csatolmányok, űrlapmezők, rejtett rétegek és korábbi változatok "
                         "nem kerülnek át a kimenetbe.")

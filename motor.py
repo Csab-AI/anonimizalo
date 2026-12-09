@@ -58,6 +58,7 @@ SZABALYOK = [
     ("ELÉRHETŐSÉG", r"(?:\+36|\b06)[ \t/\-]?\(?\d{1,2}\)?[ \t/]*\r?\n[ \t]*\d{3}[ \-]?\d{3,4}\b"),   # sortörés a körzetszám után
     ("ELÉRHETŐSÉG", r"(?<![\d/])(?:20|30|31|50|70)\s?/\s?\d{3}[\s\-]?\d{3,4}\b"),
     ("ELÉRHETŐSÉG", r"(?<![\w/.,])[14t]-?36 (?:1|20|30|31|50|70|\d{2}) \d{3} \d{3,4}(?![\d.,])"),   # OCR: „+36” → „436”, „136”, „t-36”
+    ("ELÉRHETŐSÉG", r"(?<![\d/.,])36[ \-]?(?:20|30|31|50|70)[ \-]?\d{3}[ \-]?\d{3,4}(?![\d.,])"),   # OCR: a „+” elmaradt (3630…)
     ("ELÉRHETŐSÉG", r"\b(?:https?://|www\.)\S+"),
     ("AZONOSÍTÓ", r"\b\d{8}-\d-\d{2}\b"),                        # adószám
     ("AZONOSÍTÓ", r"\b\d{10}\b(?=.{0,40})"),                    # adóazonosító jel (10 jegy) – szűrve lent
@@ -70,8 +71,11 @@ SZABALYOK = [
     ("AZONOSÍTÓ", r"(?i)\b(?:ir(?:atazonosító)?)[\s.:-]*IR-\d{6,}/\d{4}\b|\bIR-\d{6,}/\d{4}\b"),
     ("AZONOSÍTÓ", r"\b\d{6}[A-Z]{2}\b"),                         # személyi igazolvány
     ("AZONOSÍTÓ", r"\b[A-Z]{4}-\d{3}\b|\b[A-Z]{2} [A-Z]{2}-\d{3}\b"),   # rendszám (2022-től)
-    ("AZONOSÍTÓ", r"\b(?!MSZ|DIN|ISO|ENV|OTS|TÉK|ÉTK)[A-Z]{3}-\d{3}\b"),   # rendszám (régi)
+    ("AZONOSÍTÓ", r"(?<![\w\-/])(?!MSZ|DIN|ISO|ENV|OTS|TÉK|ÉTK)[A-Z]{3}-\d{3}(?![\w\-/])"),   # rendszám (régi); tervlapszám része nem (PLN-LAY-001-V4)
     ("AZONOSÍTÓ", r"(?<![\w/\-])(?:[ÉGVTK][A-Z]{0,2}|M[EVÉ]-[A-ZÉ]{1,3}|MMK|MÉK)(?:/\d{1,2})?[ \-]\d{2}-\d{4,5}\b"),   # kamarai névjegyzéki szám (É/1 09-0731)
+    # tervezői/szakértői jogosultság a rajzpecséten: SZÉS-1-T 05-1215, KÉ-K 09-0880, TUÉ.: 03-0908, V-TUJ 01-9333
+    ("AZONOSÍTÓ", r"(?<![\w/\-])(?!(?:MSZ|ISO|DIN|ÉTK|TÉK|OTÉK)\b)[A-ZÁÉÍÓÖŐÚÜŰ]{1,5}(?:[-,.][A-ZÁÉÍÓÖŐÚÜŰ0-9]{1,4}){0,3}(?:/\d{1,2})?\.?:?[ \-]\d{2}-\d{4,5}(?:/\d{4})?(?![\d\-])"),
+    ("AZONOSÍTÓ", r"(?<![\w/\-])(?!(?:MSZ|ISO|DIN|EN|ÉTK|TÉK|OTÉK)-)[A-ZÁÉÍÓÖŐÚÜŰ]{2,4}-\d{1,4}/(?:19|20)\d{2}(?![\d/\-])"),   # szakértői szám (FSZ-43/2010)
     ("AZONOSÍTÓ", r"\b[A-ZÉ]{0,5}-?\d{2}/\d{2,6}-\d{1,3}/\d{4}\b"),   # hatósági iktatószám (pl. ÉTDR-06/1472-27/2026)
     ("CÍM", r"(?i)\b\d{1,5}(?:/\d{1,4}){0,3}\s?hrsz\b|\bhrsz\.?\s*:?\s*\d{1,5}(?:/\d{1,4}){0,3}"),
     ("CÍM", r"\b[1-9]\d{3}\s+[A-ZÁÉÍÓÖŐÚÜŰ][a-záéíóöőúüű]+,\s*[A-ZÁÉÍÓÖŐÚÜŰ][\wáéíóöőúüű.\- ]{1,40}?\s(?:utca|út|útja|tér|tere|körút|krt\.|u\.|sor|köz|dűlő)\s*\d+[\w/\-]*\.?"),
@@ -154,6 +158,20 @@ ALTALANOS_A = _alap_halmaz(ALTALANOS)
 GYARTOK = _alap_halmaz(set(GYARTOK_NYERS.split()))
 UTCA_SZAVAK = _alap_halmaz({"utca", "útja", "körút", "tere", "sétány", "fasor", "külterület", "belterület",
                             "zártkert", "helyrajzi", "szám", "emelet", "ajtó", "lépcsőház"})
+# Rajzpecsét (tervlap-fejléc) feliratai magyarul és angolul. Egy űrlapon nincs mondat, a modell a csupa nagybetűs
+# feliratokat (DRAWING, CLIENT, TERVEZŐ NEVE) gyakran cég- vagy személynévnek nézi. Ezek nem adatok, hanem mezőnevek.
+RAJZPECSET = set("""
+discipline disciplines szakág szakágak engineer name names tervező tervezője tervezők neve reg registration number engedély
+engedélyszám szám signature aláírás drawing drawings drwaings drawned drawn tervszám scale lépték date dátum phase tervfajta
+title rajz megnevezése megnevezés project projects projectnumber iktatószám address létesítmény név cím design by designed
+general generál client építtető ground floor line level altitude above baltic balti feletti magasság padlóvonal szint version
+verzió paper size rajzméret architecture architect építészet építész area tervezési terület of type subtype plans plan tervrajz
+típus altípus rev nr no modification módosítás módosítások checked ellenőrizte approved jóváhagyta jóváhagyás rajzolta kiviteli
+engedélyezési tender terv tervlap sheet vezető lead statika statikus épületgépészet gépészet erősáram gyengeáram villamos
+tűzvédelem tűzvédelmi út közmű közművek talajmechanika hűtéstechnológia technológia alaprajz földszint emelet metszet
+homlokzat átnézetes részlet csomópont gspublisherversion revision revízió status státusz owner contractor kivitelező
+generálkivitelező megrendelő beruházó investor consultant manager checked by approved by drawn by
+""".split())
 CEGFORMA = re.compile(r"(?i)\b(zrt|kft|bt|nyrt|kkt|ev|e\.v|gmbh|ltd|llc|s\.?r\.?l|sp\. ?z ?o\.?o)\b\.?")
 OSSZEG_MINTA = re.compile(r"^\d{1,3}(?:[ .]\d{3}){2,}(?:,\d+)?$")
 TELEFON_JEL = re.compile(r"[+/()]|^0?6|^36|-")
@@ -293,6 +311,9 @@ def _egy_elteres(a, b):
 
 
 # ---------------------------------------------------------------- ONNX token-osztályozó
+_BETU2 = re.compile(r"[^\W\d_]{2}")
+
+
 class Osztalyozo:
     def __init__(self, mappa, ablak, atfedes, cimke_map, bert=False):
         self.tok = Tokenizer.from_file(os.path.join(mappa, "tokenizer.json"))
@@ -326,7 +347,28 @@ class Osztalyozo:
         return p
 
     def tokenvalsz(self, szoveg):
-        """Tokenenként (kezdő karakter, típus-valószínűség, B-valószínűség)."""
+        """Tokenenként (kezdő karakter, típus-valószínűség, B-valószínűség). Rajzon, táblázatban sok a csak számot
+        tartalmazó és az ismétlődő sor (méret, helyiségkód, fejléc): ilyenkor a modell a betűt tartalmazó sorok első
+        példányát kapja meg, és az eredmény minden előfordulásra visszakerül. Folyó szövegnél nincs változás."""
+        sorok, hol, red, rp, p = {}, {}, [], 0, 0
+        for sor in szoveg.split("\n"):
+            if _BETU2.search(sor):
+                ro = sorok.get(sor)
+                if ro is None:
+                    ro = sorok[sor] = rp; red.append(sor); hol[ro] = []; rp += len(sor) + 1
+                hol[ro].append(p)
+            p += len(sor) + 1
+        R = "\n".join(red)
+        if len(R) > 0.8 * len(szoveg): return self._tokenvalsz(szoveg)
+        st, acc, bm = self._tokenvalsz(R)
+        kezd = np.array(sorted(hol)); idx, uj = [], []
+        for i, a in enumerate(st):
+            ro = int(kezd[np.searchsorted(kezd, a, side="right") - 1])
+            for o in hol[ro]: idx.append(i); uj.append(o + a - ro)
+        idx = np.array(idx, dtype=np.int64)
+        return uj, acc[idx], bm[idx]
+
+    def _tokenvalsz(self, szoveg):
         enc = self.tok.encode(szoveg, add_special_tokens=False)
         ids, offs = enc.ids, enc.offsets
         n = len(ids); T = len(self.tipusok)
@@ -435,6 +477,9 @@ class Motor:
                 r"|\d{2}-\d{3}-\d{1,3}(?:\.\d{1,3}){0,5}|Ø\s?\d+.*|M\d{1,2}|[A-ZÉ]{1,2}-\d{1,3}|REI?\s?\d+|\d+[.,]?\d*\s?(?:mm|cm|m2|m3|kg|kN|MPa))", v):
             return False                                   # betonminőség, acélminőség, szabvány, tervlapszám, méret
         if k == "SZEMÉLY" and v.islower() and " " not in v: return False        # „zsaluzás” – köznév, nem név
+        szavak = [w for w in re.split(r"[\s/:.,()\-]+", v.lower()) if w]
+        if szavak and all(w in RAJZPECSET for w in szavak): return False          # rajzpecsét-felirat (CLIENT, TERVEZŐ NEVE)
+        if k == "KÜLÖNLEGES" and not re.search(r"[a-záéíóöőúüű]{4,}", v): return False   # pl. „+0,00”, „/ SZINT” egy tervlapon
         if k == "CÉG" and f == "A" and sc < 0.85 and not CEGFORMA.search(v) and not (v.isupper() and len(v) >= 3):
             return False
         return True

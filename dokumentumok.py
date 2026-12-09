@@ -139,6 +139,9 @@ def tajolas(kep, tess):
     import numpy as np
     kicsi = kep.copy(); kicsi.thumbnail((1700, 1700))
     tinta = float((np.array(kicsi.convert("L")) < 150).mean())
+    # Sűrű, apró betűs táblázatnál (pl. elforgatott ajánlatértékelő) a kicsinyített képen a táblázatvonalak elnyomják
+    # a betűket: a próbafelismerés ilyenkor vonalak nélkül, nagyobb képen fut.
+    nagy = tablavonal_torles(kep.copy()); nagy.thumbnail((2600, 2600))
     def pont(negyed):
         k = kicsi.rotate(negyed, expand=True) if negyed else kicsi
         f = _ferdeseg(k)
@@ -148,7 +151,8 @@ def tajolas(kep, tess):
     jelolt = {0: pont(0)}
     if tinta < 0.0003: return 0, 0.0, None                 # üres lap
     if jelolt[0][0] < 150 or jelolt[0][2] >= 8:            # kevés a vízszintes szöveg, vagy sok a függőleges: mind a négy irány
-        for n in (180, 90, 270): jelolt[n] = pont(n)
+        kicsi = nagy
+        jelolt = {n: pont(n) for n in (0, 180, 90, 270)}
     n = max(jelolt, key=lambda x: jelolt[x][0])
     if n and jelolt[n][0] < max(1.5 * jelolt[0][0], 25): n = 0
     figy = None
@@ -219,7 +223,30 @@ def szavakbol_szoveg(szavak):
 
 
 # ---------------------------------------------------------------- PDF
-MAX_KEPPONT = 40_000_000          # egy oldal legfeljebb ekkora képként (óriási lapméret elleni védelem)
+def oldal_kep(lap, k, max_px=6_000_000):
+    """PDF-oldal képpé alakítása. Nagy, sok rajzelemet tartalmazó oldalt (tervlap) csempénként rajzolunk: a PDFium
+    egyben rajzolva nagy felbontáson nagyon lassú (egy A0-nál nagyobb alaprajz több perc), csempénként ugyanaz a kép
+    töredék idő alatt készül el. A kép mérete és tartalma megegyezik az egyben rajzolt képével."""
+    import math
+    from PIL import Image
+    W, H = lap.get_width(), lap.get_height()
+    Wp, Hp = math.ceil(W * k), math.ceil(H * k)
+    if Wp * Hp <= max_px:
+        return lap.render(scale=k).to_pil().convert("RGB")
+    n = math.ceil(Wp * Hp / max_px)
+    nx = max(1, round(math.sqrt(n * Wp / Hp))); ny = max(1, math.ceil(n / nx))
+    ki = Image.new("RGB", (Wp, Hp), "white")
+    at = 2.0                                                   # pontnyi átfedés, hogy a kerekítés ne hagyjon rést
+    for iy in range(ny):
+        for ix in range(nx):
+            l = max(0.0, W * ix / nx - at); r = min(W, W * (ix + 1) / nx + at)
+            t = max(0.0, H * iy / ny - at); b = min(H, H * (iy + 1) / ny + at)
+            ki.paste(lap.render(scale=k, crop=(l, H - b, W - r, t)).to_pil().convert("RGB"), (math.ceil(l * k), math.ceil(t * k)))
+    return ki
+
+
+MAX_KEPPONT = 40_000_000
+RAJZLAP_TERULET = 1_300_000         # pt²; az A3 kb. 1 000 000 pt² – ennél jóval nagyobb szöveges oldal tervlap          # egy oldal legfeljebb ekkora képként (óriási lapméret elleni védelem)
 
 
 def _eszkoz_doboz(lap, raw, W, H, l, b, r, t):
@@ -253,7 +280,7 @@ def pdf_oldalak(ut, naplo, dpi=200, jelentes=None):
         k = dpi / 72
         if wp * hp * k * k > MAX_KEPPONT: k = (MAX_KEPPONT / (wp * hp)) ** 0.5
         def rajzol(i=i, k=k):
-            return doc[i].render(scale=k).to_pil().convert("RGB")
+            return oldal_kep(doc[i], k)
         kep = rajzol(); W, H = kep.size
         tp = lap.get_textpage()
         n = tp.count_chars()
@@ -289,7 +316,7 @@ def pdf_oldalak(ut, naplo, dpi=200, jelentes=None):
                 naplo(f"  {i + 1}. oldal: szkennelt vagy képalapú, szövegfelismerés…")
                 if van_szoveg:
                     jelentes.append(f"{i + 1}. oldal: képalapú oldal szövegréteggel – a szövegréteg mellett a képet is felismertettük")
-                ocr_kep = lap.render(scale=k * 1.5).to_pil().convert("RGB")
+                ocr_kep = oldal_kep(lap, k * 1.5)
                 if True:                                 # képalapú oldal: tájolás és dőlés helyreállítása
                     negyed, ferde, figy = tajolas(kep, tess)
                     if van_szoveg and not negyed: ferde = 0.0   # ép tájolású kereshető szkennelés: a szövegréteg dobozai érvényesek
@@ -299,7 +326,7 @@ def pdf_oldalak(ut, naplo, dpi=200, jelentes=None):
                                         "csak a szövegfelismerés alapján dolgoztunk")
                     if negyed or ferde:
                         def rajzol(i=i, k=k, negyed=negyed, ferde=ferde):
-                            return _elforgat(doc[i].render(scale=k).to_pil().convert("RGB"), negyed, ferde)
+                            return _elforgat(oldal_kep(doc[i], k), negyed, ferde)
                         kep = rajzol(); W, H = kep.size
                         ocr_kep = _elforgat(ocr_kep, negyed, ferde)
                         vedett, jel = vedendo_teruletek(kep, arc=False)
@@ -314,7 +341,9 @@ def pdf_oldalak(ut, naplo, dpi=200, jelentes=None):
             for kd in kepdobozok:                                    # beágyazott képeken arc
                 v, j = vedendo_teruletek(kep, arc=True, terulet=kd)
                 vedett += [x for x in v if x[4] == "[ARC]"]; jel += [x for x in j if x.startswith("Arc")]
-        ki.append({"szk": szk, "dbk": dbk, "kep": rajzol, "szkennelt": szkennelt, "vedett": vedett,
+        # tervlap (A3-nál jóval nagyobb, szövegréteggel): nem irat, hanem rajz – a visszaolvasás másképp kezeli
+        rajzlap = not szkennelt and wp * hp > RAJZLAP_TERULET
+        ki.append({"szk": szk, "dbk": dbk, "kep": rajzol, "szkennelt": szkennelt, "vedett": vedett, "rajzlap": rajzlap, "dpi": round(k * 72, 3),
                    "szovegdobozok": szovegdobozok, "meret": (W, H),
                    "kepdobozok": [] if szkennelt else kepdobozok})
         del kep
@@ -348,13 +377,15 @@ def _felirat(d, x0, y0, x1, y1, szoveg):
 
 def pdf_ment(kepfajlok, cel, dpi=200):
     """Az oldalképekből (fájlok) képalapú PDF, semleges metaadattal. Oldalanként fűzi hozzá, így egyszerre
-    csak egy oldalkép van a memóriában."""
+    csak egy oldalkép van a memóriában. dpi lehet oldalankénti lista is: a nagy, csökkentett felbontással rajzolt
+    oldal (tervlap) így az eredeti méretében kerül a kimenetbe."""
     from PIL import Image
     ures = dict(title="Anonimizált dokumentum", author="", subject="", keywords="", creator="", producer="")
     for i, p in enumerate(kepfajlok):
+        d = dpi[i] if isinstance(dpi, (list, tuple)) else dpi
         with Image.open(p) as k:
-            if i == 0: k.save(cel, "PDF", resolution=dpi, **ures)
-            else: k.save(cel, "PDF", resolution=dpi, append=True)
+            if i == 0: k.save(cel, "PDF", resolution=d, **ures)
+            else: k.save(cel, "PDF", resolution=d, append=True)
 
 
 def pdf_rejtett(ut, jelentes):
@@ -424,8 +455,39 @@ def kep_ocr(kep, nagyitas=1.5):
     tess = tesseract_onteszt()
     if not tess: return None
     nagy = kep.resize((int(kep.width * nagyitas), int(kep.height * nagyitas))) if nagyitas != 1 else kep
-    szavak = [(w, tuple(v / nagyitas for v in bb), bl, so) for w, bb, bl, so in ocr_szavak(nagy, tess, 11)]
+    szavak = [(w, tuple(v / nagyitas for v in bb), bl, so) for w, bb, bl, so in ocr_csempekben(nagy, tess, 11)]
     return szavakbol_szoveg(szavak)
+
+
+def ocr_csempekben(kep, tess, psm=11, max_px=12_000_000, csempe=3000, atfedes=160):
+    """Szövegfelismerés nagy képen (tervlap): átfedő csempékre bontva, párhuzamosan. Egy csempe szava akkor kerül be,
+    ha a közepe a csempe saját (átfedés nélküli) részére esik, így egy szó sem kerül be kétszer és egy sem marad ki."""
+    if kep.width * kep.height <= max_px:
+        return ocr_szavak(kep, tess, psm)
+    from concurrent.futures import ThreadPoolExecutor
+    W, H = kep.size
+    xs = list(range(0, W, csempe)); ys = list(range(0, H, csempe))
+    feladat = []
+    for iy, y0 in enumerate(ys):
+        for ix, x0 in enumerate(xs):
+            mag = (x0, y0, min(W, x0 + csempe), min(H, y0 + csempe))
+            kiv = (max(0, x0 - atfedes), max(0, y0 - atfedes), min(W, mag[2] + atfedes), min(H, mag[3] + atfedes))
+            feladat.append((len(feladat), mag, kiv))
+    def egy(f):
+        n, mag, kiv = f
+        darab = kep.crop(kiv)
+        if darab.convert("L").getextrema()[0] > 200: return n, [], 0        # üres (fehér) csempe
+        ki = []
+        for w, (x0, y0, x1, y1), bl, so in ocr_szavak(darab, tess, psm):
+            x0 += kiv[0]; x1 += kiv[0]; y0 += kiv[1]; y1 += kiv[1]
+            cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+            if mag[0] <= cx < mag[2] and mag[1] <= cy < mag[3]:
+                ki.append((w, (x0, y0, x1, y1), (n,) + tuple(bl), so))
+        return n, ki, OCR_ALLAPOT["pont"]
+    with ThreadPoolExecutor(max_workers=max(1, min(8, (os.cpu_count() or 2)))) as ex:
+        eredm = sorted(ex.map(egy, feladat))
+    OCR_ALLAPOT["pont"] = sum(p for _, _, p in eredm)
+    return [w for _, ki, _ in eredm for w in ki]
 
 
 # ---------------------------------------------------------------- kép

@@ -66,7 +66,8 @@ Hogyan ismer fel – a találatok összeadódnak (amit az egyik forrás nem tal�
   A  EU-PII modell – név, cég, cím, elérhetőség, azonosítók
   B  magyar névfelismerő (huBERT) – személy, szervezet, hely
   R  szabályok – e-mail, telefon, adószám, cégjegyzékszám, bankszámla, IBAN, NÜJ, kamarai szám,
-     hatósági iktatószám, hrsz., „név:/tel:/e-mail:” címkés mezők, OCR-hibás e-mailek
+     tervezői/szakértői jogosultsági szám a rajzpecséten (SZÉS-1-T 05-1215, KÉ-K 09-0880),
+     hatósági iktatószám, hrsz., „név:/tel:/e-mail:” címkés mezők, OCR-hibás e-mailek és telefonszámok
   T  továbbterjesztés – egy megtalált név minden további előfordulása (1 betű OCR-eltéréssel is)
   L  saját listák (lásd lent)
   Kék tintás aláírás és bélyegző kitakarása (szkennelt/színes PDF).
@@ -77,6 +78,9 @@ Hogyan ismer fel – a találatok összeadódnak (amit az egyik forrás nem tal�
   Fejjel lefelé vagy fektetve szkennelt lapot megfordítva dolgoz fel (szövegréteges szkennelésnél is); a
   szövegréteg nélküli, legfeljebb kb. 8 fokkal ferde szkennelést kiegyenesíti. Ha a lapon alig olvasható szöveg,
   vagy más irányban futó rész (pl. fektetett táblázat) is van, figyelmeztet – azt a lapot nézd át.
+  Tervlap (A3-nál jóval nagyobb, szövegréteges oldal, pl. alaprajz): csempénként rajzolja, így a sok vonalból
+  álló rajz is percek helyett másodpercek alatt képpé válik, és a kimenetben az eredeti méretében marad. A
+  rajzpecsét feliratait (DRAWING, CLIENT, TERVEZŐ NEVE, ENGEDÉLY SZÁM…) mezőnévnek tekinti, nem adatnak.
   Pénzösszeg kapcsoló (alapból ki): a pénznemmel írt összegeket és Excelben az ár jellegű oszlopokat takarja ki
   (a munkafüzet ezután nem számol); PDF-táblázat pénznem nélküli számait és a betűvel kiírt összeget nem.
 
