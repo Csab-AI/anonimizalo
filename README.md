@@ -43,13 +43,13 @@ BMP, WebP), TXT/MD/CSV; .doc, .xls, .rtf, .odt, .ods through a local LibreOffice
 | --- | --- |
 | EU-PII model | Names, companies, addresses, contact details, identifiers (24 EU languages, incl. Hungarian) |
 | Hungarian NER model (huBERT) | Hungarian person, organization and place names |
-| Rules | E-mail, phone, tax number, company registration number, bank account, IBAN, TAJ number, land registry number (hrsz.), licence plates, chamber numbers (MMK, MÉK, É 15-0482), official file numbers, birth dates, labelled fields ("név:", "tel:", "szerződésszám:", "ajánlatszám:"), document numbers before "számú szerződés / ajánlat / jegyzőkönyv" |
-| Propagation | Further occurrences of a found name with a real Hungarian suffix, also with a one-letter OCR error; every further occurrence of a found contract, offer or file number |
+| Rules | E-mail, phone, tax number, company registration number, bank account, IBAN, TAJ number, land registry number (hrsz.), licence plates, chamber numbers (MMK, MÉK, É 15-0482), official file numbers, birth dates, labelled fields ("név:", "tel:", "szerződésszám:", "ajánlatszám:", "jegyzőkönyv száma:", "sorszám:" – several labels in one line too), document numbers before "számú szerződés / ajánlat / jegyzőkönyv" |
+| Propagation | Further occurrences of a found name with a real Hungarian suffix, also with a one-letter OCR error; further occurrences of a found contract, offer or file number written without spaces |
 | Company short names | The short form (*Havasrét*) gets the pseudonym of the full name (*Havasrét Generál Zrt.*) when it is unambiguous |
-| Kept on purpose | Manufacturer and product names (Ytong, Porotherm, Baumit …; about 150 built in, extend with `soha_ne_takard.txt`), standards (MSZ EN …), concrete and steel grades, drawing numbers, item codes, trade words before *munkák* (*Lakatos munkák*) even if a person is called Lakatos, budget header words, and amounts unless the amount option is on |
+| Kept on purpose | Manufacturer and product names (Ytong, Porotherm, Baumit …; about 150 built in, extend with `soha_ne_takard.txt`), standards (MSZ EN …), concrete and steel grades, drawing numbers, item codes, trade words before *munkák / szerkezetek* (*Lakatos munkák*) even if a person is called Lakatos, a brand used as a product name even if the same word also appears as a company (*Baumit Kft.* is masked, *Baumit MPI 25* stays), budget header words, and amounts unless the amount option is on |
 | Honorifics and family forms | A capitalized word before *úr, asszony, doktor …*; inflected common-word surnames (*Kisnek*); family forms (*Lakatoséknál*) |
 | Excel column headers | Every cell under a name, birth date, phone, ID or address header, down to the end of that table; the cell next to a form label (`Név:`). A lone *Név* or *Cím* header counts only if the column looks like personal data. Numbers in such columns become text, so formulas that use them stop calculating. |
-| Excel tables in general | A cell has no sentence around it, so a one-word hit counts only if both models agree or a rule finds it; large numbers in price columns are not treated as identifiers. |
+| Excel tables in general | A cell has no sentence around it, so a one-word hit counts only if both models agree or a rule finds it; large numbers in price columns are not treated as identifiers. Short cells that look like a name are also recognized on their own, so a full name in a remarks column is found; a lone surname in such a cell usually is not. |
 | Your own lists | `mindig_takard.txt` (always remove), `soha_ne_takard.txt` (never remove) |
 
 The "special categories" option (health, religion, origin …) is experimental and off by default:
@@ -66,7 +66,7 @@ amounts written out in words. The date option relies on the model only and was n
 | --- | --- |
 | Word | Tracked changes (accepted first, so deleted text is gone), comments and authors, document properties and dates, company / manager / template, custom properties, preview image, SharePoint metadata, attached template path, document variables, mail-merge source, editing IDs (rsid), printer settings, add-in data, ink, macros, embedded objects, EXIF of embedded images. Text in footnotes, endnotes, text boxes, headers, footers, content controls, field results, quoted text in field codes, drop-down list items, legacy form field defaults and help texts, equations, hyperlinks, image names and alt text, bookmark names, style names, chart and SmartArt text is anonymized. Cropped images are really cropped. |
 | Excel | Cell comments, properties, preview image, pivot cache data, external link caches, macros. Sheet names, headers/footers, drop-down lists, defined names, table names, number formats, hyperlinks, text inside formulas, chart titles and numbers or dates stored as values in personal-data columns are anonymized. Hidden sheets, rows and invisible cells are anonymized and reported. |
-| PDF | The output is rebuilt from page images: metadata, comments, attachments, form fields, hidden layers, white text and earlier versions do not get into it. Rotated pages (`/Rotate`) and shifted page boxes are handled. Scanned pages that were scanned upside down, sideways or skewed (up to about 8°) are straightened before OCR, and the output page is straight; if a scanned page has content but hardly any readable text, a warning is shown. A skewed picture pasted into a text page is read after straightening and masked with rotated boxes. If at least half of a page is an image, the page is read with OCR in addition to its text layer; on other pages the read-back described above compares the visible text with the text layer. QR codes and faces are covered. |
+| PDF | The output is rebuilt from page images: metadata, comments, attachments, form fields, hidden layers, white text and earlier versions do not get into it. Rotated pages (`/Rotate`) and shifted page boxes are handled. Image-based pages that were scanned upside down or sideways are turned upright before OCR, with or without a text layer (the text layer of a turned page is ignored); scans without a text layer that are skewed up to about 8° are straightened. The output page is upright. A warning is shown if such a page has content but hardly any readable text, or if part of it runs in another direction (a sideways table on an upright page) – that part may stay unmasked. A skewed picture pasted into a text page is read after straightening and masked with rotated boxes. If at least half of a page is an image, the page is read with OCR in addition to its text layer; on other pages the read-back described above compares the visible text with the text layer. QR codes and faces are covered. |
 | Images | Always re-encoded without metadata (EXIF incl. GPS, maker notes and thumbnail, XMP, IPTC, ICC, PNG text, C2PA, appended data). Visible text (OCR), QR codes and faces are covered. |
 
 Every removal is listed in the internal report.
@@ -106,15 +106,17 @@ configuration file is verified with SHA-256 at every start.
 
 | Test | Result |
 | --- | --- |
-| Own Hungarian test set (35 files, 117 labelled items in visible text, 189 hidden or special places, 44 items that must stay) | 0 leaks found in the output files, 189/189 hidden places cleaned, 11/11 inflected names with one pseudonym, 44/44 kept, 13 false positives out of 287 masked items (9 of them OCR misreadings of real data) |
+| Own Hungarian test set, the program's regression tests (39 files, 125 labelled items in visible text, 209 hidden or special places, 57 items that must stay) | 0 leaks found in the output files, 209/209 hidden places cleaned, 11/11 inflected names with one pseudonym, 57/57 kept, 15 false positives out of 318 masked items (13 of them OCR misreadings of real data) |
 | First reviewer's sample (8 fictional Hungarian documents, 140 items, names not in the test set) | before the fixes 131/140 (93.6%) masked, 10 false positives; after the fixes 132 of the 136 non-special items, 4 special-category items still missed |
 | Second reviewer's sample (3 fictional Hungarian texts, 81 items, written to probe inflection and common-word surnames) | as reviewed 78/81 (96.3%), 2 false positives; after the fixes 80/81 fully masked and 1 partly, 1 false positive |
 | Third reviewer's sample (8 fictional construction documents: contracts, scanned contract, budgets in Excel and PDF, minutes, technical description, letter; 216 items, 158 items that must stay) | as reviewed 209/216 (96.8%), 12 of 158 kept items damaged, about 21 false positives, company short names 0/7 consistent; after the fixes 213/216 by the same script (2 of the 3 are the kept lower-case words *lakatos*, *kőműves* matching a surname; 1 real miss: *Vitézt* at the start of a sentence), 0 of 158 kept items damaged, 7 false positives (all OCR misreadings of real data on the scanned page) |
+| Fourth reviewer's sample (11 fictional construction documents, names not used before; 216 items, 142 items that must stay) | **as reviewed, before any tuning on it: 212/216 (98.1%)**, 138 of 142 kept items intact, 7 false positives, companies 7/7 and persons about 5/10 consistent; a 1,620-row budget without personal data came back with 0 of 14,631 cells changed. After the fixes 216/216 by the same script. Separate probes as reviewed: names in an Excel column 73/74, lone names in a remarks column 8/24 (after the fixes 18/24) |
 | Synthetic set: 400 Hungarian texts from `ai4privacy/pii-masking-openpii-1m` (validation), 2,142 items | 98.7% of items at least 80% covered (95% CI 98.2–99.2%), 97.2% character-level precision |
 
 Caveats: "0 leaks" means that none of the labelled items of that test set is readable in the output
 files; it is not a statement about other documents. The own test set and the reviewers' samples
-were used while fixing, so results on them are optimistic. The EU-PII model was trained on the
+were used while fixing, so the "after the fixes" results on them are optimistic; the "as reviewed"
+numbers are the fair ones, and the most recent one is the fourth reviewer's 98.1%. The EU-PII model was trained on the
 training part of the ai4privacy dataset, so that result is favourable to it; expect roughly
 93–97% on realistic Hungarian text. No other tool was run on the same data, so these numbers are
 not a ranking. Scripts and results are in `tesztkeszlet/`.
@@ -150,6 +152,13 @@ efficiency). Fixed and covered by tests:
   large amounts turned into text); the short name of a company got a different pseudonym than its
   full name; trade words disappeared when a person had the same surname; the amount option masked
   almost nothing; chamber numbers of the form *MMK 09-1234* were missed.
+- Fourth round: an upside-down or sideways scan that has a text layer ("searchable PDF") stayed
+  readable without a warning; one sideways direction was accepted as upright; of several labelled
+  numbers in one line only the first was masked; labels such as *Jegyzőkönyv száma* and *Sorszám*
+  were not known; a name alone in an Excel remarks cell mostly stayed; a brand disappeared from
+  product names when a company of the same name was present; the one-letter OCR tolerance also
+  ran on Word files; the drawing number before *számú terv* was masked; temporary page images
+  could remain after an interrupted run.
 
 ## Limitations – check these manually
 
@@ -159,8 +168,13 @@ efficiency). Fixed and covered by tests:
 - Lower-case names, unusual identifiers without a label, partial addresses, a given name standing alone.
 - A common-word surname with a short suffix at the start of a sentence (*Vitézt akadályoztatása esetén…*).
 - A phone number broken across two lines in a multi-column PDF: the second half can stay.
-- Scans skewed by more than about 8°, pictures pasted in rotated by 90°, very faint or tiny text in pictures.
-- With the amount option on: bare numbers in PDF tables and amounts written in words stay.
+- Scanned tables and poor scans: OCR misreads some phone numbers and e-mail addresses, and the misread form can stay.
+- A lone surname in a spreadsheet cell without a name header; identifiers that contain spaces and have no label.
+- Chamber numbers in rarer forms (*MV-É/A 16-20418*, *MÉK É3 01-5062*).
+- A page where only a few lines have a broken text layer: the difference can stay below the warning threshold.
+- A page with parts in two directions (upright header, sideways table): only one direction is read; a warning is shown.
+- Scans skewed by more than about 8°, skewed scans that also have a text layer, pictures pasted in rotated by 90° or skewed by more than about 8°, very faint or tiny text in pictures.
+- With the amount option on: bare numbers in PDF tables, amounts written in words, forms like *25 M Ft*, and prices on a sheet without a header row stay; a VAT-percentage column under a price-like header is masked.
 - Names that are also common words at the start of a sentence (*Hajnal öt órakor…*) are decided by
   context and can go either way; two people with the same name (father and son) may share a pseudonym,
   and one person can get two pseudonyms when the forms differ much.

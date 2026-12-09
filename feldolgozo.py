@@ -157,6 +157,8 @@ def _oldal_ellenorzes(motor, o, kep, takart, tabla, kategoriak):
             s2, d2 = D.szavakbol_szoveg(szavak)
             dob_ment, dob = dob, d2
             for a, b, k, f, sc in motor.felismer(s2, kategoriak)[0]:
+                if not megbizhatatlan and not set(f) & set("RLC") and sum(ch.isalpha() for ch in s2[a:b]) < 3:
+                    continue                           # „Ø110”, „5%”: környezet nélküli szám, nem adat
                 e = Motor.tabla_bovit(tabla, k, s2[a:b], f + "O", sc)
                 takar(a, b, helyettesito(e)); uj += 1
             dob = dob_ment
@@ -222,7 +224,7 @@ def feldolgoz(motor: Motor, ut, kimeneti_mappa, kategoriak, naplo=print):
         raise ValueError("A fájl üres.")
     atalakitas_tmp, elo = None, []
     if kit in REGI:
-        atalakitas_tmp = tempfile.mkdtemp()
+        atalakitas_tmp = tempfile.mkdtemp(prefix="anonimizalo_")
         try:
             ut = regi_atalakit(ut, atalakitas_tmp, naplo)
         except Exception:
@@ -260,7 +262,8 @@ def _feldolgoz(motor, ut, nev, kit, kimeneti_mappa, kategoriak, naplo, rejtett_e
     def celfajl(uj_nev, kiterjesztes):
         return _egyedi(os.path.join(kimeneti_mappa, f"{uj_nev}_anonim{kiterjesztes}"))
 
-    with tempfile.TemporaryDirectory() as tmp:
+    with tempfile.TemporaryDirectory(prefix="anonimizalo_") as tmp:
+        motor.ocr_tures = kit == ".pdf" or kit in D.KEPEK
         if kit == ".pdf":
             naplo("PDF beolvasása…")
             D.pdf_rejtett(ut, rejtett)
@@ -334,8 +337,9 @@ def _feldolgoz(motor, ut, nev, kit, kimeneti_mappa, kategoriak, naplo, rejtett_e
             wb, szeg, terkep, kenyszer = D.xlsx_szegmensek(ut)
             naplo(f"{len(szeg)} szegmens. Felismerés…")
             motor.szigoru = True                 # táblázatcella: környezet nélkül csak a megerősített találat számít
+            motor.csak_megerositett = {i for i, t_ in enumerate(terkep) if isinstance(t_[0][0], tuple) and t_[0][0][0] == "CELLA"}
             try: tal, tabla = felismer(szeg)
-            finally: motor.szigoru = False
+            finally: motor.szigoru = False; motor.csak_megerositett = set()
             uj_nev = _fajlnev(motor, nev, tabla, kategoriak)
             cel = celfajl(uj_nev, ".xlsx")
             if kit == ".xlsm": rejtett.append("A makrók eltávolítva; a kimenet makró nélküli .xlsx.")

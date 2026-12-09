@@ -57,6 +57,7 @@ SZABALYOK = [
     ("ELÉRHETŐSÉG", r"(?:\+36|\b06)[\s/\-]?\d{1,2}[\s/\-]?\d{3,4}-\s*\n\s*\d{2,4}\b"),   # sortöréssel kettévágott
     ("ELÉRHETŐSÉG", r"(?:\+36|\b06)[ \t/\-]?\(?\d{1,2}\)?[ \t/]*\r?\n[ \t]*\d{3}[ \-]?\d{3,4}\b"),   # sortörés a körzetszám után
     ("ELÉRHETŐSÉG", r"(?<![\d/])(?:20|30|31|50|70)\s?/\s?\d{3}[\s\-]?\d{3,4}\b"),
+    ("ELÉRHETŐSÉG", r"(?<![\w/.,])[14t]-?36 (?:1|20|30|31|50|70|\d{2}) \d{3} \d{3,4}(?![\d.,])"),   # OCR: „+36” → „436”, „136”, „t-36”
     ("ELÉRHETŐSÉG", r"\b(?:https?://|www\.)\S+"),
     ("AZONOSÍTÓ", r"\b\d{8}-\d-\d{2}\b"),                        # adószám
     ("AZONOSÍTÓ", r"\b\d{10}\b(?=.{0,40})"),                    # adóazonosító jel (10 jegy) – szűrve lent
@@ -78,7 +79,7 @@ SZABALYOK = [
 _SZABALY_RX = [(k, re.compile(p)) for k, p in SZABALYOK]
 # „a VSZ-2026/0417 számú szerződés” – iratszám a megnevezés előtt (szabvány, tervlap nem)
 _SZAMU_IRAT = re.compile(r"(?<![\w/\-])((?=[\w\-/.]*\d)[A-ZÁÉÍÓÖŐÚÜŰ0-9][\w\-/.]{4,30}?)\.?\s+(?:számú|sz\.)\s+"
-                         r"(?:\w+\s+){0,2}?(?:szerződés|ajánlat|megrendelés|megrendelő|jegyzőkönyv|levél|határozat|számla|jelentés|megállapodás|teljesítésigazolás)", re.I)
+                         r"(?!terv|rajz|szabv|tétel|lap|melléklet)(?:(?!terv|rajz|szabv)\w+\s+){0,1}?(?:szerződés|ajánlat|megrendelés|megrendelő|jegyzőkönyv|levél|határozat|számla|jelentés|megállapodás|teljesítésigazolás)", re.I)
 # pénzösszeg (csak ha a Pénzösszeg kategória be van kapcsolva)
 _OSSZEG_RX = re.compile(r"(?<![\w.,])(?:\d{1,3}(?:[ \u00a0.]\d{3})+|\d+)(?:,\d+)?(?:,-)?[ \u00a0]?(?:(?:ezer|millió|milliárd|e|m|mrd)[ \u00a0]?)?"
                         r"(?:Ft\b|HUF\b|forint\w*|EUR\b|€|euró\w*|USD\b)(?:[ \u00a0]?\+[ \u00a0]?(?:ÁFA|áfa))?"
@@ -93,6 +94,7 @@ bauder icopal bitumen dryvit thermotek nikecell graymix terranova lasselsberger 
 swietelsky halfen schöck ancon würth heco spax rothoblaas egger kronospan osb bosig foamglas ravatherm styrofoam
 fibran xps eps ariston saunier duval immergas baxi bosch-junkers fondital dunaferr radel korado kermi uponor henco
 aquatherm valsir hauraton bettermann eaton moeller noark tracon stilo prodax lapp helukabel
+hörmann schindler kone otis thyssenkrupp jansen heroal guardian saint-gobain trimo brucha alukönigstahl
 tungsram osram philips ledvance zumtobel thorn tridonic assa abloy dorma geze roto siegenia winkhaus"""
 GYARTOK = None
 _KONTEXTUS_9 = re.compile(r"(?i)(n[üu]j|azonos|nyilvántart|taj|adó|igazolv|okmány|ügyszám|iktatósz|törzssz|biztosít|(?<![a-záéíóöőúüű])száma?\W*$)")
@@ -100,6 +102,7 @@ _OSSZEG_UTAN = re.compile(r"(?i)\s*(ft|huf|forint|eur|€|usd|db|kg|m2|m3|,-)")
 # megszólítás, rang a név után: „Bíró úr”, „Kis doktornő” – a köznévi vezetéknév is név
 _MEGSZOLITAS = re.compile(r"(?<![\w\-])([A-ZÁÉÍÓÖŐÚÜŰ][a-záéíóöőúüű]{2,}(?:-[A-ZÁÉÍÓÖŐÚÜŰ][a-záéíóöőúüű]+)?)\s+"
                           r"(?:úr|asszony|doktor(?:nő)?|kolléga|kolléganő|bácsi|néni|elvtárs|mester)(?:[a-záéíóöőúüű]{0,5})(?![\w])")
+_CSALAD_ELEJEN = re.compile(r"(?:^|(?<=[.!?:;|] )|(?<=\n))([A-ZÁÉÍÓÖŐÚÜŰ][a-záéíóöőúüű]{3,}ék(?:nak|nek|nál|nél|hoz|hez|tól|től|kal|kel))(?![\w\-])", re.M)
 _MONDATKOZI_NAGY = re.compile(r"(?<=[a-záéíóöőúüű,;] )([A-ZÁÉÍÓÖŐÚÜŰ][a-záéíóöőúüű]{3,})(?![\w\-])")
 
 # Címke: érték párok (űrlapok, névjegyzékek) – a sor végéig az érték a kitakarandó
@@ -109,7 +112,8 @@ CIMKES = re.compile(
     r"|anyja\s+neve|mkik|mkkir|bankszámla(?:szám)?|számlaszám|ügyiratszám(?:\s*\([^)\n]{0,30}\))?|iktatószám|ügyszám"
     r"|(?:étdr\s+)?azonosító|szerződésszám|szerződés\s+száma|ajánlatszám|ajánlat\s+száma|jelentés\s+száma|munkaszám|projektszám"
     r"|megrendelésszám|megrendelés\s+száma|rendelésszám|kamarai\s+(?:nyilvántartási\s+)?szám|nyilvántartási\s+szám|cégjegyzékszám"
-    r"|iktatási\s+szám|hivatkozási\s+szám|helyrajzi\s+szám|hrsz)[ \t]*\.?[ \t]*(?:[:;][ \t]*(?:\|[ \t]*)?|\|[ \t]*)[—–-]?[ \t]*([^\n|]{2,80})")
+    r"|iktatási\s+szám|hivatkozási\s+szám|(?:jegyzőkönyv|napló|bizonylat|irat|ügyirat|levél|határozat|engedély|igazolás|dokumentum|okirat|számla)"
+    r"\s*(?:sor)?szám(?:a)?|sorszám|helyrajzi\s+szám|hrsz)[ \t]*\.?[ \t]*(?:[:;][ \t]*(?:\|[ \t]*)?|\|[ \t]*)[—–-]?[ \t]*([^\n|]{2,80})")
 CIMKE_KAT = {"e-mail": "ELÉRHETŐSÉG", "email": "ELÉRHETŐSÉG", "tel": "ELÉRHETŐSÉG", "fax": "ELÉRHETŐSÉG",
              "mobil": "ELÉRHETŐSÉG", "név": "SZEMÉLY", "lakcím": "CÍM", "lakóhely": "CÍM", "anyja": "SZEMÉLY",
              "születési": "AZONOSÍTÓ"}
@@ -402,6 +406,7 @@ class Motor:
             self.mindig.append((kif.strip() if ";" in l else l.strip(), kat if kat in KATEGORIAK else "CÉG"))
         self.soha = {alap(l) for l in olv("soha_ne_takard.txt")}
         self.szigoru = False
+        self.ocr_tures = False                       # egybetűs eltérés elfogadása (csak PDF-nél és képnél kapcsoljuk be)
 
     # -- egy szöveg felismerése
     def _modell_szuro(self, szoveg, a, b, k, f, sc):
@@ -459,7 +464,15 @@ class Motor:
             koz = any(eros and alap(to) in KOZSZO_NEV for to, rag, eros in _rag_jeloltek(w))
             if csalad or koz:
                 jel.append((m.start(1), m.end(1), "SZEMÉLY", "R", 0.8))
-        for m in CIMKES.finditer(szoveg):
+        for m in _CSALAD_ELEJEN.finditer(szoveg):            # mondat vagy cella elején: „Lakatoséknál tároljuk…”
+            to = re.sub(r"ék\w*$", "ék", m.group(1).lower())
+            if not to.endswith(("lék", "dék", "ték", "mék", "vidék", "környék", "érték", "játék")) and alap(to[:-2]) not in ALTALANOS_A:
+                jel.append((m.start(1), m.end(1), "SZEMÉLY", "R", 0.8))
+        pos_c = 0
+        while True:
+            m = CIMKES.search(szoveg, pos_c)
+            if not m: break
+            pos_c = m.start(2)                              # alapból az érték elejétől keresünk tovább (több címke egy sorban)
             sor_a = szoveg.rfind("\n", 0, m.start()) + 1
             sor_b = szoveg.find("\n", m.start()); sor_b = len(szoveg) if sor_b < 0 else sor_b
             if ";" in szoveg[m.end(1):m.start(2)] and szoveg[sor_a:sor_b].count(";") >= 2:
@@ -487,7 +500,12 @@ class Motor:
             if not v: continue
             b = a + v.end()
             while b > a and szoveg[b - 1] in " \t.,;|!/\\": b -= 1
-            if b - a >= 2: jel.append((a, b, k, "C", 0.5))
+            if k == "AZONOSÍTÓ" and re.search(r"(sorszám|szám(?:a)?)$", m.group(1).lower()) and not re.search(
+                    r"(adó|taj|bank|számla|cégjegyz|nüj|nuj|személyi|szig)", m.group(1).lower()):
+                v_ = szoveg[a:b]                          # iratszám-címke: az érték csak iratszám-szerű lehet (nem „Sorszám: 3”)
+                if not (len(v_) >= 5 and any(ch.isdigit() for ch in v_) and (any(ch.isalpha() for ch in v_) or "/" in v_ or "-" in v_)):
+                    continue
+            if b - a >= 2: jel.append((a, b, k, "C", 0.5)); pos_c = max(pos_c, b)
         for m in EMAIL_OCR.finditer(szoveg):
             jel.append((m.start(), m.end(), "ELÉRHETŐSÉG", "R", 1.0))
         for m in TEL_OCR.finditer(szoveg):
@@ -531,6 +549,7 @@ class Motor:
                 if szavak and all(w in ALTALANOS_A for w in szavak): return False     # „Anyag (Ft)”, „Díj”
                 if self.szigoru and j[3] == "A":        # táblázatcella: csak az egyik modell találta, környezet nélkül
                     if " " not in eredeti.strip(): return False
+                    if j[2] == "SZEMÉLY" and j[4] < 0.85: return False     # bizonytalan, meg nem erősített „név” (terméknév)
                     if j[2] == "CÉG": return False
                     if j[2] == "CÍM" and not (re.search(r"\b\d{4}\b", eredeti) or any(u in v for u in UTCA_SZAVAK)): return False
             return j[2] in kategoriak and v not in self.soha and v not in ALTALANOS_A
@@ -544,9 +563,10 @@ class Motor:
         jel = [nyes(j) for j in jel]; nyers = [nyes(j) for j in nyers]
         def koznev(j):                                 # „Nagy örömmel…”, „Fehér színű…” a mondat elején nem név
             a, b = j[0], j[1]
-            if j[2] != "SZEMÉLY" or "L" in j[3] or alap(szoveg[a:b]).strip() not in KOZSZO_NEV: return False
-            if re.match(r"[\s\-]+(munk|szerkezet|szak|ipari|termék|anyag|tétel|javítás|szerel)", szoveg[b:b + 14].lower()):
+            if j[2] in ("SZEMÉLY", "CÍM", "CÉG") and "L" not in j[3] and alap(szoveg[a:b]).strip() in KOZSZO_NEV \
+                    and re.match(r"[\s\-]+(munk|szerkezet|szak|ipari|termék|anyag|tétel|javítás|szerel)", szoveg[b:b + 14].lower()):
                 return True                                # „Lakatos munkák”, „Ács szerkezetek” – szakma, nem név
+            if j[2] != "SZEMÉLY" or "L" in j[3] or alap(szoveg[a:b]).strip() not in KOZSZO_NEV: return False
             elotte = szoveg[:a].rstrip(" \t")
             if elotte and elotte[-1] not in ".!?:;\n•–-(\"„": return False
             m = re.match(r"\s+(\S+)", szoveg[b:b + 25])
@@ -656,6 +676,10 @@ class Motor:
                             if y - x >= 2: cel[i].append((x - ha, y - ha, k, f, sc))
             kesz += len(kt)
             if kesz // 100 != (kesz - len(kt)) // 100: naplo(f"  felismerés: {kesz}/{len(szegmensek)}")
+        for i in getattr(self, "csak_megerositett", ()) or ():   # külön nézett táblázatcella: csak a megerősített találat
+            if i < len(tal):
+                tal[i] = [j for j in tal[i] if set(j[3]) & set("BRLC")]
+                nyersek[i] = [j for j in nyersek[i] if any(j[0] < t[1] and j[1] > t[0] for t in tal[i])]
         # továbbterjesztés: a modellek által talált nevek/cégnevek minden további előfordulása
         kifek = {}
         for s, ny in zip(szegmensek, nyersek):
@@ -672,12 +696,12 @@ class Motor:
                 if len(v) >= 3: kifek.setdefault(alap(v), k)
                 if k == "CÉG":                        # „Béta Generál Zrt.” → „Béta Generál” is
                     rov = CEGFORMA.sub("", v).strip(" .,:;-")
-                    if rov != v and (" " in rov or len(rov) >= 5) and alap(rov) not in ALTALANOS_A:
+                    if rov != v and (" " in rov or len(rov) >= 5) and alap(rov) not in ALTALANOS_A and alap(rov) not in GYARTOK:
                         kifek.setdefault(alap(rov), k)
                 for w in re.findall(r"[^\s,.;:()\-/]+", v):
                     wa = alap(w)
                     if len(w) >= 3 and w[0].isupper() and wa not in ALTALANOS_A and wa not in self.soha \
-                            and not CEGFORMA.fullmatch(w):
+                            and wa not in GYARTOK and not CEGFORMA.fullmatch(w):
                         if k == "SZEMÉLY" or w.isupper() or len(w) >= 6:
                             kifek.setdefault(wa, k)
         for kif, k in self.mindig:
@@ -698,7 +722,7 @@ class Motor:
                         return len(rag) >= 3 and rag not in ("ban", "ben", "kent")   # „Kisnek kell…”, de „Nagy gondot…” nem
                 return True
             uj = []
-            hosszuak = [k for k in kifek if len(k) >= 6 and " " not in k]
+            hosszuak = [k for k in kifek if len(k) >= 6 and " " not in k] if self.ocr_tures else []
             for s, tl in zip(szegmensek, tal):
                 sa = alap(s)
                 add = [(m.start(), m.end(), kifek[m.group(1)], "T", 0.5) for m in rx.finditer(sa)
@@ -764,7 +788,7 @@ class Motor:
         # a cég rövid neve („Havasrét”) a teljes név („Havasrét Generál Zrt.”) álnevét kapja, ha egyértelmű
         ceg_teljes = {}
         for e in tabla.values():
-            if e["kategoria"] == "CÉG" and (" " in e["alap"] or CEGFORMA.search(e["eredeti"])) and e["alap"]:
+            if e["kategoria"] == "CÉG" and " " in e["alap"]:
                 ceg_teljes.setdefault(e["alap"], e["alnev"])
         szemely_szavak = {w for tk in teljes for w in tk.replace("-", " ").split()}
         for e in tabla.values():

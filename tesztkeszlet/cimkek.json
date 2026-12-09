@@ -175,6 +175,26 @@
    "dok": "34_excel_koltsegvetes",
    "fajl": "34_koltsegvetes.xlsx",
    "tipus": "xlsx"
+  },
+  {
+   "dok": "35_pdf_keresheto_180",
+   "fajl": "35_keresheto_fejjel_lefele.pdf",
+   "tipus": "pdf"
+  },
+  {
+   "dok": "36_pdf_szkennelt_270",
+   "fajl": "36_szkennelt_fektetve.pdf",
+   "tipus": "pdf"
+  },
+  {
+   "dok": "37_txt_cimkek",
+   "fajl": "37_cimkek.txt",
+   "tipus": "txt"
+  },
+  {
+   "dok": "38_excel_megjegyzes_nev",
+   "fajl": "38_megjegyzes_nev.xlsx",
+   "tipus": "xlsx"
   }
  ],
  "cimkek": [
@@ -2509,6 +2529,285 @@
    "kategoria": "MARAD",
    "entitas": "-",
    "szoveg": "Építőmester",
+   "marad": true
+  },
+  {
+   "dok": "35_pdf_keresheto_180",
+   "kategoria": "SZEMÉLY",
+   "entitas": "Q3",
+   "szoveg": "Wágner Őzikével",
+   "hely": "PDF: fejjel lefelé álló szkennelés szövegréteggel"
+  },
+  {
+   "dok": "35_pdf_keresheto_180",
+   "kategoria": "SZEMÉLY",
+   "entitas": "Q1",
+   "szoveg": "Ördögh Jácint",
+   "hely": "PDF: fejjel lefelé álló szkennelés szövegréteggel"
+  },
+  {
+   "dok": "35_pdf_keresheto_180",
+   "kategoria": "SZEMÉLY",
+   "entitas": "Q2",
+   "szoveg": "Pleskó Franciska",
+   "hely": "PDF: fejjel lefelé álló szkennelés szövegréteggel"
+  },
+  {
+   "dok": "35_pdf_keresheto_180",
+   "kategoria": "SZEMÉLY",
+   "entitas": "Q3",
+   "szoveg": "Wágner Őzike",
+   "hely": "PDF: fejjel lefelé álló szkennelés szövegréteggel"
+  },
+  {
+   "dok": "35_pdf_keresheto_180",
+   "kategoria": "ELÉRHETŐSÉG",
+   "entitas": "QE1",
+   "szoveg": "+36 66 441 902",
+   "hely": "PDF: fejjel lefelé álló szkennelés szövegréteggel"
+  },
+  {
+   "dok": "35_pdf_keresheto_180",
+   "kategoria": "ELÉRHETŐSÉG",
+   "entitas": "QE2",
+   "szoveg": "wagner.ozike@pelda.example",
+   "hely": "PDF: fejjel lefelé álló szkennelés szövegréteggel"
+  },
+  {
+   "dok": "35_pdf_keresheto_180",
+   "kategoria": "AZONOSÍTÓ",
+   "entitas": "QI1",
+   "szoveg": "11733003-20114558",
+   "hely": "PDF: fejjel lefelé álló szkennelés szövegréteggel"
+  },
+  {
+   "dok": "35_pdf_keresheto_180",
+   "kategoria": "CÍM",
+   "entitas": "QA1",
+   "szoveg": "Vajda Péter utca 19",
+   "hely": "PDF: fejjel lefelé álló szkennelés szövegréteggel"
+  },
+  {
+   "dok": "36_pdf_szkennelt_270",
+   "kategoria": "SZEMÉLY",
+   "entitas": "Q3",
+   "szoveg": "Wágner Őzikével",
+   "hely": "PDF: fektetve szkennelt oldal"
+  },
+  {
+   "dok": "36_pdf_szkennelt_270",
+   "kategoria": "SZEMÉLY",
+   "entitas": "Q1",
+   "szoveg": "Ördögh Jácint",
+   "hely": "PDF: fektetve szkennelt oldal"
+  },
+  {
+   "dok": "36_pdf_szkennelt_270",
+   "kategoria": "SZEMÉLY",
+   "entitas": "Q2",
+   "szoveg": "Pleskó Franciska",
+   "hely": "PDF: fektetve szkennelt oldal"
+  },
+  {
+   "dok": "36_pdf_szkennelt_270",
+   "kategoria": "SZEMÉLY",
+   "entitas": "Q3",
+   "szoveg": "Wágner Őzike",
+   "hely": "PDF: fektetve szkennelt oldal"
+  },
+  {
+   "dok": "36_pdf_szkennelt_270",
+   "kategoria": "ELÉRHETŐSÉG",
+   "entitas": "QE1",
+   "szoveg": "+36 66 441 902",
+   "hely": "PDF: fektetve szkennelt oldal"
+  },
+  {
+   "dok": "36_pdf_szkennelt_270",
+   "kategoria": "ELÉRHETŐSÉG",
+   "entitas": "QE2",
+   "szoveg": "wagner.ozike@pelda.example",
+   "hely": "PDF: fektetve szkennelt oldal"
+  },
+  {
+   "dok": "36_pdf_szkennelt_270",
+   "kategoria": "AZONOSÍTÓ",
+   "entitas": "QI1",
+   "szoveg": "11733003-20114558",
+   "hely": "PDF: fektetve szkennelt oldal"
+  },
+  {
+   "dok": "36_pdf_szkennelt_270",
+   "kategoria": "CÍM",
+   "entitas": "QA1",
+   "szoveg": "Vajda Péter utca 19",
+   "hely": "PDF: fektetve szkennelt oldal"
+  },
+  {
+   "dok": "37_txt_cimkek",
+   "kategoria": "AZONOSÍTÓ",
+   "entitas": "T1",
+   "szoveg": "TIG-2026/031"
+  },
+  {
+   "dok": "37_txt_cimkek",
+   "kategoria": "AZONOSÍTÓ",
+   "entitas": "T2",
+   "szoveg": "KNI-VSZ-2026/0388"
+  },
+  {
+   "dok": "37_txt_cimkek",
+   "kategoria": "AZONOSÍTÓ",
+   "entitas": "T3",
+   "szoveg": "M-77/2026"
+  },
+  {
+   "dok": "37_txt_cimkek",
+   "kategoria": "AZONOSÍTÓ",
+   "entitas": "T4",
+   "szoveg": "IK-2026-00412"
+  },
+  {
+   "dok": "37_txt_cimkek",
+   "kategoria": "AZONOSÍTÓ",
+   "entitas": "T5",
+   "szoveg": "MTA-2026-0092"
+  },
+  {
+   "dok": "37_txt_cimkek",
+   "kategoria": "CÉG",
+   "entitas": "T6",
+   "szoveg": "Zsályaliget Építő Kft"
+  },
+  {
+   "dok": "37_txt_cimkek",
+   "kategoria": "CÉG",
+   "entitas": "T6",
+   "szoveg": "Zsályaliget"
+  },
+  {
+   "dok": "37_txt_cimkek",
+   "kategoria": "CÉG",
+   "entitas": "T7",
+   "szoveg": "Baumit Kft"
+  },
+  {
+   "dok": "37_txt_cimkek",
+   "kategoria": "MARAD",
+   "entitas": "-",
+   "szoveg": "Sorszám: 3",
+   "marad": true
+  },
+  {
+   "dok": "37_txt_cimkek",
+   "kategoria": "MARAD",
+   "entitas": "-",
+   "szoveg": "É-01",
+   "marad": true
+  },
+  {
+   "dok": "37_txt_cimkek",
+   "kategoria": "MARAD",
+   "entitas": "-",
+   "szoveg": "S-12/A",
+   "marad": true
+  },
+  {
+   "dok": "37_txt_cimkek",
+   "kategoria": "MARAD",
+   "entitas": "-",
+   "szoveg": "Baumit MPI 25",
+   "marad": true
+  },
+  {
+   "dok": "37_txt_cimkek",
+   "kategoria": "MARAD",
+   "entitas": "-",
+   "szoveg": "2026. május 12",
+   "marad": true
+  },
+  {
+   "dok": "38_excel_megjegyzes_nev",
+   "kategoria": "SZEMÉLY",
+   "entitas": "T8",
+   "szoveg": "Vattamány Rudolf",
+   "hely": "Excel-költségvetés: név a megjegyzés oszlopban"
+  },
+  {
+   "dok": "38_excel_megjegyzes_nev",
+   "kategoria": "SZEMÉLY",
+   "entitas": "T9",
+   "szoveg": "Kereki Ödön",
+   "hely": "Excel-költségvetés: név a megjegyzés oszlopban"
+  },
+  {
+   "dok": "38_excel_megjegyzes_nev",
+   "kategoria": "SZEMÉLY",
+   "entitas": "T10",
+   "szoveg": "Hrabovszki Tódor",
+   "hely": "Excel-költségvetés: név a megjegyzés oszlopban"
+  },
+  {
+   "dok": "38_excel_megjegyzes_nev",
+   "kategoria": "ELÉRHETŐSÉG",
+   "entitas": "TE1",
+   "szoveg": "+36 30 907 2214",
+   "hely": "Excel-költségvetés: név a megjegyzés oszlopban"
+  },
+  {
+   "dok": "38_excel_megjegyzes_nev",
+   "kategoria": "MARAD",
+   "entitas": "-",
+   "szoveg": "33-005-1.1",
+   "marad": true
+  },
+  {
+   "dok": "38_excel_megjegyzes_nev",
+   "kategoria": "MARAD",
+   "entitas": "-",
+   "szoveg": "Baumit MPA 35",
+   "marad": true
+  },
+  {
+   "dok": "38_excel_megjegyzes_nev",
+   "kategoria": "MARAD",
+   "entitas": "-",
+   "szoveg": "Porotherm 38",
+   "marad": true
+  },
+  {
+   "dok": "38_excel_megjegyzes_nev",
+   "kategoria": "MARAD",
+   "entitas": "-",
+   "szoveg": "C30/37",
+   "marad": true
+  },
+  {
+   "dok": "38_excel_megjegyzes_nev",
+   "kategoria": "MARAD",
+   "entitas": "-",
+   "szoveg": "B500B",
+   "marad": true
+  },
+  {
+   "dok": "38_excel_megjegyzes_nev",
+   "kategoria": "MARAD",
+   "entitas": "-",
+   "szoveg": "tervező jóváhagyásával",
+   "marad": true
+  },
+  {
+   "dok": "38_excel_megjegyzes_nev",
+   "kategoria": "MARAD",
+   "entitas": "-",
+   "szoveg": "2 rétegben",
+   "marad": true
+  },
+  {
+   "dok": "38_excel_megjegyzes_nev",
+   "kategoria": "MARAD",
+   "entitas": "-",
+   "szoveg": "28300",
    "marad": true
   }
  ]

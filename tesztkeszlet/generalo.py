@@ -129,6 +129,8 @@ def main():
     fajlok += audit2.mind4(KI, cimkek, betu)
     import audit3
     fajlok += audit3.mind5(KI, cimkek, betu)
+    import audit4
+    fajlok += audit4.mind6(KI, cimkek, betu)
     json.dump({"fajlok": fajlok, "cimkek": cimkek}, open(os.path.join(ITT, "cimkek.json"), "w", encoding="utf-8"),
               ensure_ascii=False, indent=1)
     print(f"{len(fajlok)} fájl, {len(cimkek)} címke → {KI}")

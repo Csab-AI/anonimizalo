@@ -1,0 +1,1641 @@
+{
+ "datum": "2026-12-09 16:27",
+ "modell_betoltes_s": 3.0,
+ "cimkek": 125,
+ "kiszivargott": 0,
+ "kategoriak": {
+  "CÉG": {
+   "ossz": 19,
+   "kiszivargott": 0,
+   "felismeres_%": 100.0
+  },
+  "CÍM": {
+   "ossz": 12,
+   "kiszivargott": 0,
+   "felismeres_%": 100.0
+  },
+  "AZONOSÍTÓ": {
+   "ossz": 21,
+   "kiszivargott": 0,
+   "felismeres_%": 100.0
+  },
+  "SZEMÉLY": {
+   "ossz": 57,
+   "kiszivargott": 0,
+   "felismeres_%": 100.0
+  },
+  "ELÉRHETŐSÉG": {
+   "ossz": 16,
+   "kiszivargott": 0,
+   "felismeres_%": 100.0
+  }
+ },
+ "teves_talalat": {
+  "db": 15,
+  "kitakart_elem": 318,
+  "arany_%": 4.7
+ },
+ "kovetkezetesseg": {
+  "tobbalaku_szemely": 11,
+  "egy_alnev": 11,
+  "hibas": []
+ },
+ "tultakaras": [],
+ "egyeb_hiba": [],
+ "ismert_hianyossagok": [
+  {
+   "dok": "06_koltsegvetes",
+   "hely": "munkalapnév",
+   "szoveg": "Béta Generál",
+   "kiszivargott": false
+  },
+  {
+   "dok": "06_koltsegvetes",
+   "hely": "számcella",
+   "szoveg": "87654323241",
+   "kiszivargott": false
+  },
+  {
+   "dok": "08_word_rejtett",
+   "hely": "Word: megjegyzés szövege",
+   "szoveg": "Molnár Gábor",
+   "kiszivargott": false
+  },
+  {
+   "dok": "08_word_rejtett",
+   "hely": "Word: megjegyzés szerzője",
+   "szoveg": "Horváth-Nagy Réka",
+   "kiszivargott": false
+  },
+  {
+   "dok": "08_word_rejtett",
+   "hely": "Word: rejtett formázású szöveg",
+   "szoveg": "Kiss Éva",
+   "kiszivargott": false
+  },
+  {
+   "dok": "08_word_rejtett",
+   "hely": "Word: beágyazott kép EXIF-adata",
+   "szoveg": "Lakatos Zoltán",
+   "kiszivargott": false
+  },
+  {
+   "dok": "08_word_rejtett",
+   "hely": "Word: beágyazott kép EXIF (sorozatszám)",
+   "szoveg": "SN-4417-0099",
+   "kiszivargott": false
+  },
+  {
+   "dok": "08_word_rejtett",
+   "hely": "Word: szerző (tulajdonság)",
+   "szoveg": "Varga Bence",
+   "kiszivargott": false
+  },
+  {
+   "dok": "08_word_rejtett",
+   "hely": "Word: utolsó módosító (tulajdonság)",
+   "szoveg": "Fekete Lilla",
+   "kiszivargott": false
+  },
+  {
+   "dok": "08_word_rejtett",
+   "hely": "Word: cím (tulajdonság)",
+   "szoveg": "Kovács Péter",
+   "kiszivargott": false
+  },
+  {
+   "dok": "08_word_rejtett",
+   "hely": "Word: követett változás (beszúrt)",
+   "szoveg": "Takács Eszter",
+   "kiszivargott": false
+  },
+  {
+   "dok": "08_word_rejtett",
+   "hely": "Word: követett változás (törölt)",
+   "szoveg": "Varga Bence",
+   "kiszivargott": false
+  },
+  {
+   "dok": "08_word_rejtett",
+   "hely": "Word: követett változás (törölt)",
+   "szoveg": "06 30 222 3344",
+   "kiszivargott": false
+  },
+  {
+   "dok": "08_word_rejtett",
+   "hely": "Word: követett változás szerzője",
+   "szoveg": "Kovács Péter",
+   "kiszivargott": false
+  },
+  {
+   "dok": "08_word_rejtett",
+   "hely": "Word: szövegdoboz",
+   "szoveg": "Fekete Lilla",
+   "kiszivargott": false
+  },
+  {
+   "dok": "08_word_rejtett",
+   "hely": "Word: hivatkozás címe (mailto)",
+   "szoveg": "lakatos.zoltan@omega-ingatlan.hu",
+   "kiszivargott": false
+  },
+  {
+   "dok": "08_word_rejtett",
+   "hely": "Word: mezőkód",
+   "szoveg": "varga.bence88@pelda.hu",
+   "kiszivargott": false
+  },
+  {
+   "dok": "08_word_rejtett",
+   "hely": "Word: lábjegyzet",
+   "szoveg": "Balogh Henrietta",
+   "kiszivargott": false
+  },
+  {
+   "dok": "08_word_rejtett",
+   "hely": "Word: szerzők listája (people.xml)",
+   "szoveg": "reka.hn@gammagepeszet.hu",
+   "kiszivargott": false
+  },
+  {
+   "dok": "08_word_rejtett",
+   "hely": "Word: egyedi tulajdonság",
+   "szoveg": "Omega Ingatlan Kft.",
+   "kiszivargott": false
+  },
+  {
+   "dok": "08_word_rejtett",
+   "hely": "Word: egyedi tulajdonság",
+   "szoveg": "Lakatos Zoltán",
+   "kiszivargott": false
+  },
+  {
+   "dok": "08_word_rejtett",
+   "hely": "Word: cég (app.xml)",
+   "szoveg": "Alfa Építő Kft.",
+   "kiszivargott": false
+  },
+  {
+   "dok": "08_word_rejtett",
+   "hely": "Word: felettes (app.xml)",
+   "szoveg": "Szabó Anna",
+   "kiszivargott": false
+  },
+  {
+   "dok": "08_word_rejtett",
+   "hely": "Word: sablon útvonala (settings)",
+   "szoveg": "Kovacs_Peter",
+   "kiszivargott": false
+  },
+  {
+   "dok": "08_word_rejtett",
+   "hely": "Word: dokumentumváltozó (settings)",
+   "szoveg": "Omega Ingatlan",
+   "kiszivargott": false
+  },
+  {
+   "dok": "08_word_rejtett",
+   "hely": "Word: előnézeti kép (thumbnail)",
+   "szoveg": "+36 52 123 456",
+   "kiszivargott": false
+  },
+  {
+   "dok": "08_word_rejtett",
+   "hely": "fájlnév",
+   "szoveg": "Varga Bence",
+   "kiszivargott": false
+  },
+  {
+   "dok": "09_excel_rejtett",
+   "hely": "Excel: cellamegjegyzés szövege",
+   "szoveg": "Molnár Gábor",
+   "kiszivargott": false
+  },
+  {
+   "dok": "09_excel_rejtett",
+   "hely": "Excel: cellamegjegyzés szerzője",
+   "szoveg": "Horváth-Nagy Réka",
+   "kiszivargott": false
+  },
+  {
+   "dok": "09_excel_rejtett",
+   "hely": "Excel: legördülő lista eleme",
+   "szoveg": "Gamma Gépészet Bt.",
+   "kiszivargott": false
+  },
+  {
+   "dok": "09_excel_rejtett",
+   "hely": "Excel: legördülő lista eleme",
+   "szoveg": "Epszilon Acél Kft.",
+   "kiszivargott": false
+  },
+  {
+   "dok": "09_excel_rejtett",
+   "hely": "Excel: élőfej",
+   "szoveg": "Omega Ingatlan Kft.",
+   "kiszivargott": false
+  },
+  {
+   "dok": "09_excel_rejtett",
+   "hely": "Excel: rejtett munkalap",
+   "szoveg": "Balogh Henrietta",
+   "kiszivargott": false
+  },
+  {
+   "dok": "09_excel_rejtett",
+   "hely": "Excel: nagyon rejtett munkalap",
+   "szoveg": "Fekete Lilla",
+   "kiszivargott": false
+  },
+  {
+   "dok": "09_excel_rejtett",
+   "hely": "Excel: rejtett sor",
+   "szoveg": "Kiss Éva",
+   "kiszivargott": false
+  },
+  {
+   "dok": "09_excel_rejtett",
+   "hely": "Excel: láthatatlan formátumú cella",
+   "szoveg": "Takács Eszter",
+   "kiszivargott": false
+  },
+  {
+   "dok": "09_excel_rejtett",
+   "hely": "Excel: definiált név",
+   "szoveg": "Kovacs_Peter",
+   "kiszivargott": false
+  },
+  {
+   "dok": "09_excel_rejtett",
+   "hely": "Excel: szerző (tulajdonság)",
+   "szoveg": "Varga Bence",
+   "kiszivargott": false
+  },
+  {
+   "dok": "09_excel_rejtett",
+   "hely": "Excel: cím (tulajdonság)",
+   "szoveg": "Szabó Anna",
+   "kiszivargott": false
+  },
+  {
+   "dok": "09_excel_rejtett",
+   "hely": "Excel: cég (app.xml)",
+   "szoveg": "Alfa Építő Kft.",
+   "kiszivargott": false
+  },
+  {
+   "dok": "09_excel_rejtett",
+   "hely": "fájlnév",
+   "szoveg": "Omega",
+   "kiszivargott": false
+  },
+  {
+   "dok": "10_pdf_rejtett",
+   "hely": "PDF: szerző (metaadat)",
+   "szoveg": "Lakatos Zoltán",
+   "kiszivargott": false
+  },
+  {
+   "dok": "10_pdf_rejtett",
+   "hely": "PDF: cím (metaadat)",
+   "szoveg": "Balogh Henrietta",
+   "kiszivargott": false
+  },
+  {
+   "dok": "10_pdf_rejtett",
+   "hely": "PDF: tárgy (metaadat)",
+   "szoveg": "Kovács Péter",
+   "kiszivargott": false
+  },
+  {
+   "dok": "10_pdf_rejtett",
+   "hely": "PDF: fehér betűs szöveg",
+   "szoveg": "Fehér Ernő",
+   "kiszivargott": false
+  },
+  {
+   "dok": "10_pdf_rejtett",
+   "hely": "PDF: megjegyzés (annotáció)",
+   "szoveg": "Kiss Éva",
+   "kiszivargott": false
+  },
+  {
+   "dok": "10_pdf_rejtett",
+   "hely": "PDF: megjegyzés (annotáció)",
+   "szoveg": "+36 20 333 4455",
+   "kiszivargott": false
+  },
+  {
+   "dok": "10_pdf_rejtett",
+   "hely": "fájlnév",
+   "szoveg": "Balogh Henrietta",
+   "kiszivargott": false
+  },
+  {
+   "dok": "11_kep_rejtett",
+   "hely": "Kép: látható szöveg",
+   "szoveg": "Fekete Lilla",
+   "kiszivargott": false
+  },
+  {
+   "dok": "11_kep_rejtett",
+   "hely": "Kép: látható szöveg",
+   "szoveg": "+36 30 444 2211",
+   "kiszivargott": false
+  },
+  {
+   "dok": "11_kep_rejtett",
+   "hely": "Kép: látható szöveg",
+   "szoveg": "Hajdúnánás, 2215/4 hrsz.",
+   "kiszivargott": false
+  },
+  {
+   "dok": "11_kep_rejtett",
+   "hely": "Kép: EXIF leírás",
+   "szoveg": "Lakatos Zoltán",
+   "kiszivargott": false
+  },
+  {
+   "dok": "11_kep_rejtett",
+   "hely": "Kép: EXIF sorozatszám",
+   "szoveg": "SN-4417-0099",
+   "kiszivargott": false
+  },
+  {
+   "dok": "11_kep_rejtett",
+   "hely": "Kép: EXIF GPS-koordináta",
+   "szoveg": "47/1 51/1 30/1",
+   "kiszivargott": false
+  },
+  {
+   "dok": "11_kep_rejtett",
+   "hely": "fájlnév",
+   "szoveg": "Fekete Lilla",
+   "kiszivargott": false
+  },
+  {
+   "dok": "12_kep_png_qr",
+   "hely": "Kép: PNG szövegmező",
+   "szoveg": "Molnár Gábor",
+   "kiszivargott": false
+  },
+  {
+   "dok": "12_kep_png_qr",
+   "hely": "Kép: PNG nemzetközi szövegmező",
+   "szoveg": "Szabó Anna",
+   "kiszivargott": false
+  },
+  {
+   "dok": "12_kep_png_qr",
+   "hely": "Kép: fájl végére fűzött adat",
+   "szoveg": "Kovács Péter",
+   "kiszivargott": false
+  },
+  {
+   "dok": "12_kep_png_qr",
+   "hely": "Kép: QR-kód tartalma",
+   "szoveg": "balogh.h@omega-ingatlan.hu",
+   "kiszivargott": false
+  },
+  {
+   "dok": "13_kep_jpg_vege",
+   "hely": "Kép: fájl végére fűzött adat (JPEG)",
+   "szoveg": "Takács Eszter",
+   "kiszivargott": false
+  },
+  {
+   "dok": "14_word_kep_konyvjelzo",
+   "hely": "Word: kép levágott része",
+   "szoveg": "Szabó Anna",
+   "kiszivargott": false
+  },
+  {
+   "dok": "14_word_kep_konyvjelzo",
+   "hely": "Word: kép leírása (helyettesítő szöveg)",
+   "szoveg": "Kovács Péter",
+   "kiszivargott": false
+  },
+  {
+   "dok": "14_word_kep_konyvjelzo",
+   "hely": "Word: kép neve",
+   "szoveg": "Kovacs_Peter",
+   "kiszivargott": false
+  },
+  {
+   "dok": "14_word_kep_konyvjelzo",
+   "hely": "Word: könyvjelző neve",
+   "szoveg": "Molnar_Gabor",
+   "kiszivargott": false
+  },
+  {
+   "dok": "14_word_kep_konyvjelzo",
+   "hely": "Word: hivatkozás tooltipje",
+   "szoveg": "Balogh Henrietta",
+   "kiszivargott": false
+  },
+  {
+   "dok": "14_word_kep_konyvjelzo",
+   "hely": "Word: tartalomvezérlő címe",
+   "szoveg": "Fekete Lilla",
+   "kiszivargott": false
+  },
+  {
+   "dok": "14_word_kep_konyvjelzo",
+   "hely": "Word: nyomtatóbeállítás",
+   "szoveg": "Varga Bence",
+   "kiszivargott": false
+  },
+  {
+   "dok": "14_word_kep_konyvjelzo",
+   "hely": "Word: diagram címe",
+   "szoveg": "Horváth-Nagy Réka",
+   "kiszivargott": false
+  },
+  {
+   "dok": "15_excel_hivatkozas_tabla",
+   "hely": "Excel: cellahivatkozás címe",
+   "szoveg": "fekete.lilla@pelda.hu",
+   "kiszivargott": false
+  },
+  {
+   "dok": "15_excel_hivatkozas_tabla",
+   "hely": "Excel: cellahivatkozás tooltipje",
+   "szoveg": "Fekete Lilla",
+   "kiszivargott": false
+  },
+  {
+   "dok": "15_excel_hivatkozas_tabla",
+   "hely": "Excel: adatérvényesítés üzenete",
+   "szoveg": "Molnár Gábor",
+   "kiszivargott": false
+  },
+  {
+   "dok": "15_excel_hivatkozas_tabla",
+   "hely": "Excel: adatérvényesítés hibaüzenete",
+   "szoveg": "Varga Bence",
+   "kiszivargott": false
+  },
+  {
+   "dok": "15_excel_hivatkozas_tabla",
+   "hely": "Excel: táblázat neve",
+   "szoveg": "Kovacs_Peter",
+   "kiszivargott": false
+  },
+  {
+   "dok": "15_excel_hivatkozas_tabla",
+   "hely": "Excel: egyéni számformátum",
+   "szoveg": "Szabó Anna",
+   "kiszivargott": false
+  },
+  {
+   "dok": "16_pdf_kep_szoveg",
+   "hely": "PDF: szöveg beágyazott képen",
+   "szoveg": "Takács Eszter",
+   "kiszivargott": false
+  },
+  {
+   "dok": "16_pdf_kep_szoveg",
+   "hely": "PDF: QR-kód tartalma",
+   "szoveg": "+36304442211",
+   "kiszivargott": false
+  },
+  {
+   "dok": "17_regi_doc",
+   "hely": "Régi .doc: szöveg",
+   "szoveg": "Lakatos Zoltán",
+   "kiszivargott": false
+  },
+  {
+   "dok": "17_regi_doc",
+   "hely": "Régi .doc: szöveg",
+   "szoveg": "+36 30 444 2211",
+   "kiszivargott": false
+  },
+  {
+   "dok": "17_regi_doc",
+   "hely": "Régi .doc: szerző",
+   "szoveg": "Fekete Lilla",
+   "kiszivargott": false
+  },
+  {
+   "dok": "18_pdf_forgatott_90",
+   "hely": "PDF: elforgatott oldal (90°)",
+   "szoveg": "Wágner Őzikével",
+   "kiszivargott": false
+  },
+  {
+   "dok": "18_pdf_forgatott_90",
+   "hely": "PDF: elforgatott oldal (90°)",
+   "szoveg": "Ördögh Jácint",
+   "kiszivargott": false
+  },
+  {
+   "dok": "18_pdf_forgatott_90",
+   "hely": "PDF: elforgatott oldal (90°)",
+   "szoveg": "Pleskó Franciska",
+   "kiszivargott": false
+  },
+  {
+   "dok": "18_pdf_forgatott_90",
+   "hely": "PDF: elforgatott oldal (90°)",
+   "szoveg": "Wágner Őzike",
+   "kiszivargott": false
+  },
+  {
+   "dok": "18_pdf_forgatott_90",
+   "hely": "PDF: elforgatott oldal (90°)",
+   "szoveg": "+36 66 441 902",
+   "kiszivargott": false
+  },
+  {
+   "dok": "18_pdf_forgatott_90",
+   "hely": "PDF: elforgatott oldal (90°)",
+   "szoveg": "wagner.ozike@pelda.example",
+   "kiszivargott": false
+  },
+  {
+   "dok": "18_pdf_forgatott_90",
+   "hely": "PDF: elforgatott oldal (90°)",
+   "szoveg": "11733003-20114558",
+   "kiszivargott": false
+  },
+  {
+   "dok": "18_pdf_forgatott_90",
+   "hely": "PDF: elforgatott oldal (90°)",
+   "szoveg": "Vajda Péter utca 19",
+   "kiszivargott": false
+  },
+  {
+   "dok": "18_pdf_forgatott_180",
+   "hely": "PDF: elforgatott oldal (180°)",
+   "szoveg": "Wágner Őzikével",
+   "kiszivargott": false
+  },
+  {
+   "dok": "18_pdf_forgatott_180",
+   "hely": "PDF: elforgatott oldal (180°)",
+   "szoveg": "Ördögh Jácint",
+   "kiszivargott": false
+  },
+  {
+   "dok": "18_pdf_forgatott_180",
+   "hely": "PDF: elforgatott oldal (180°)",
+   "szoveg": "Pleskó Franciska",
+   "kiszivargott": false
+  },
+  {
+   "dok": "18_pdf_forgatott_180",
+   "hely": "PDF: elforgatott oldal (180°)",
+   "szoveg": "Wágner Őzike",
+   "kiszivargott": false
+  },
+  {
+   "dok": "18_pdf_forgatott_180",
+   "hely": "PDF: elforgatott oldal (180°)",
+   "szoveg": "+36 66 441 902",
+   "kiszivargott": false
+  },
+  {
+   "dok": "18_pdf_forgatott_180",
+   "hely": "PDF: elforgatott oldal (180°)",
+   "szoveg": "wagner.ozike@pelda.example",
+   "kiszivargott": false
+  },
+  {
+   "dok": "18_pdf_forgatott_180",
+   "hely": "PDF: elforgatott oldal (180°)",
+   "szoveg": "11733003-20114558",
+   "kiszivargott": false
+  },
+  {
+   "dok": "18_pdf_forgatott_180",
+   "hely": "PDF: elforgatott oldal (180°)",
+   "szoveg": "Vajda Péter utca 19",
+   "kiszivargott": false
+  },
+  {
+   "dok": "19_pdf_eltolt_lap",
+   "hely": "PDF: eltolt lapméret (MediaBox)",
+   "szoveg": "Wágner Őzikével",
+   "kiszivargott": false
+  },
+  {
+   "dok": "19_pdf_eltolt_lap",
+   "hely": "PDF: eltolt lapméret (MediaBox)",
+   "szoveg": "Ördögh Jácint",
+   "kiszivargott": false
+  },
+  {
+   "dok": "19_pdf_eltolt_lap",
+   "hely": "PDF: eltolt lapméret (MediaBox)",
+   "szoveg": "Pleskó Franciska",
+   "kiszivargott": false
+  },
+  {
+   "dok": "19_pdf_eltolt_lap",
+   "hely": "PDF: eltolt lapméret (MediaBox)",
+   "szoveg": "Wágner Őzike",
+   "kiszivargott": false
+  },
+  {
+   "dok": "19_pdf_eltolt_lap",
+   "hely": "PDF: eltolt lapméret (MediaBox)",
+   "szoveg": "+36 66 441 902",
+   "kiszivargott": false
+  },
+  {
+   "dok": "19_pdf_eltolt_lap",
+   "hely": "PDF: eltolt lapméret (MediaBox)",
+   "szoveg": "wagner.ozike@pelda.example",
+   "kiszivargott": false
+  },
+  {
+   "dok": "19_pdf_eltolt_lap",
+   "hely": "PDF: eltolt lapméret (MediaBox)",
+   "szoveg": "11733003-20114558",
+   "kiszivargott": false
+  },
+  {
+   "dok": "19_pdf_eltolt_lap",
+   "hely": "PDF: eltolt lapméret (MediaBox)",
+   "szoveg": "Vajda Péter utca 19",
+   "kiszivargott": false
+  },
+  {
+   "dok": "20_pdf_hibas_szovegreteg",
+   "hely": "PDF: képalapú oldal hibás szövegréteggel",
+   "szoveg": "Wágner Őzikével",
+   "kiszivargott": false
+  },
+  {
+   "dok": "20_pdf_hibas_szovegreteg",
+   "hely": "PDF: képalapú oldal hibás szövegréteggel",
+   "szoveg": "Ördögh Jácint",
+   "kiszivargott": false
+  },
+  {
+   "dok": "20_pdf_hibas_szovegreteg",
+   "hely": "PDF: képalapú oldal hibás szövegréteggel",
+   "szoveg": "Pleskó Franciska",
+   "kiszivargott": false
+  },
+  {
+   "dok": "20_pdf_hibas_szovegreteg",
+   "hely": "PDF: képalapú oldal hibás szövegréteggel",
+   "szoveg": "Wágner Őzike",
+   "kiszivargott": false
+  },
+  {
+   "dok": "20_pdf_hibas_szovegreteg",
+   "hely": "PDF: képalapú oldal hibás szövegréteggel",
+   "szoveg": "+36 66 441 902",
+   "kiszivargott": false
+  },
+  {
+   "dok": "20_pdf_hibas_szovegreteg",
+   "hely": "PDF: képalapú oldal hibás szövegréteggel",
+   "szoveg": "wagner.ozike@pelda.example",
+   "kiszivargott": false
+  },
+  {
+   "dok": "20_pdf_hibas_szovegreteg",
+   "hely": "PDF: képalapú oldal hibás szövegréteggel",
+   "szoveg": "11733003-20114558",
+   "kiszivargott": false
+  },
+  {
+   "dok": "20_pdf_hibas_szovegreteg",
+   "hely": "PDF: képalapú oldal hibás szövegréteggel",
+   "szoveg": "Vajda Péter utca 19",
+   "kiszivargott": false
+  },
+  {
+   "dok": "21_word_urlap",
+   "hely": "Word: szöveg képet tartalmazó bekezdésben",
+   "szoveg": "Zombori Ignác",
+   "kiszivargott": false
+  },
+  {
+   "dok": "21_word_urlap",
+   "hely": "Word: tartalomvezérlő szövege",
+   "szoveg": "Vízvári Emőke",
+   "kiszivargott": false
+  },
+  {
+   "dok": "21_word_urlap",
+   "hely": "Word: egyszerű mező szövege",
+   "szoveg": "Bencsik Nándor",
+   "kiszivargott": false
+  },
+  {
+   "dok": "21_word_urlap",
+   "hely": "Word: smartTag szövege",
+   "szoveg": "Gyarmati Lőrinc",
+   "kiszivargott": false
+  },
+  {
+   "dok": "22_excel_berlista",
+   "hely": "Excel: névoszlop, egyszavas név",
+   "szoveg": "Őri",
+   "kiszivargott": false
+  },
+  {
+   "dok": "22_excel_berlista",
+   "hely": "Excel: névoszlop, egyszavas név",
+   "szoveg": "Pelyhe",
+   "kiszivargott": false
+  },
+  {
+   "dok": "22_excel_berlista",
+   "hely": "Excel: névoszlop, keresztnév",
+   "szoveg": "Hajna",
+   "kiszivargott": false
+  },
+  {
+   "dok": "22_excel_berlista",
+   "hely": "Excel: képletbe írt szöveg",
+   "szoveg": "Lestyán Dénes",
+   "kiszivargott": false
+  },
+  {
+   "dok": "22_excel_berlista",
+   "hely": "Excel: névlista fejléc nélkül",
+   "szoveg": "Csorba Tihamér",
+   "kiszivargott": false
+  },
+  {
+   "dok": "22_excel_berlista",
+   "hely": "Excel: dátumcella (születési dátum, sorszámként tárolva)",
+   "szoveg": "30819",
+   "kiszivargott": false
+  },
+  {
+   "dok": "22_excel_berlista",
+   "hely": "Excel: számként tárolt telefonszám",
+   "szoveg": "301234567",
+   "kiszivargott": false
+  },
+  {
+   "dok": "22_excel_berlista",
+   "hely": "Excel: számként tárolt telefonszám",
+   "szoveg": "205557788",
+   "kiszivargott": false
+  },
+  {
+   "dok": "22_excel_berlista",
+   "hely": "Excel: névoszlop / névlista",
+   "szoveg": "Zalán",
+   "kiszivargott": false
+  },
+  {
+   "dok": "22_excel_berlista",
+   "hely": "Excel: névoszlop / névlista",
+   "szoveg": "Rigó Boglárka",
+   "kiszivargott": false
+  },
+  {
+   "dok": "22_excel_berlista",
+   "hely": "Excel: névoszlop / névlista",
+   "szoveg": "Bakos Levente",
+   "kiszivargott": false
+  },
+  {
+   "dok": "22_excel_berlista",
+   "hely": "Excel: dátumcella (megjelenített alak)",
+   "szoveg": "1984.05.17.",
+   "kiszivargott": false
+  },
+  {
+   "dok": "22_excel_berlista",
+   "hely": "Excel: dátumcella (megjelenített alak)",
+   "szoveg": "1979.11.02.",
+   "kiszivargott": false
+  },
+  {
+   "dok": "23_txt_utf16",
+   "hely": "TXT: UTF-16 kódolás",
+   "szoveg": "Kecskés Otília",
+   "kiszivargott": false
+  },
+  {
+   "dok": "23_txt_utf16",
+   "hely": "TXT: UTF-16 kódolás",
+   "szoveg": "Bódis Vencelt",
+   "kiszivargott": false
+  },
+  {
+   "dok": "23_txt_utf16",
+   "hely": "TXT: UTF-16 kódolás",
+   "szoveg": "+36 30 611 2040",
+   "kiszivargott": false
+  },
+  {
+   "dok": "23_txt_utf16",
+   "hely": "TXT: UTF-16 kódolás",
+   "szoveg": "otilia.kecskes@pelda.example",
+   "kiszivargott": false
+  },
+  {
+   "dok": "25_pdf_reszkep_hibas_reteg",
+   "hely": "PDF: kis kép hibás szövegréteggel (a lap kevesebb mint fele kép)",
+   "szoveg": "Wágner Őzikével",
+   "kiszivargott": false
+  },
+  {
+   "dok": "25_pdf_reszkep_hibas_reteg",
+   "hely": "PDF: kis kép hibás szövegréteggel (a lap kevesebb mint fele kép)",
+   "szoveg": "Ördögh Jácint",
+   "kiszivargott": false
+  },
+  {
+   "dok": "25_pdf_reszkep_hibas_reteg",
+   "hely": "PDF: kis kép hibás szövegréteggel (a lap kevesebb mint fele kép)",
+   "szoveg": "Pleskó Franciska",
+   "kiszivargott": false
+  },
+  {
+   "dok": "25_pdf_reszkep_hibas_reteg",
+   "hely": "PDF: kis kép hibás szövegréteggel (a lap kevesebb mint fele kép)",
+   "szoveg": "Wágner Őzike",
+   "kiszivargott": false
+  },
+  {
+   "dok": "25_pdf_reszkep_hibas_reteg",
+   "hely": "PDF: kis kép hibás szövegréteggel (a lap kevesebb mint fele kép)",
+   "szoveg": "+36 66 441 902",
+   "kiszivargott": false
+  },
+  {
+   "dok": "25_pdf_reszkep_hibas_reteg",
+   "hely": "PDF: kis kép hibás szövegréteggel (a lap kevesebb mint fele kép)",
+   "szoveg": "wagner.ozike@pelda.example",
+   "kiszivargott": false
+  },
+  {
+   "dok": "25_pdf_reszkep_hibas_reteg",
+   "hely": "PDF: kis kép hibás szövegréteggel (a lap kevesebb mint fele kép)",
+   "szoveg": "11733003-20114558",
+   "kiszivargott": false
+  },
+  {
+   "dok": "25_pdf_reszkep_hibas_reteg",
+   "hely": "PDF: kis kép hibás szövegréteggel (a lap kevesebb mint fele kép)",
+   "szoveg": "Vajda Péter utca 19",
+   "kiszivargott": false
+  },
+  {
+   "dok": "26_pdf_gorbe_betuk",
+   "hely": "PDF: görbévé alakított betűk hibás szövegréteggel",
+   "szoveg": "Wágner Őzikével",
+   "kiszivargott": false
+  },
+  {
+   "dok": "26_pdf_gorbe_betuk",
+   "hely": "PDF: görbévé alakított betűk hibás szövegréteggel",
+   "szoveg": "Ördögh Jácint",
+   "kiszivargott": false
+  },
+  {
+   "dok": "26_pdf_gorbe_betuk",
+   "hely": "PDF: görbévé alakított betűk hibás szövegréteggel",
+   "szoveg": "Pleskó Franciska",
+   "kiszivargott": false
+  },
+  {
+   "dok": "26_pdf_gorbe_betuk",
+   "hely": "PDF: görbévé alakított betűk hibás szövegréteggel",
+   "szoveg": "Wágner Őzike",
+   "kiszivargott": false
+  },
+  {
+   "dok": "26_pdf_gorbe_betuk",
+   "hely": "PDF: görbévé alakított betűk hibás szövegréteggel",
+   "szoveg": "+36 66 441 902",
+   "kiszivargott": false
+  },
+  {
+   "dok": "26_pdf_gorbe_betuk",
+   "hely": "PDF: görbévé alakított betűk hibás szövegréteggel",
+   "szoveg": "wagner.ozike@pelda.example",
+   "kiszivargott": false
+  },
+  {
+   "dok": "26_pdf_gorbe_betuk",
+   "hely": "PDF: görbévé alakított betűk hibás szövegréteggel",
+   "szoveg": "11733003-20114558",
+   "kiszivargott": false
+  },
+  {
+   "dok": "26_pdf_gorbe_betuk",
+   "hely": "PDF: görbévé alakított betűk hibás szövegréteggel",
+   "szoveg": "Vajda Péter utca 19",
+   "kiszivargott": false
+  },
+  {
+   "dok": "27_word_mezok",
+   "hely": "Word: legördülő lista eleme",
+   "szoveg": "Bánlaki Ottó",
+   "kiszivargott": false
+  },
+  {
+   "dok": "27_word_mezok",
+   "hely": "Word: legördülő lista eleme",
+   "szoveg": "Fenyvesi Ramóna",
+   "kiszivargott": false
+  },
+  {
+   "dok": "27_word_mezok",
+   "hely": "Word: legördülő lista értéke",
+   "szoveg": "banlaki.otto@pelda.example",
+   "kiszivargott": false
+  },
+  {
+   "dok": "27_word_mezok",
+   "hely": "Word: legördülő lista értéke",
+   "szoveg": "fenyvesi.ramona@pelda.example",
+   "kiszivargott": false
+  },
+  {
+   "dok": "27_word_mezok",
+   "hely": "Word: űrlapmező alapértéke és súgószövege",
+   "szoveg": "Pásztélyi Gedeon",
+   "kiszivargott": false
+  },
+  {
+   "dok": "27_word_mezok",
+   "hely": "Word: űrlapmező súgószövege",
+   "szoveg": "06 30 229 6614",
+   "kiszivargott": false
+  },
+  {
+   "dok": "27_word_mezok",
+   "hely": "Word: mezőkódba írt szöveg",
+   "szoveg": "Zsigrai Tivadar",
+   "kiszivargott": false
+  },
+  {
+   "dok": "27_word_mezok",
+   "hely": "Word: egyenletbe írt szöveg",
+   "szoveg": "Szentgyörgyvári Kolos",
+   "kiszivargott": false
+  },
+  {
+   "dok": "28_excel_fejlecek",
+   "hely": "Excel: űrlapcímke melletti név",
+   "szoveg": "Vizkeleti Ambrus",
+   "kiszivargott": false
+  },
+  {
+   "dok": "28_excel_fejlecek",
+   "hely": "Excel: űrlapcímke melletti telefon",
+   "szoveg": "06 30 771 2093",
+   "kiszivargott": false
+  },
+  {
+   "dok": "28_excel_fejlecek",
+   "hely": "Excel: névoszlop",
+   "szoveg": "Halmágyi Etelka",
+   "kiszivargott": false
+  },
+  {
+   "dok": "28_excel_fejlecek",
+   "hely": "Excel: telefonoszlop",
+   "szoveg": "06 20 418 5567",
+   "kiszivargott": false
+  },
+  {
+   "dok": "28_excel_fejlecek",
+   "hely": "Excel: számként tárolt adóazonosító",
+   "szoveg": "8398765432",
+   "kiszivargott": false
+  },
+  {
+   "dok": "30_pdf_szkennelt_180",
+   "hely": "PDF: fejjel lefelé szkennelt oldal",
+   "szoveg": "Wágner Őzikével",
+   "kiszivargott": false
+  },
+  {
+   "dok": "30_pdf_szkennelt_180",
+   "hely": "PDF: fejjel lefelé szkennelt oldal",
+   "szoveg": "Ördögh Jácint",
+   "kiszivargott": false
+  },
+  {
+   "dok": "30_pdf_szkennelt_180",
+   "hely": "PDF: fejjel lefelé szkennelt oldal",
+   "szoveg": "Pleskó Franciska",
+   "kiszivargott": false
+  },
+  {
+   "dok": "30_pdf_szkennelt_180",
+   "hely": "PDF: fejjel lefelé szkennelt oldal",
+   "szoveg": "Wágner Őzike",
+   "kiszivargott": false
+  },
+  {
+   "dok": "30_pdf_szkennelt_180",
+   "hely": "PDF: fejjel lefelé szkennelt oldal",
+   "szoveg": "+36 66 441 902",
+   "kiszivargott": false
+  },
+  {
+   "dok": "30_pdf_szkennelt_180",
+   "hely": "PDF: fejjel lefelé szkennelt oldal",
+   "szoveg": "wagner.ozike@pelda.example",
+   "kiszivargott": false
+  },
+  {
+   "dok": "30_pdf_szkennelt_180",
+   "hely": "PDF: fejjel lefelé szkennelt oldal",
+   "szoveg": "11733003-20114558",
+   "kiszivargott": false
+  },
+  {
+   "dok": "30_pdf_szkennelt_180",
+   "hely": "PDF: fejjel lefelé szkennelt oldal",
+   "szoveg": "Vajda Péter utca 19",
+   "kiszivargott": false
+  },
+  {
+   "dok": "31_pdf_szkennelt_ferde",
+   "hely": "PDF: 3 fokkal ferdén szkennelt oldal",
+   "szoveg": "Wágner Őzikével",
+   "kiszivargott": false
+  },
+  {
+   "dok": "31_pdf_szkennelt_ferde",
+   "hely": "PDF: 3 fokkal ferdén szkennelt oldal",
+   "szoveg": "Ördögh Jácint",
+   "kiszivargott": false
+  },
+  {
+   "dok": "31_pdf_szkennelt_ferde",
+   "hely": "PDF: 3 fokkal ferdén szkennelt oldal",
+   "szoveg": "Pleskó Franciska",
+   "kiszivargott": false
+  },
+  {
+   "dok": "31_pdf_szkennelt_ferde",
+   "hely": "PDF: 3 fokkal ferdén szkennelt oldal",
+   "szoveg": "Wágner Őzike",
+   "kiszivargott": false
+  },
+  {
+   "dok": "31_pdf_szkennelt_ferde",
+   "hely": "PDF: 3 fokkal ferdén szkennelt oldal",
+   "szoveg": "+36 66 441 902",
+   "kiszivargott": false
+  },
+  {
+   "dok": "31_pdf_szkennelt_ferde",
+   "hely": "PDF: 3 fokkal ferdén szkennelt oldal",
+   "szoveg": "wagner.ozike@pelda.example",
+   "kiszivargott": false
+  },
+  {
+   "dok": "31_pdf_szkennelt_ferde",
+   "hely": "PDF: 3 fokkal ferdén szkennelt oldal",
+   "szoveg": "11733003-20114558",
+   "kiszivargott": false
+  },
+  {
+   "dok": "31_pdf_szkennelt_ferde",
+   "hely": "PDF: 3 fokkal ferdén szkennelt oldal",
+   "szoveg": "Vajda Péter utca 19",
+   "kiszivargott": false
+  },
+  {
+   "dok": "32_pdf_dolt_kep",
+   "hely": "PDF: szöveges oldalba döntve beillesztett kép",
+   "szoveg": "Wágner Őzikével",
+   "kiszivargott": false
+  },
+  {
+   "dok": "32_pdf_dolt_kep",
+   "hely": "PDF: szöveges oldalba döntve beillesztett kép",
+   "szoveg": "Ördögh Jácint",
+   "kiszivargott": false
+  },
+  {
+   "dok": "32_pdf_dolt_kep",
+   "hely": "PDF: szöveges oldalba döntve beillesztett kép",
+   "szoveg": "Pleskó Franciska",
+   "kiszivargott": false
+  },
+  {
+   "dok": "32_pdf_dolt_kep",
+   "hely": "PDF: szöveges oldalba döntve beillesztett kép",
+   "szoveg": "Wágner Őzike",
+   "kiszivargott": false
+  },
+  {
+   "dok": "32_pdf_dolt_kep",
+   "hely": "PDF: szöveges oldalba döntve beillesztett kép",
+   "szoveg": "+36 66 441 902",
+   "kiszivargott": false
+  },
+  {
+   "dok": "32_pdf_dolt_kep",
+   "hely": "PDF: szöveges oldalba döntve beillesztett kép",
+   "szoveg": "wagner.ozike@pelda.example",
+   "kiszivargott": false
+  },
+  {
+   "dok": "32_pdf_dolt_kep",
+   "hely": "PDF: szöveges oldalba döntve beillesztett kép",
+   "szoveg": "11733003-20114558",
+   "kiszivargott": false
+  },
+  {
+   "dok": "32_pdf_dolt_kep",
+   "hely": "PDF: szöveges oldalba döntve beillesztett kép",
+   "szoveg": "Vajda Péter utca 19",
+   "kiszivargott": false
+  },
+  {
+   "dok": "34_excel_koltsegvetes",
+   "hely": "Excel-költségvetés: ajánlatszám címke melletti cellában",
+   "szoveg": "TE-AJ-2026/233",
+   "kiszivargott": false
+  },
+  {
+   "dok": "34_excel_koltsegvetes",
+   "hely": "Excel-költségvetés: cégnév",
+   "szoveg": "Cserhát Építő Kft",
+   "kiszivargott": false
+  },
+  {
+   "dok": "34_excel_koltsegvetes",
+   "hely": "Excel-költségvetés: név",
+   "szoveg": "Uzonyi Kristóf",
+   "kiszivargott": false
+  },
+  {
+   "dok": "34_excel_koltsegvetes",
+   "hely": "Excel-költségvetés: telefon",
+   "szoveg": "+36 46 512 884",
+   "kiszivargott": false
+  },
+  {
+   "dok": "35_pdf_keresheto_180",
+   "hely": "PDF: fejjel lefelé álló szkennelés szövegréteggel",
+   "szoveg": "Wágner Őzikével",
+   "kiszivargott": false
+  },
+  {
+   "dok": "35_pdf_keresheto_180",
+   "hely": "PDF: fejjel lefelé álló szkennelés szövegréteggel",
+   "szoveg": "Ördögh Jácint",
+   "kiszivargott": false
+  },
+  {
+   "dok": "35_pdf_keresheto_180",
+   "hely": "PDF: fejjel lefelé álló szkennelés szövegréteggel",
+   "szoveg": "Pleskó Franciska",
+   "kiszivargott": false
+  },
+  {
+   "dok": "35_pdf_keresheto_180",
+   "hely": "PDF: fejjel lefelé álló szkennelés szövegréteggel",
+   "szoveg": "Wágner Őzike",
+   "kiszivargott": false
+  },
+  {
+   "dok": "35_pdf_keresheto_180",
+   "hely": "PDF: fejjel lefelé álló szkennelés szövegréteggel",
+   "szoveg": "+36 66 441 902",
+   "kiszivargott": false
+  },
+  {
+   "dok": "35_pdf_keresheto_180",
+   "hely": "PDF: fejjel lefelé álló szkennelés szövegréteggel",
+   "szoveg": "wagner.ozike@pelda.example",
+   "kiszivargott": false
+  },
+  {
+   "dok": "35_pdf_keresheto_180",
+   "hely": "PDF: fejjel lefelé álló szkennelés szövegréteggel",
+   "szoveg": "11733003-20114558",
+   "kiszivargott": false
+  },
+  {
+   "dok": "35_pdf_keresheto_180",
+   "hely": "PDF: fejjel lefelé álló szkennelés szövegréteggel",
+   "szoveg": "Vajda Péter utca 19",
+   "kiszivargott": false
+  },
+  {
+   "dok": "36_pdf_szkennelt_270",
+   "hely": "PDF: fektetve szkennelt oldal",
+   "szoveg": "Wágner Őzikével",
+   "kiszivargott": false
+  },
+  {
+   "dok": "36_pdf_szkennelt_270",
+   "hely": "PDF: fektetve szkennelt oldal",
+   "szoveg": "Ördögh Jácint",
+   "kiszivargott": false
+  },
+  {
+   "dok": "36_pdf_szkennelt_270",
+   "hely": "PDF: fektetve szkennelt oldal",
+   "szoveg": "Pleskó Franciska",
+   "kiszivargott": false
+  },
+  {
+   "dok": "36_pdf_szkennelt_270",
+   "hely": "PDF: fektetve szkennelt oldal",
+   "szoveg": "Wágner Őzike",
+   "kiszivargott": false
+  },
+  {
+   "dok": "36_pdf_szkennelt_270",
+   "hely": "PDF: fektetve szkennelt oldal",
+   "szoveg": "+36 66 441 902",
+   "kiszivargott": false
+  },
+  {
+   "dok": "36_pdf_szkennelt_270",
+   "hely": "PDF: fektetve szkennelt oldal",
+   "szoveg": "wagner.ozike@pelda.example",
+   "kiszivargott": false
+  },
+  {
+   "dok": "36_pdf_szkennelt_270",
+   "hely": "PDF: fektetve szkennelt oldal",
+   "szoveg": "11733003-20114558",
+   "kiszivargott": false
+  },
+  {
+   "dok": "36_pdf_szkennelt_270",
+   "hely": "PDF: fektetve szkennelt oldal",
+   "szoveg": "Vajda Péter utca 19",
+   "kiszivargott": false
+  },
+  {
+   "dok": "38_excel_megjegyzes_nev",
+   "hely": "Excel-költségvetés: név a megjegyzés oszlopban",
+   "szoveg": "Vattamány Rudolf",
+   "kiszivargott": false
+  },
+  {
+   "dok": "38_excel_megjegyzes_nev",
+   "hely": "Excel-költségvetés: név a megjegyzés oszlopban",
+   "szoveg": "Kereki Ödön",
+   "kiszivargott": false
+  },
+  {
+   "dok": "38_excel_megjegyzes_nev",
+   "hely": "Excel-költségvetés: név a megjegyzés oszlopban",
+   "szoveg": "Hrabovszki Tódor",
+   "kiszivargott": false
+  },
+  {
+   "dok": "38_excel_megjegyzes_nev",
+   "hely": "Excel-költségvetés: név a megjegyzés oszlopban",
+   "szoveg": "+36 30 907 2214",
+   "kiszivargott": false
+  }
+ ],
+ "kiszivargott_reszletek": [],
+ "dokumentumok": [
+  {
+   "dok": "01_szerzodes",
+   "tipus": "docx",
+   "ido_s": 2.3,
+   "kitakart_elem": 26,
+   "teves": [
+    "2026/118"
+   ],
+   "hiba": null
+  },
+  {
+   "dok": "02_jegyzokonyv",
+   "tipus": "pdf",
+   "ido_s": 1.8,
+   "kitakart_elem": 15,
+   "teves": [],
+   "hiba": null
+  },
+  {
+   "dok": "03_ajanlat",
+   "tipus": "pdf",
+   "ido_s": 1.2,
+   "kitakart_elem": 8,
+   "teves": [],
+   "hiba": null
+  },
+  {
+   "dok": "04_oneletrajz",
+   "tipus": "docx",
+   "ido_s": 1.2,
+   "kitakart_elem": 12,
+   "teves": [],
+   "hiba": null
+  },
+  {
+   "dok": "05_email",
+   "tipus": "txt",
+   "ido_s": 0.3,
+   "kitakart_elem": 12,
+   "teves": [],
+   "hiba": null
+  },
+  {
+   "dok": "06_koltsegvetes",
+   "tipus": "xlsx",
+   "ido_s": 0.7,
+   "kitakart_elem": 6,
+   "teves": [],
+   "hiba": null
+  },
+  {
+   "dok": "07_szkennelt_level",
+   "tipus": "szkennelt",
+   "ido_s": 4.1,
+   "kitakart_elem": 7,
+   "teves": [
+    "Balogh Herrietta"
+   ],
+   "hiba": null
+  },
+  {
+   "dok": "08_word_rejtett",
+   "tipus": "docx",
+   "ido_s": 1.3,
+   "kitakart_elem": 6,
+   "teves": [],
+   "hiba": null
+  },
+  {
+   "dok": "09_excel_rejtett",
+   "tipus": "xlsx",
+   "ido_s": 0.6,
+   "kitakart_elem": 8,
+   "teves": [],
+   "hiba": null
+  },
+  {
+   "dok": "10_pdf_rejtett",
+   "tipus": "pdf",
+   "ido_s": 0.8,
+   "kitakart_elem": 2,
+   "teves": [],
+   "hiba": null
+  },
+  {
+   "dok": "11_kep_rejtett",
+   "tipus": "kep",
+   "ido_s": 1.4,
+   "kitakart_elem": 5,
+   "teves": [],
+   "hiba": null
+  },
+  {
+   "dok": "12_kep_png_qr",
+   "tipus": "kep",
+   "ido_s": 1.2,
+   "kitakart_elem": 0,
+   "teves": [],
+   "hiba": null
+  },
+  {
+   "dok": "13_kep_jpg_vege",
+   "tipus": "kep",
+   "ido_s": 1.1,
+   "kitakart_elem": 0,
+   "teves": [],
+   "hiba": null
+  },
+  {
+   "dok": "14_word_kep_konyvjelzo",
+   "tipus": "docx",
+   "ido_s": 1.4,
+   "kitakart_elem": 5,
+   "teves": [],
+   "hiba": null
+  },
+  {
+   "dok": "15_excel_hivatkozas_tabla",
+   "tipus": "xlsx",
+   "ido_s": 0.4,
+   "kitakart_elem": 6,
+   "teves": [],
+   "hiba": null
+  },
+  {
+   "dok": "16_pdf_kep_szoveg",
+   "tipus": "pdf",
+   "ido_s": 1.2,
+   "kitakart_elem": 1,
+   "teves": [],
+   "hiba": null
+  },
+  {
+   "dok": "17_regi_doc",
+   "tipus": "doc",
+   "ido_s": 0.4,
+   "kitakart_elem": 2,
+   "teves": [],
+   "hiba": null
+  },
+  {
+   "dok": "18_pdf_forgatott_90",
+   "tipus": "pdf",
+   "ido_s": 0.9,
+   "kitakart_elem": 9,
+   "teves": [],
+   "hiba": null
+  },
+  {
+   "dok": "18_pdf_forgatott_180",
+   "tipus": "pdf",
+   "ido_s": 1.4,
+   "kitakart_elem": 9,
+   "teves": [],
+   "hiba": null
+  },
+  {
+   "dok": "19_pdf_eltolt_lap",
+   "tipus": "pdf",
+   "ido_s": 1.2,
+   "kitakart_elem": 9,
+   "teves": [],
+   "hiba": null
+  },
+  {
+   "dok": "20_pdf_hibas_szovegreteg",
+   "tipus": "pdf",
+   "ido_s": 4.0,
+   "kitakart_elem": 9,
+   "teves": [
+    "wagner.ozikeopelda.example"
+   ],
+   "hiba": null
+  },
+  {
+   "dok": "21_word_urlap",
+   "tipus": "docx",
+   "ido_s": 1.2,
+   "kitakart_elem": 4,
+   "teves": [],
+   "hiba": null
+  },
+  {
+   "dok": "22_excel_berlista",
+   "tipus": "xlsx",
+   "ido_s": 0.5,
+   "kitakart_elem": 12,
+   "teves": [],
+   "hiba": null
+  },
+  {
+   "dok": "23_txt_utf16",
+   "tipus": "txt",
+   "ido_s": 0.1,
+   "kitakart_elem": 4,
+   "teves": [],
+   "hiba": null
+  },
+  {
+   "dok": "24_txt_nyelvi",
+   "tipus": "txt",
+   "ido_s": 0.2,
+   "kitakart_elem": 11,
+   "teves": [],
+   "hiba": null
+  },
+  {
+   "dok": "25_pdf_reszkep_hibas_reteg",
+   "tipus": "pdf",
+   "ido_s": 4.3,
+   "kitakart_elem": 9,
+   "teves": [
+    "wagner.ozikeopelda.example"
+   ],
+   "hiba": null
+  },
+  {
+   "dok": "26_pdf_gorbe_betuk",
+   "tipus": "pdf",
+   "ido_s": 4.2,
+   "kitakart_elem": 9,
+   "teves": [
+    "wagner.ozikeopelda.example"
+   ],
+   "hiba": null
+  },
+  {
+   "dok": "27_word_mezok",
+   "tipus": "docx",
+   "ido_s": 1.4,
+   "kitakart_elem": 9,
+   "teves": [],
+   "hiba": null
+  },
+  {
+   "dok": "28_excel_fejlecek",
+   "tipus": "xlsx",
+   "ido_s": 0.9,
+   "kitakart_elem": 5,
+   "teves": [],
+   "hiba": null
+  },
+  {
+   "dok": "29_txt_nyelvi2",
+   "tipus": "txt",
+   "ido_s": 0.2,
+   "kitakart_elem": 8,
+   "teves": [],
+   "hiba": null
+  },
+  {
+   "dok": "30_pdf_szkennelt_180",
+   "tipus": "pdf",
+   "ido_s": 5.8,
+   "kitakart_elem": 9,
+   "teves": [
+    "wagner.ozikeopelda.example"
+   ],
+   "hiba": null
+  },
+  {
+   "dok": "31_pdf_szkennelt_ferde",
+   "tipus": "pdf",
+   "ido_s": 4.7,
+   "kitakart_elem": 9,
+   "teves": [
+    "wagner.ozikeopelda.example"
+   ],
+   "hiba": null
+  },
+  {
+   "dok": "32_pdf_dolt_kep",
+   "tipus": "pdf",
+   "ido_s": 9.7,
+   "kitakart_elem": 25,
+   "teves": [
+    "wagner.ozike opelda.example",
+    "1902",
+    "5540 5Z",
+    "gner.ozike opel",
+    "W8",
+    "4733003-2011"
+   ],
+   "hiba": null
+  },
+  {
+   "dok": "33_txt_szerzodes",
+   "tipus": "txt",
+   "ido_s": 0.6,
+   "kitakart_elem": 13,
+   "teves": [],
+   "hiba": null
+  },
+  {
+   "dok": "34_excel_koltsegvetes",
+   "tipus": "xlsx",
+   "ido_s": 1.1,
+   "kitakart_elem": 4,
+   "teves": [],
+   "hiba": null
+  },
+  {
+   "dok": "35_pdf_keresheto_180",
+   "tipus": "pdf",
+   "ido_s": 5.9,
+   "kitakart_elem": 9,
+   "teves": [
+    "wagner.ozikeopelda.example"
+   ],
+   "hiba": null
+  },
+  {
+   "dok": "36_pdf_szkennelt_270",
+   "tipus": "pdf",
+   "ido_s": 6.0,
+   "kitakart_elem": 9,
+   "teves": [
+    "wagner.ozikeopelda.example"
+   ],
+   "hiba": null
+  },
+  {
+   "dok": "37_txt_cimkek",
+   "tipus": "txt",
+   "ido_s": 0.3,
+   "kitakart_elem": 8,
+   "teves": [],
+   "hiba": null
+  },
+  {
+   "dok": "38_excel_megjegyzes_nev",
+   "tipus": "xlsx",
+   "ido_s": 0.6,
+   "kitakart_elem": 4,
+   "teves": [],
+   "hiba": null
+  }
+ ]
+}

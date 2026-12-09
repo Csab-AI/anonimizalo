@@ -2,7 +2,7 @@
 import html, io, os, re, shutil, subprocess, tempfile
 from datetime import datetime
 
-from motor import ALTALANOS_A, KATEGORIAK, alap, helyettesito
+from motor import ALTALANOS_A, GYARTOK, KATEGORIAK, alap, helyettesito
 
 TAMOGATOTT = (".pdf", ".docx", ".xlsx", ".xlsm", ".txt", ".md", ".csv", ".jpg", ".jpeg", ".png", ".tif", ".tiff", ".bmp", ".webp")
 
@@ -58,7 +58,7 @@ def tesseract_onteszt(tess=None):
             from PIL import Image, ImageDraw
             kep = Image.new("RGB", (900, 160), "white")
             ImageDraw.Draw(kep).text((30, 40), "Ellenorzo proba 48213", fill="black", font=_betu(56))
-            with tempfile.TemporaryDirectory() as d:
+            with tempfile.TemporaryDirectory(prefix="anonimizalo_") as d:
                 pp = os.path.join(d, "p.png"); kep.save(pp)
                 r = subprocess.run([tess, pp, "stdout", "-l", "hun", "--psm", "7"], **kw)
             if r.returncode != 0 or "48213" not in re.sub(r"\s", "", r.stdout.decode("utf-8", "replace")):
@@ -74,7 +74,7 @@ def tesseract_onteszt(tess=None):
 def ocr_szavak(kep, tess, psm=3):
     """Tesseract TSV → [(szó, (x0,y0,x1,y1), blokk, sor)] képpontban. Ha a Tesseract hibával tér vissza,
     RuntimeError (üres eredményt hibának álcázva nem adunk vissza)."""
-    with tempfile.TemporaryDirectory() as d:
+    with tempfile.TemporaryDirectory(prefix="anonimizalo_") as d:
         p = os.path.join(d, "o.png"); kep.save(p)
         r = subprocess.run([tess, p, "stdout", "-l", "hun", "--psm", str(psm), "-c", "tessedit_create_tsv=1"],
                            capture_output=True, env=_tess_env(tess),
@@ -85,20 +85,23 @@ def ocr_szavak(kep, tess, psm=3):
                                + (r.stderr.decode("utf-8", "replace").strip()[:200] or f"visszatérési kód {r.returncode}")
                                + " A feldolgozás leállt, kimenet nem készült.")
         sorok = ki_szoveg.splitlines()[1:]
-    ki = []; pont = 0
+    ki = []; pont = allo = 0
     for l in sorok:
         c = l.split("\t")
         if len(c) < 12 or not c[11].strip(): continue
-        try:
-            if float(c[10]) >= 60 and sum(ch.isalpha() for ch in c[11]) >= 3: pont += len(c[11])
-        except ValueError: pass
         x, y, w, h = map(int, c[6:10])
+        fekvo = len(c[11]) < 4 or w >= h                 # vízszintesen futó szó (a 4+ betűs szó szélesebb, mint magas)
+        if not fekvo and h > 1.5 * w: allo += 1
+        try:
+            if fekvo and float(c[10]) >= 60 and sum(ch.isalpha() for ch in c[11]) >= 3: pont += len(c[11])
+        except ValueError: pass
         ki.append((c[11], (x, y, x + w, y + h), (int(c[1]), int(c[2]), int(c[3])), int(c[4])))
-    OCR_ALLAPOT["pont"] = pont                        # a biztosan olvasott betűk száma (tájolás megítéléséhez)
+    OCR_ALLAPOT["pont"] = pont                        # a biztosan olvasott, vízszintesen futó betűk száma
+    OCR_ALLAPOT["allo"] = allo                        # függőlegesen futó (elforgatott) szavak száma
     return ki
 
 
-OCR_ALLAPOT = {"pont": 0}
+OCR_ALLAPOT = {"pont": 0, "allo": 0}
 
 
 def _ferdeseg(kep):
@@ -141,17 +144,20 @@ def tajolas(kep, tess):
         f = _ferdeseg(k)
         if f: k = _elforgat(k, 0, f)
         ocr_szavak(k, tess, 3)
-        return OCR_ALLAPOT["pont"], f
-    p0, f0 = pont(0)
-    if tinta < 0.003 or p0 >= 150: return 0, f0, None
-    jelolt = {0: (p0, f0)}
-    for n in (180, 90, 270): jelolt[n] = pont(n)
+        return OCR_ALLAPOT["pont"], f, OCR_ALLAPOT["allo"]
+    jelolt = {0: pont(0)}
+    if tinta < 0.0003: return 0, 0.0, None                 # üres lap
+    if jelolt[0][0] < 150 or jelolt[0][2] >= 8:            # kevés a vízszintes szöveg, vagy sok a függőleges: mind a négy irány
+        for n in (180, 90, 270): jelolt[n] = pont(n)
     n = max(jelolt, key=lambda x: jelolt[x][0])
-    if n and jelolt[n][0] < max(2 * p0, 40): n = 0
+    if n and jelolt[n][0] < max(1.5 * jelolt[0][0], 25): n = 0
     figy = None
-    if jelolt[n][0] < 40:
+    if jelolt[n][0] < 40 and tinta >= 0.002:
         figy = ("FIGYELEM – ezen a szkennelt oldalon van tartalom, de alig sikerült szöveget felismerni (ferde, elforgatott, "
                 "halvány vagy kézírásos lap, esetleg rajz). A kitakarás itt hiányos lehet – ezt az oldalt nézd át!")
+    elif jelolt[n][2] >= 8:
+        figy = ("FIGYELEM – ezen az oldalon elforgatott szövegrész is van (pl. fektetett táblázat álló lapon). "
+                "Az elforgatott rész kitakarása hiányos lehet – ezt az oldalt nézd át!")
     return n, jelolt[n][1], figy
 
 
@@ -284,8 +290,13 @@ def pdf_oldalak(ut, naplo, dpi=200, jelentes=None):
                 if van_szoveg:
                     jelentes.append(f"{i + 1}. oldal: képalapú oldal szövegréteggel – a szövegréteg mellett a képet is felismertettük")
                 ocr_kep = lap.render(scale=k * 1.5).to_pil().convert("RGB")
-                if not van_szoveg:                       # tiszta szkennelés: tájolás és dőlés helyreállítása
+                if True:                                 # képalapú oldal: tájolás és dőlés helyreállítása
                     negyed, ferde, figy = tajolas(kep, tess)
+                    if van_szoveg and not negyed: ferde = 0.0   # ép tájolású kereshető szkennelés: a szövegréteg dobozai érvényesek
+                    if van_szoveg and negyed:            # elforgatott lap szövegrétege használhatatlan: eldobjuk
+                        szk, dbk, szovegdobozok, van_szoveg = [], [], [], False
+                        jelentes.append(f"{i + 1}. oldal: az elforgatott szkennelt lap szövegrétegét figyelmen kívül hagytuk, "
+                                        "csak a szövegfelismerés alapján dolgoztunk")
                     if negyed or ferde:
                         def rajzol(i=i, k=k, negyed=negyed, ferde=ferde):
                             return _elforgat(doc[i].render(scale=k).to_pil().convert("RGB"), negyed, ferde)
@@ -591,6 +602,9 @@ def _ar_cella(ws, c, ar_oszlop, laza=True):
     return laza and isinstance(c.value, int) and c.value % 1000 == 0
 
 
+_NEVSZERU = re.compile(r"(?<![\w])[A-ZÁÉÍÓÖŐÚÜŰ][a-záéíóöőúüű]{2,}(?:-[A-ZÁÉÍÓÖŐÚÜŰ][a-záéíóöőúüű]+)?\.?\s+[A-ZÁÉÍÓÖŐÚÜŰ][a-záéíóöőúüű]+")
+
+
 def xlsx_szegmensek(ut):
     """Szövegcellák soronként, a 8+ jegyű egész számcellák szövegként (számként tárolt azonosító),
     valamint külön szegmensként: munkalapnevek, élőfej/élőláb, legördülő listák elemei, definiált nevek,
@@ -598,7 +612,7 @@ def xlsx_szegmensek(ut):
     születési adat, telefon, azonosító, cím fejlécű oszlopok minden cellája (cella, kategória)."""
     import openpyxl
     wb = openpyxl.load_workbook(ut)
-    szeg, terkep, kenyszer = [], [], []
+    szeg, terkep, kenyszer, extra = [], [], [], []
     kenyszer_cellak = set()
     for ws in wb.worksheets:
         oszlop = {}
@@ -677,6 +691,16 @@ def xlsx_szegmensek(ut):
                     cellak.append((c, pos, pos + len(v))); darabok.append(v); pos += len(v)
             if cellak:
                 szeg.append("".join(darabok)); terkep.append(cellak)
+                if len(cellak) >= 2:                     # névszerű rövid cella külön is (a sor többi cellája félreviheti a modellt)
+                    ridx = len(szeg) - 1; sor_szoveg = szeg[ridx]
+                    for c, ca, cb in cellak:
+                        v = sor_szoveg[ca:cb]
+                        if 5 <= len(v) <= 80 and _NEVSZERU.search(v):
+                            nagy = [alap(w) for w in re.findall(r"[A-ZÁÉÍÓÖŐÚÜŰ][a-záéíóöőúüű]+", v)]
+                            if not all(w in ALTALANOS_A or w in GYARTOK for w in nagy):
+                                extra.append((v, ridx, ca))
+    for v, ridx, ca in extra:
+        szeg.append(v); terkep.append([(("CELLA", (ridx, ca)), 0, len(v))])
     return wb, szeg, terkep, kenyszer
 
 
@@ -693,6 +717,18 @@ def xlsx_kitakar(wb, szeg, terkep, talalatok, tabla, cel, jelentes=None, csere_s
     from motor import Motor
     jelentes = jelentes if jelentes is not None else []
     atnevezes, nevcsere, szamforma = {}, {}, {}
+    talalatok = [list(t) for t in talalatok]       # a külön felismert cellák találatai a saját sorukba kerülnek
+    for i, cellak in enumerate(terkep):
+        c0 = cellak[0][0]
+        if isinstance(c0, tuple) and c0[0] == "CELLA":
+            ridx, ca = c0[1]
+            if talalatok[i]:
+                # a külön nézett cellában csak a megerősített találat számít (magyar névmodell, szabály vagy lista)
+                talalatok[ridx] = Motor._osszevon(talalatok[ridx] + [(a + ca, b + ca, k, f, sc) for a, b, k, f, sc in talalatok[i]
+                                                                     if set(f) & set("BRLC")])
+                talalatok[i] = []
+                for a, b, k, f, sc in talalatok[ridx]:           # összevont találat: legyen bejegyzése a táblában
+                    if (k, alap(szeg[ridx][a:b]).strip(" .,:;")) not in tabla: Motor.tabla_bovit(tabla, k, szeg[ridx][a:b], f, sc)
     eredeti_ertek = {}
     oszlop_stat, kenyszer = {}, list(kenyszer)             # oszloponként: [szövegcellák, névnek felismert cellák, a többi cella]
     for s, cellak, tl in zip(szeg, terkep, talalatok):

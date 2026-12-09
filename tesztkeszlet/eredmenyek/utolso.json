@@ -1,11 +1,11 @@
 {
- "datum": "2026-12-09 15:30",
- "modell_betoltes_s": 2.8,
- "cimkek": 117,
+ "datum": "2026-12-09 16:38",
+ "modell_betoltes_s": 2.6,
+ "cimkek": 125,
  "kiszivargott": 0,
  "kategoriak": {
   "CÉG": {
-   "ossz": 16,
+   "ossz": 19,
    "kiszivargott": 0,
    "felismeres_%": 100.0
   },
@@ -15,7 +15,7 @@
    "felismeres_%": 100.0
   },
   "AZONOSÍTÓ": {
-   "ossz": 16,
+   "ossz": 21,
    "kiszivargott": 0,
    "felismeres_%": 100.0
   },
@@ -31,9 +31,9 @@
   }
  },
  "teves_talalat": {
-  "db": 13,
-  "kitakart_elem": 287,
-  "arany_%": 4.5
+  "db": 15,
+  "kitakart_elem": 318,
+  "arany_%": 4.7
  },
  "kovetkezetesseg": {
   "tobbalaku_szemely": 11,
@@ -1176,6 +1176,126 @@
    "hely": "Excel-költségvetés: telefon",
    "szoveg": "+36 46 512 884",
    "kiszivargott": false
+  },
+  {
+   "dok": "35_pdf_keresheto_180",
+   "hely": "PDF: fejjel lefelé álló szkennelés szövegréteggel",
+   "szoveg": "Wágner Őzikével",
+   "kiszivargott": false
+  },
+  {
+   "dok": "35_pdf_keresheto_180",
+   "hely": "PDF: fejjel lefelé álló szkennelés szövegréteggel",
+   "szoveg": "Ördögh Jácint",
+   "kiszivargott": false
+  },
+  {
+   "dok": "35_pdf_keresheto_180",
+   "hely": "PDF: fejjel lefelé álló szkennelés szövegréteggel",
+   "szoveg": "Pleskó Franciska",
+   "kiszivargott": false
+  },
+  {
+   "dok": "35_pdf_keresheto_180",
+   "hely": "PDF: fejjel lefelé álló szkennelés szövegréteggel",
+   "szoveg": "Wágner Őzike",
+   "kiszivargott": false
+  },
+  {
+   "dok": "35_pdf_keresheto_180",
+   "hely": "PDF: fejjel lefelé álló szkennelés szövegréteggel",
+   "szoveg": "+36 66 441 902",
+   "kiszivargott": false
+  },
+  {
+   "dok": "35_pdf_keresheto_180",
+   "hely": "PDF: fejjel lefelé álló szkennelés szövegréteggel",
+   "szoveg": "wagner.ozike@pelda.example",
+   "kiszivargott": false
+  },
+  {
+   "dok": "35_pdf_keresheto_180",
+   "hely": "PDF: fejjel lefelé álló szkennelés szövegréteggel",
+   "szoveg": "11733003-20114558",
+   "kiszivargott": false
+  },
+  {
+   "dok": "35_pdf_keresheto_180",
+   "hely": "PDF: fejjel lefelé álló szkennelés szövegréteggel",
+   "szoveg": "Vajda Péter utca 19",
+   "kiszivargott": false
+  },
+  {
+   "dok": "36_pdf_szkennelt_270",
+   "hely": "PDF: fektetve szkennelt oldal",
+   "szoveg": "Wágner Őzikével",
+   "kiszivargott": false
+  },
+  {
+   "dok": "36_pdf_szkennelt_270",
+   "hely": "PDF: fektetve szkennelt oldal",
+   "szoveg": "Ördögh Jácint",
+   "kiszivargott": false
+  },
+  {
+   "dok": "36_pdf_szkennelt_270",
+   "hely": "PDF: fektetve szkennelt oldal",
+   "szoveg": "Pleskó Franciska",
+   "kiszivargott": false
+  },
+  {
+   "dok": "36_pdf_szkennelt_270",
+   "hely": "PDF: fektetve szkennelt oldal",
+   "szoveg": "Wágner Őzike",
+   "kiszivargott": false
+  },
+  {
+   "dok": "36_pdf_szkennelt_270",
+   "hely": "PDF: fektetve szkennelt oldal",
+   "szoveg": "+36 66 441 902",
+   "kiszivargott": false
+  },
+  {
+   "dok": "36_pdf_szkennelt_270",
+   "hely": "PDF: fektetve szkennelt oldal",
+   "szoveg": "wagner.ozike@pelda.example",
+   "kiszivargott": false
+  },
+  {
+   "dok": "36_pdf_szkennelt_270",
+   "hely": "PDF: fektetve szkennelt oldal",
+   "szoveg": "11733003-20114558",
+   "kiszivargott": false
+  },
+  {
+   "dok": "36_pdf_szkennelt_270",
+   "hely": "PDF: fektetve szkennelt oldal",
+   "szoveg": "Vajda Péter utca 19",
+   "kiszivargott": false
+  },
+  {
+   "dok": "38_excel_megjegyzes_nev",
+   "hely": "Excel-költségvetés: név a megjegyzés oszlopban",
+   "szoveg": "Vattamány Rudolf",
+   "kiszivargott": false
+  },
+  {
+   "dok": "38_excel_megjegyzes_nev",
+   "hely": "Excel-költségvetés: név a megjegyzés oszlopban",
+   "szoveg": "Kereki Ödön",
+   "kiszivargott": false
+  },
+  {
+   "dok": "38_excel_megjegyzes_nev",
+   "hely": "Excel-költségvetés: név a megjegyzés oszlopban",
+   "szoveg": "Hrabovszki Tódor",
+   "kiszivargott": false
+  },
+  {
+   "dok": "38_excel_megjegyzes_nev",
+   "hely": "Excel-költségvetés: név a megjegyzés oszlopban",
+   "szoveg": "+36 30 907 2214",
+   "kiszivargott": false
   }
  ],
  "kiszivargott_reszletek": [],
@@ -1183,7 +1303,7 @@
   {
    "dok": "01_szerzodes",
    "tipus": "docx",
-   "ido_s": 2.4,
+   "ido_s": 2.6,
    "kitakart_elem": 26,
    "teves": [
     "2026/118"
@@ -1225,7 +1345,7 @@
   {
    "dok": "06_koltsegvetes",
    "tipus": "xlsx",
-   "ido_s": 0.6,
+   "ido_s": 0.9,
    "kitakart_elem": 6,
    "teves": [],
    "hiba": null
@@ -1233,7 +1353,7 @@
   {
    "dok": "07_szkennelt_level",
    "tipus": "szkennelt",
-   "ido_s": 3.9,
+   "ido_s": 4.8,
    "kitakart_elem": 7,
    "teves": [
     "Balogh Herrietta"
@@ -1251,7 +1371,7 @@
   {
    "dok": "09_excel_rejtett",
    "tipus": "xlsx",
-   "ido_s": 0.5,
+   "ido_s": 0.8,
    "kitakart_elem": 8,
    "teves": [],
    "hiba": null
@@ -1259,7 +1379,7 @@
   {
    "dok": "10_pdf_rejtett",
    "tipus": "pdf",
-   "ido_s": 0.8,
+   "ido_s": 1.0,
    "kitakart_elem": 2,
    "teves": [],
    "hiba": null
@@ -1267,7 +1387,7 @@
   {
    "dok": "11_kep_rejtett",
    "tipus": "kep",
-   "ido_s": 1.3,
+   "ido_s": 1.7,
    "kitakart_elem": 5,
    "teves": [],
    "hiba": null
@@ -1275,7 +1395,7 @@
   {
    "dok": "12_kep_png_qr",
    "tipus": "kep",
-   "ido_s": 1.1,
+   "ido_s": 1.2,
    "kitakart_elem": 0,
    "teves": [],
    "hiba": null
@@ -1283,7 +1403,7 @@
   {
    "dok": "13_kep_jpg_vege",
    "tipus": "kep",
-   "ido_s": 1.1,
+   "ido_s": 1.0,
    "kitakart_elem": 0,
    "teves": [],
    "hiba": null
@@ -1299,7 +1419,7 @@
   {
    "dok": "15_excel_hivatkozas_tabla",
    "tipus": "xlsx",
-   "ido_s": 0.4,
+   "ido_s": 0.5,
    "kitakart_elem": 6,
    "teves": [],
    "hiba": null
@@ -1315,7 +1435,7 @@
   {
    "dok": "17_regi_doc",
    "tipus": "doc",
-   "ido_s": 0.5,
+   "ido_s": 0.6,
    "kitakart_elem": 2,
    "teves": [],
    "hiba": null
@@ -1323,7 +1443,7 @@
   {
    "dok": "18_pdf_forgatott_90",
    "tipus": "pdf",
-   "ido_s": 0.8,
+   "ido_s": 1.1,
    "kitakart_elem": 9,
    "teves": [],
    "hiba": null
@@ -1339,7 +1459,7 @@
   {
    "dok": "19_pdf_eltolt_lap",
    "tipus": "pdf",
-   "ido_s": 1.3,
+   "ido_s": 1.2,
    "kitakart_elem": 9,
    "teves": [],
    "hiba": null
@@ -1347,7 +1467,7 @@
   {
    "dok": "20_pdf_hibas_szovegreteg",
    "tipus": "pdf",
-   "ido_s": 3.1,
+   "ido_s": 3.6,
    "kitakart_elem": 9,
    "teves": [
     "wagner.ozikeopelda.example"
@@ -1357,7 +1477,7 @@
   {
    "dok": "21_word_urlap",
    "tipus": "docx",
-   "ido_s": 1.1,
+   "ido_s": 1.2,
    "kitakart_elem": 4,
    "teves": [],
    "hiba": null
@@ -1373,7 +1493,7 @@
   {
    "dok": "23_txt_utf16",
    "tipus": "txt",
-   "ido_s": 0.2,
+   "ido_s": 0.1,
    "kitakart_elem": 4,
    "teves": [],
    "hiba": null
@@ -1389,7 +1509,7 @@
   {
    "dok": "25_pdf_reszkep_hibas_reteg",
    "tipus": "pdf",
-   "ido_s": 4.1,
+   "ido_s": 4.5,
    "kitakart_elem": 9,
    "teves": [
     "wagner.ozikeopelda.example"
@@ -1399,7 +1519,7 @@
   {
    "dok": "26_pdf_gorbe_betuk",
    "tipus": "pdf",
-   "ido_s": 4.0,
+   "ido_s": 4.5,
    "kitakart_elem": 9,
    "teves": [
     "wagner.ozikeopelda.example"
@@ -1417,7 +1537,7 @@
   {
    "dok": "28_excel_fejlecek",
    "tipus": "xlsx",
-   "ido_s": 0.7,
+   "ido_s": 0.9,
    "kitakart_elem": 5,
    "teves": [],
    "hiba": null
@@ -1433,7 +1553,7 @@
   {
    "dok": "30_pdf_szkennelt_180",
    "tipus": "pdf",
-   "ido_s": 5.9,
+   "ido_s": 6.0,
    "kitakart_elem": 9,
    "teves": [
     "wagner.ozikeopelda.example"
@@ -1443,7 +1563,7 @@
   {
    "dok": "31_pdf_szkennelt_ferde",
    "tipus": "pdf",
-   "ido_s": 4.7,
+   "ido_s": 4.8,
    "kitakart_elem": 9,
    "teves": [
     "wagner.ozikeopelda.example"
@@ -1453,8 +1573,8 @@
   {
    "dok": "32_pdf_dolt_kep",
    "tipus": "pdf",
-   "ido_s": 8.7,
-   "kitakart_elem": 24,
+   "ido_s": 9.2,
+   "kitakart_elem": 25,
    "teves": [
     "wagner.ozike opelda.example",
     "1902",
@@ -1476,7 +1596,43 @@
   {
    "dok": "34_excel_koltsegvetes",
    "tipus": "xlsx",
-   "ido_s": 0.9,
+   "ido_s": 1.1,
+   "kitakart_elem": 4,
+   "teves": [],
+   "hiba": null
+  },
+  {
+   "dok": "35_pdf_keresheto_180",
+   "tipus": "pdf",
+   "ido_s": 6.2,
+   "kitakart_elem": 9,
+   "teves": [
+    "wagner.ozikeopelda.example"
+   ],
+   "hiba": null
+  },
+  {
+   "dok": "36_pdf_szkennelt_270",
+   "tipus": "pdf",
+   "ido_s": 5.9,
+   "kitakart_elem": 9,
+   "teves": [
+    "wagner.ozikeopelda.example"
+   ],
+   "hiba": null
+  },
+  {
+   "dok": "37_txt_cimkek",
+   "tipus": "txt",
+   "ido_s": 0.3,
+   "kitakart_elem": 8,
+   "teves": [],
+   "hiba": null
+  },
+  {
+   "dok": "38_excel_megjegyzes_nev",
+   "tipus": "xlsx",
+   "ido_s": 0.6,
    "kitakart_elem": 4,
    "teves": [],
    "hiba": null

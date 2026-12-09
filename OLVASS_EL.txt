@@ -64,10 +64,13 @@ Hogyan ismer fel – a találatok összeadódnak (amit az egyik forrás nem tal�
   T  továbbterjesztés – egy megtalált név minden további előfordulása (1 betű OCR-eltéréssel is)
   L  saját listák (lásd lent)
   Kék tintás aláírás és bélyegző kitakarása (szkennelt/színes PDF).
-  Szerződésekhez, költségvetésekhez: a szerződés-, ajánlat- és iktatószám minden előfordulását kitakarja; a cég
+  Szerződésekhez, költségvetésekhez: a címkével jelölt szerződés-, ajánlat-, jegyzőkönyv- és iktatószámot és
+  ezek további (szóköz nélküli) előfordulásait kitakarja; a cég
   rövid neve a teljes név álnevét kapja. Megmaradnak: gyártó- és terméknevek (Ytong, Porotherm, Baumit…),
   szabványok, beton- és acélminőség, tervlapszám, tételszám, szakmaszavak („Lakatos munkák”), és alapból az árak.
-  Fejjel lefelé, fektetve vagy ferdén szkennelt lapot kiegyenesítve dolgoz fel.
+  Fejjel lefelé vagy fektetve szkennelt lapot megfordítva dolgoz fel (szövegréteges szkennelésnél is); a
+  szövegréteg nélküli, legfeljebb kb. 8 fokkal ferde szkennelést kiegyenesíti. Ha a lapon alig olvasható szöveg,
+  vagy más irányban futó rész (pl. fektetett táblázat) is van, figyelmeztet – azt a lapot nézd át.
   Pénzösszeg kapcsoló (alapból ki): a pénznemmel írt összegeket és Excelben az ár jellegű oszlopokat takarja ki
   (a munkafüzet ezután nem számol); PDF-táblázat pénznem nélküli számait és a betűvel kiírt összeget nem.
 
@@ -78,7 +81,11 @@ Saját listák (a program mappájában, szövegszerkesztővel)
 Amit NEM ismer fel – ezeket nézd át
   fekete tintás aláírás, fekete-fehér bélyegző, logó, rendszám fényképen; Wordben és Excelben a beágyazott
   képen lévő szöveg (ott csak QR-kódot és arcot takar); kisbetűvel írt név, címke nélküli belső azonosító;
-  nagyon ferde (8 foknál jobban dőlő) szkennelés, halvány vagy apró betűs kép. Excelben a képek és alakzatok
+  nagyon ferde (8 foknál jobban dőlő) szkennelés, halvány vagy apró betűs kép; szkennelt táblázatban a rosszul
+  olvasott telefonszám vagy e-mail-cím; Excelben a név fejléc nélküli cellában magában álló vezetéknév; címke
+  nélküli, szóközt tartalmazó azonosító; mondat elején álló, rövid ragos köznévi vezetéknév („Vitézt …”); kéthasábos
+  PDF-ben sortörésnél kettévágott telefonszám vége; álló lapon fektetett táblázat (erre figyelmeztet).
+  A Pénzösszeg kapcsolóval sem tűnik el: PDF-táblázat pénznem nélküli száma, betűvel kiírt összeg, „25 M Ft”. Excelben a képek és alakzatok
   a mentéskor kimaradhatnak. A kimenet\ mappát a program nem üríti – a régi eredményeket magad töröld.
 
 Adatvédelem

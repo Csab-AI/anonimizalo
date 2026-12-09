@@ -155,7 +155,15 @@ def mappa_megnyit(mid: str):
     return {"ok": True}
 
 
+def regi_ideiglenes_torles():
+    """Egy korábbi, megszakadt futásból visszamaradt ideiglenes mappák (feltöltött eredeti, oldalképek) törlése."""
+    import glob
+    for d in glob.glob(os.path.join(tempfile.gettempdir(), "anonimizalo_*")):
+        shutil.rmtree(d, ignore_errors=True)
+
+
 if __name__ == "__main__":
+    regi_ideiglenes_torles()
     threading.Thread(target=motor_betolt, daemon=True).start()
     threading.Timer(1.5, lambda: webbrowser.open(f"http://127.0.0.1:{PORT}")).start()
     print(f"Anonimizáló fut: http://127.0.0.1:{PORT}  (bezárás: Ctrl+C vagy az ablak bezárása)")
