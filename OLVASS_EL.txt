@@ -11,6 +11,12 @@ Használat
      (egyszer, kb. 455 MB, internet kell hozzá). Utána internet nélkül is fut.
   2. Megnyílik a böngészőben: http://127.0.0.1:8765
   3. Húzd be a dokumentumo(ka)t, pipáld be, mit takarjon ki, „Anonimizálás”.
+  3/b. Átnézés (alapból be van pipálva): az eredeti és a kitakart szöveg egymás mellett látszik (Word,
+     Excel, TXT: bekezdésenként/celláként, a változott szavak kiemelve; PDF és kép: oldalanként).
+     Mellette a kitakart elemek listája: a pipa azt jelenti, hogy „ezt ne takarja ki”. Az eredeti
+     szövegben bármit kijelölhetsz, és „Takard ki ezt” gombbal hozzáadhatod. „Alkalmaz és újrafuttat”:
+     az eredetiből újra feldolgozza a módosításokkal. „Kész, elfogadom”: az eredeti törlődik.
+     (Átnézés közben az eredeti a gépen marad: a lezárásig, de legfeljebb 3 óráig.)
   4. Letöltés: <név>_anonim.<kiterjesztés>  +  <név>_..._kitakarasi_lista_BELSO.html
      (a kimenet a kimenet\ mappába is mentődik; a BELSO lista külön, BELSO_ne_add_tovabb almappába.
       A feltöltött eredeti fájl a feldolgozás után törlődik.)

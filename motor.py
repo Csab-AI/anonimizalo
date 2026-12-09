@@ -405,6 +405,12 @@ class Motor:
             kat = kat.strip().upper() if ";" in l else "CÉG"
             self.mindig.append((kif.strip() if ";" in l else l.strip(), kat if kat in KATEGORIAK else "CÉG"))
         self.soha = {alap(l) for l in olv("soha_ne_takard.txt")}
+        # Egy futásra szóló kézi kiegészítések (átnézés után az újrafuttatáshoz); a fájlokat nem módosítják
+        fel = getattr(self, "felulirasok", None) or {}
+        for kif, k in fel.get("mindig", []):
+            if kif.strip(): self.mindig.append((kif.strip(), k if k in KATEGORIAK else "CÉG"))
+        for kif in fel.get("soha", []):
+            if alap(kif).strip(" .,:;"): self.soha.add(alap(kif).strip(" .,:;"))
         self.szigoru = False
         self.ocr_tures = False                       # egybetűs eltérés elfogadása (csak PDF-nél és képnél kapcsoljuk be)
 

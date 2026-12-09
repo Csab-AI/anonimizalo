@@ -1,6 +1,6 @@
 {
- "datum": "2026-12-09 16:38",
- "modell_betoltes_s": 2.6,
+ "datum": "2026-12-09 16:55",
+ "modell_betoltes_s": 4.3,
  "cimkek": 125,
  "kiszivargott": 0,
  "kategoriak": {
@@ -1313,7 +1313,7 @@
   {
    "dok": "02_jegyzokonyv",
    "tipus": "pdf",
-   "ido_s": 1.9,
+   "ido_s": 2.8,
    "kitakart_elem": 15,
    "teves": [],
    "hiba": null
@@ -1321,7 +1321,7 @@
   {
    "dok": "03_ajanlat",
    "tipus": "pdf",
-   "ido_s": 1.2,
+   "ido_s": 1.7,
    "kitakart_elem": 8,
    "teves": [],
    "hiba": null
@@ -1329,7 +1329,7 @@
   {
    "dok": "04_oneletrajz",
    "tipus": "docx",
-   "ido_s": 1.3,
+   "ido_s": 1.4,
    "kitakart_elem": 12,
    "teves": [],
    "hiba": null
@@ -1353,7 +1353,7 @@
   {
    "dok": "07_szkennelt_level",
    "tipus": "szkennelt",
-   "ido_s": 4.8,
+   "ido_s": 4.7,
    "kitakart_elem": 7,
    "teves": [
     "Balogh Herrietta"
@@ -1363,7 +1363,7 @@
   {
    "dok": "08_word_rejtett",
    "tipus": "docx",
-   "ido_s": 1.4,
+   "ido_s": 1.5,
    "kitakart_elem": 6,
    "teves": [],
    "hiba": null
@@ -1379,7 +1379,7 @@
   {
    "dok": "10_pdf_rejtett",
    "tipus": "pdf",
-   "ido_s": 1.0,
+   "ido_s": 0.9,
    "kitakart_elem": 2,
    "teves": [],
    "hiba": null
@@ -1387,7 +1387,7 @@
   {
    "dok": "11_kep_rejtett",
    "tipus": "kep",
-   "ido_s": 1.7,
+   "ido_s": 1.4,
    "kitakart_elem": 5,
    "teves": [],
    "hiba": null
@@ -1395,7 +1395,7 @@
   {
    "dok": "12_kep_png_qr",
    "tipus": "kep",
-   "ido_s": 1.2,
+   "ido_s": 1.3,
    "kitakart_elem": 0,
    "teves": [],
    "hiba": null
@@ -1403,7 +1403,7 @@
   {
    "dok": "13_kep_jpg_vege",
    "tipus": "kep",
-   "ido_s": 1.0,
+   "ido_s": 1.1,
    "kitakart_elem": 0,
    "teves": [],
    "hiba": null
@@ -1411,7 +1411,7 @@
   {
    "dok": "14_word_kep_konyvjelzo",
    "tipus": "docx",
-   "ido_s": 1.4,
+   "ido_s": 1.6,
    "kitakart_elem": 5,
    "teves": [],
    "hiba": null
@@ -1419,7 +1419,7 @@
   {
    "dok": "15_excel_hivatkozas_tabla",
    "tipus": "xlsx",
-   "ido_s": 0.5,
+   "ido_s": 0.7,
    "kitakart_elem": 6,
    "teves": [],
    "hiba": null
@@ -1427,7 +1427,7 @@
   {
    "dok": "16_pdf_kep_szoveg",
    "tipus": "pdf",
-   "ido_s": 1.1,
+   "ido_s": 1.4,
    "kitakart_elem": 1,
    "teves": [],
    "hiba": null
@@ -1435,7 +1435,7 @@
   {
    "dok": "17_regi_doc",
    "tipus": "doc",
-   "ido_s": 0.6,
+   "ido_s": 0.9,
    "kitakart_elem": 2,
    "teves": [],
    "hiba": null
@@ -1443,7 +1443,7 @@
   {
    "dok": "18_pdf_forgatott_90",
    "tipus": "pdf",
-   "ido_s": 1.1,
+   "ido_s": 1.0,
    "kitakart_elem": 9,
    "teves": [],
    "hiba": null
@@ -1451,7 +1451,7 @@
   {
    "dok": "18_pdf_forgatott_180",
    "tipus": "pdf",
-   "ido_s": 1.4,
+   "ido_s": 1.7,
    "kitakart_elem": 9,
    "teves": [],
    "hiba": null
@@ -1459,7 +1459,7 @@
   {
    "dok": "19_pdf_eltolt_lap",
    "tipus": "pdf",
-   "ido_s": 1.2,
+   "ido_s": 1.3,
    "kitakart_elem": 9,
    "teves": [],
    "hiba": null
@@ -1467,7 +1467,7 @@
   {
    "dok": "20_pdf_hibas_szovegreteg",
    "tipus": "pdf",
-   "ido_s": 3.6,
+   "ido_s": 4.1,
    "kitakart_elem": 9,
    "teves": [
     "wagner.ozikeopelda.example"
@@ -1477,7 +1477,7 @@
   {
    "dok": "21_word_urlap",
    "tipus": "docx",
-   "ido_s": 1.2,
+   "ido_s": 1.4,
    "kitakart_elem": 4,
    "teves": [],
    "hiba": null
@@ -1485,7 +1485,7 @@
   {
    "dok": "22_excel_berlista",
    "tipus": "xlsx",
-   "ido_s": 0.6,
+   "ido_s": 0.8,
    "kitakart_elem": 12,
    "teves": [],
    "hiba": null
@@ -1493,7 +1493,7 @@
   {
    "dok": "23_txt_utf16",
    "tipus": "txt",
-   "ido_s": 0.1,
+   "ido_s": 0.2,
    "kitakart_elem": 4,
    "teves": [],
    "hiba": null
@@ -1509,7 +1509,7 @@
   {
    "dok": "25_pdf_reszkep_hibas_reteg",
    "tipus": "pdf",
-   "ido_s": 4.5,
+   "ido_s": 4.7,
    "kitakart_elem": 9,
    "teves": [
     "wagner.ozikeopelda.example"
@@ -1519,7 +1519,7 @@
   {
    "dok": "26_pdf_gorbe_betuk",
    "tipus": "pdf",
-   "ido_s": 4.5,
+   "ido_s": 4.3,
    "kitakart_elem": 9,
    "teves": [
     "wagner.ozikeopelda.example"
@@ -1529,7 +1529,7 @@
   {
    "dok": "27_word_mezok",
    "tipus": "docx",
-   "ido_s": 1.6,
+   "ido_s": 1.8,
    "kitakart_elem": 9,
    "teves": [],
    "hiba": null
@@ -1537,7 +1537,7 @@
   {
    "dok": "28_excel_fejlecek",
    "tipus": "xlsx",
-   "ido_s": 0.9,
+   "ido_s": 1.0,
    "kitakart_elem": 5,
    "teves": [],
    "hiba": null
@@ -1553,7 +1553,7 @@
   {
    "dok": "30_pdf_szkennelt_180",
    "tipus": "pdf",
-   "ido_s": 6.0,
+   "ido_s": 6.8,
    "kitakart_elem": 9,
    "teves": [
     "wagner.ozikeopelda.example"
@@ -1563,7 +1563,7 @@
   {
    "dok": "31_pdf_szkennelt_ferde",
    "tipus": "pdf",
-   "ido_s": 4.8,
+   "ido_s": 5.4,
    "kitakart_elem": 9,
    "teves": [
     "wagner.ozikeopelda.example"
@@ -1573,7 +1573,7 @@
   {
    "dok": "32_pdf_dolt_kep",
    "tipus": "pdf",
-   "ido_s": 9.2,
+   "ido_s": 9.0,
    "kitakart_elem": 25,
    "teves": [
     "wagner.ozike opelda.example",
@@ -1588,7 +1588,7 @@
   {
    "dok": "33_txt_szerzodes",
    "tipus": "txt",
-   "ido_s": 0.5,
+   "ido_s": 0.6,
    "kitakart_elem": 13,
    "teves": [],
    "hiba": null
@@ -1596,7 +1596,7 @@
   {
    "dok": "34_excel_koltsegvetes",
    "tipus": "xlsx",
-   "ido_s": 1.1,
+   "ido_s": 1.2,
    "kitakart_elem": 4,
    "teves": [],
    "hiba": null
@@ -1614,7 +1614,7 @@
   {
    "dok": "36_pdf_szkennelt_270",
    "tipus": "pdf",
-   "ido_s": 5.9,
+   "ido_s": 6.1,
    "kitakart_elem": 9,
    "teves": [
     "wagner.ozikeopelda.example"
@@ -1632,7 +1632,7 @@
   {
    "dok": "38_excel_megjegyzes_nev",
    "tipus": "xlsx",
-   "ido_s": 0.6,
+   "ido_s": 0.5,
    "kitakart_elem": 4,
    "teves": [],
    "hiba": null

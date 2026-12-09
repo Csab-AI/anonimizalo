@@ -19,6 +19,14 @@ but it works on any Hungarian text, and the main model also covers 23 other EU l
 1. You start it, a local page opens in your browser (`http://127.0.0.1:8765`).
 2. You drop in one or more documents and choose what to remove.
 3. You get back the anonymized file and an internal list of what was removed.
+4. **Review step (on by default):** the original and the anonymized text are shown side by side
+   (Word, Excel, TXT/CSV paragraph by paragraph or cell by cell with the changed words highlighted;
+   PDF and images page by page). Next to it is the list of everything that was masked, with a
+   "do not mask this" checkbox for each item, and you can select any text in the original and add it
+   as "mask this too". "Apply and rerun" processes the file again from the original with your
+   changes; "Done" deletes the originals. Without the review step the original is deleted
+   immediately after processing, as before; with it, it stays in a temporary folder until you
+   press "Done" (or after 3 hours at the latest, or the next start).
 
 Supported files: PDF (text and scanned), Word (.docx), Excel (.xlsx/.xlsm), images (JPG, PNG, TIFF,
 BMP, WebP), TXT/MD/CSV; .doc, .xls, .rtf, .odt, .ods through a local LibreOffice, if installed.
@@ -33,8 +41,8 @@ BMP, WebP), TXT/MD/CSV; .doc, .xls, .rtf, .odt, .ods through a local LibreOffice
   layer is discarded and the page is processed again as a scanned page, with a warning.
   This check depends on OCR quality: blurred, very small or handwritten text can be missed.
 - Names found in the document are also removed from the output file name.
-- The uploaded original is kept only in a temporary folder and deleted after processing, also when
-  the upload or the processing fails. Output goes to the `kimenet` folder; the
+- The uploaded original is kept only in a temporary folder and deleted after processing (with the
+  review step: when you close the review), also when the upload or the processing fails. Output goes to the `kimenet` folder; the
   internal list (it contains the original data) goes to a `BELSO_ne_add_tovabb` subfolder.
 
 ## How it recognizes data

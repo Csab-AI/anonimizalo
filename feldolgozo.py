@@ -215,7 +215,7 @@ def _ujra_szkenneltkent(motor, o, tabla, kategoriak):
 
 
 # ---------------------------------------------------------------- fő belépési pont
-def feldolgoz(motor: Motor, ut, kimeneti_mappa, kategoriak, naplo=print):
+def feldolgoz(motor: Motor, ut, kimeneti_mappa, kategoriak, naplo=print, kimutatas=None):
     nev, kit = os.path.splitext(os.path.basename(ut))
     kit = kit.lower()
     if kit not in D.TAMOGATOTT and kit not in REGI:
@@ -236,7 +236,7 @@ def feldolgoz(motor: Motor, ut, kimeneti_mappa, kategoriak, naplo=print):
             with zipfile.ZipFile(ut) as z:
                 if sum(i.file_size for i in z.infolist()) > T.MAX_KICSOMAGOLT:
                     raise ValueError("A fájl kicsomagolva túl nagy (200 MB felett) – nem dolgozzuk fel.")
-        return _feldolgoz(motor, ut, nev, kit, kimeneti_mappa, kategoriak, naplo, elo)
+        return _feldolgoz(motor, ut, nev, kit, kimeneti_mappa, kategoriak, naplo, elo, kimutatas)
     except zipfile.BadZipFile:
         raise ValueError("A fájl sérült, vagy nem az a formátum, amit a kiterjesztése mutat (nem nyitható meg).")
     except Exception as e:
@@ -250,7 +250,7 @@ def feldolgoz(motor: Motor, ut, kimeneti_mappa, kategoriak, naplo=print):
         if atalakitas_tmp: shutil.rmtree(atalakitas_tmp, ignore_errors=True)
 
 
-def _feldolgoz(motor, ut, nev, kit, kimeneti_mappa, kategoriak, naplo, rejtett_elo):
+def _feldolgoz(motor, ut, nev, kit, kimeneti_mappa, kategoriak, naplo, rejtett_elo, kimutatas=None):
     motor.listak_betolt()
     os.makedirs(kimeneti_mappa, exist_ok=True)
     megj, rejtett = [], list(rejtett_elo)
@@ -362,6 +362,8 @@ def _feldolgoz(motor, ut, nev, kit, kimeneti_mappa, kategoriak, naplo, rejtett_e
                     "az ilyen adatokat kézzel keresd meg és takard ki.")
     lista = _egyedi(os.path.join(kimeneti_mappa, f"{uj_nev}_{kit[1:]}_kitakarasi_lista_BELSO.html"))
     D.lista_html(os.path.basename(ut), tabla, megj, lista, rejtett)
+    if kimutatas is not None:                      # az átnézéshez: a találatok, a rejtett adatok és a megjegyzések
+        kimutatas.update(tabla=tabla, rejtett=list(rejtett), megj=list(megj), kit=kit)
     for f_ in [x for x in megj + rejtett if "FIGYELEM" in x]: naplo(f_)
     naplo(f"Kész: {len(tabla)} különböző elem kitakarva" + (f", {len(rejtett)} rejtett-adat bejegyzés." if rejtett else "."))
     return cel, lista, len(tabla)

@@ -8,9 +8,11 @@ import os, re, secrets, shutil, tempfile, threading, time, webbrowser
 
 import uvicorn
 from fastapi import FastAPI, File, Form, Request, UploadFile
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 
-from feldolgozo import feldolgoz
+from feldolgozo import REGI, feldolgoz
+import atnezes
+from dokumentumok import KEPEK as D_KEPEK
 from modell_letolto import ellenoriz
 from motor import ALAP_BE, KATEGORIAK, Motor
 
@@ -24,6 +26,8 @@ MAX_FELTOLTES = 300 * 1024 * 1024          # fájlonként
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 _motor = {"m": None, "hiba": None, "uzenet": "Modellek betöltése…"}
 _munkak = {}
+_ZAR = threading.Lock()               # a motor egyszerre egy fájlt dolgoz fel (a kézi felülírások a motoron vannak)
+ATNEZES_LEJAR = 3 * 3600                 # az átnézésre megtartott eredeti ennyi idő után törlődik
 
 
 @app.middleware("http")
@@ -72,27 +76,69 @@ def kategoriak():
             "figyelem": _motor.get("figyelem")}
 
 
-def _fut(mid, utak, kat, ideiglenes):
+def _torol_eredeti(m):
+    """Az átnézésre megtartott eredeti fájlok törlése."""
+    if m.get("ideiglenes"):
+        shutil.rmtree(m["ideiglenes"], ignore_errors=True); m["ideiglenes"] = None
+
+
+def _egy_fajl(m, e, kat, log):
+    """Egy fájl feldolgozása (először, vagy az átnézés után a kézi módosításokkal újra)."""
+    belso = os.path.join(m["mappa"], "BELSO_ne_add_tovabb")
+    for regi in (e.get("cel"), e.get("lista")):                     # az előző változat törlése
+        if regi and os.path.exists(regi): os.remove(regi)
+        if regi: m["fajlok"].pop(os.path.basename(regi), None)
+    soha = []
+    for t in e["megtartott"]:
+        soha += [t["eredeti"], t.get("alap", "")]
+        if t["kategoria"] == "SZEMÉLY": soha += [w for w in re.findall(r"[^\W\d_]{3,}", t["eredeti"])]
+    kim = {}
+    with _ZAR:
+        _motor["m"].felulirasok = {"mindig": [(h["szoveg"], h["kategoria"]) for h in e["hozzaadott"]], "soha": soha}
+        try:
+            cel, lista, db = feldolgoz(_motor["m"], e["ut"], m["mappa"], set(kat), log, kim)
+        finally:
+            _motor["m"].felulirasok = None
+    os.makedirs(belso, exist_ok=True)
+    uj_lista = os.path.join(belso, os.path.basename(lista)); shutil.move(lista, uj_lista)
+    m["fajlok"][os.path.basename(cel)] = cel
+    m["fajlok"][os.path.basename(uj_lista)] = uj_lista
+    e.update(cel=cel, lista=uj_lista, parok=None, hiba=None, kit_ki=os.path.splitext(cel)[1].lower(),
+             rejtett=kim.get("rejtett", []), megj=kim.get("megj", []), talalatok=_talalatok(kim.get("tabla", {})))
+
+
+def _talalatok(tabla):
+    ki = []
+    for (k, _), t in tabla.items():
+        f = t["forras"]; nezd = []
+        if f <= {"A"} or f <= {"B"}: nezd.append("csak az egyik modell találta")
+        if f == {"T"}: nezd.append("csak egy máshol talált név ismétlődése alapján")
+        if t["min_pont"] < 0.7 and not (f & {"R", "L", "C"}): nezd.append(f"bizonytalan ({t['min_pont']:.2f})")
+        ki.append({"eredeti": re.sub(r"\s+", " ", t["eredeti"]), "alap": t["alap"], "kategoria": k, "alnev": t["alnev"],
+                   "db": t["db"], "forras": "".join(sorted(f)), "nezd": "; ".join(nezd)})
+    rend = list(KATEGORIAK)
+    return sorted(ki, key=lambda x: (not x["nezd"], rend.index(x["kategoria"]), x["alnev"]))
+
+
+def _fut(mid, kat, ideiglenes):
     m = _munkak[mid]
     log = lambda s: m["naplo"].append(s)
     try:
         while _motor["m"] is None and _motor["hiba"] is None: time.sleep(0.5)
         if _motor["hiba"]:
             log("HIBA: " + _motor["hiba"]); return
-        belso = os.path.join(m["mappa"], "BELSO_ne_add_tovabb")
-        for ut in utak:
-            log(f"── {os.path.basename(ut)}")
-            try:
-                cel, lista, db = feldolgoz(_motor["m"], ut, m["mappa"], set(kat), log)
-                os.makedirs(belso, exist_ok=True)
-                uj_lista = os.path.join(belso, os.path.basename(lista)); shutil.move(lista, uj_lista)
-                m["fajlok"][os.path.basename(cel)] = cel
-                m["fajlok"][os.path.basename(uj_lista)] = uj_lista
-            except Exception as e:
-                log(f"HIBA: {e}")
+        for e in m["egyedek"]:
+            log(f"── {e['nev']}")
+            try: _egy_fajl(m, e, kat, log)
+            except Exception as ex:
+                e["hiba"] = str(ex); log(f"HIBA: {ex}")
+            e["kesz"] = True
     finally:
-        shutil.rmtree(ideiglenes, ignore_errors=True)      # az eredeti fájlok nem maradnak meg
-        m["kesz"] = True
+        if m["atnez"]:
+            m["ideiglenes"] = ideiglenes             # az eredeti az átnézés végéig (vagy 3 óráig) a gépen marad
+        else:
+            shutil.rmtree(ideiglenes, ignore_errors=True)      # az eredeti fájlok nem maradnak meg
+        m["ido"] = time.time(); m["kesz"] = True
 
 
 def _biztonsagos_nev(nev):
@@ -104,7 +150,7 @@ def _biztonsagos_nev(nev):
 
 
 @app.post("/feldolgoz")
-async def feldolgoz_vegpont(fajlok: list[UploadFile] = File(...), kategoriak: str = Form("")):
+async def feldolgoz_vegpont(fajlok: list[UploadFile] = File(...), kategoriak: str = Form(""), atnez: str = Form("0")):
     mid = secrets.token_hex(16)
     mappa = os.path.join(KIMENET, time.strftime("%Y%m%d_%H%M%S_") + mid[:4])
     ideiglenes = tempfile.mkdtemp(prefix="anonimizalo_")
@@ -128,9 +174,16 @@ async def feldolgoz_vegpont(fajlok: list[UploadFile] = File(...), kategoriak: st
         shutil.rmtree(ideiglenes, ignore_errors=True)      # addig feltöltött eredetik nem maradhatnak a gépen
         raise
     kat = [k for k in kategoriak.split(",") if k in KATEGORIAK] or ALAP_BE
-    for regi in [k for k, v in _munkak.items() if v["kesz"]][:-20]: _munkak.pop(regi, None)   # csak az utolsó 20 kész munka
-    _munkak[mid] = {"naplo": [], "kesz": False, "fajlok": {}, "mappa": mappa}
-    threading.Thread(target=_fut, args=(mid, utak, kat, ideiglenes), daemon=True).start()
+    for k, v in list(_munkak.items()):                     # lejárt átnézések: az eredeti törlődik
+        if v["kesz"] and v.get("ideiglenes") and time.time() - v.get("ido", 0) > ATNEZES_LEJAR: _torol_eredeti(v)
+    for regi in [k for k, v in _munkak.items() if v["kesz"]][:-20]:     # csak az utolsó 20 kész munka
+        _torol_eredeti(_munkak[regi]); _munkak.pop(regi, None)
+    egyedek = [{"nev": os.path.basename(u), "ut": u, "kit": os.path.splitext(u)[1].lower(), "cel": None, "lista": None,
+                "talalatok": [], "rejtett": [], "megj": [], "megtartott": [], "hozzaadott": [], "hiba": None,
+                "kesz": False, "parok": None} for u in utak]
+    _munkak[mid] = {"naplo": [], "kesz": False, "fajlok": {}, "mappa": mappa, "atnez": atnez == "1",
+                    "ideiglenes": None, "egyedek": egyedek, "kat": kat, "ido": time.time()}
+    threading.Thread(target=_fut, args=(mid, kat, ideiglenes), daemon=True).start()
     return {"id": mid}
 
 
@@ -138,7 +191,9 @@ async def feldolgoz_vegpont(fajlok: list[UploadFile] = File(...), kategoriak: st
 def allapot(mid: str):
     m = _munkak.get(mid)
     if not m: return JSONResponse({"hiba": "nincs ilyen munka"}, 404)
-    return {"naplo": m["naplo"], "kesz": m["kesz"], "fajlok": list(m["fajlok"])}
+    return {"naplo": m["naplo"], "kesz": m["kesz"], "fajlok": list(m["fajlok"]),
+            "atnez": bool(m["atnez"] and m.get("ideiglenes")),
+            "egyedek": [{"nev": e["nev"], "hiba": e["hiba"], "kesz": e["kesz"]} for e in m["egyedek"]]}
 
 
 @app.get("/letolt/{mid}/{nev}")
@@ -146,6 +201,83 @@ def letolt(mid: str, nev: str):
     m = _munkak.get(mid)
     if not m or nev not in m["fajlok"]: return JSONResponse({"hiba": "nincs ilyen fájl"}, 404)
     return FileResponse(m["fajlok"][nev], filename=nev)
+
+
+def _egyed(mid, i):
+    m = _munkak.get(mid)
+    if not m or not m["atnez"]: return None, None, JSONResponse({"hiba": "nincs ilyen munka"}, 404)
+    if not m.get("ideiglenes"): return None, None, JSONResponse({"hiba": "Az átnézés lezárult vagy lejárt, az eredeti törölve."}, 410)
+    if not (0 <= i < len(m["egyedek"])): return None, None, JSONResponse({"hiba": "nincs ilyen fájl"}, 404)
+    return m, m["egyedek"][i], None
+
+
+@app.get("/atnez/{mid}/{i}")
+def atnez_adat(mid: str, i: int):
+    m, e, hiba = _egyed(mid, i)
+    if hiba: return hiba
+    if e["hiba"] or not e["cel"]: return {"nev": e["nev"], "hiba": e["hiba"] or "a feldolgozás még nem fejeződött be"}
+    kit_e = e["kit"]
+    ki = {"nev": e["nev"], "talalatok": e["talalatok"], "megtartott": e["megtartott"], "hozzaadott": e["hozzaadott"],
+          "rejtett": e["rejtett"], "megj": e["megj"], "kategoriak": {k: v for k, v in KATEGORIAK.items()},
+          "kimenet": os.path.basename(e["cel"])}
+    if kit_e in REGI:
+        ki["tipus"] = "regi"; ki["fig"] = "A régi formátumú eredeti átalakítva készült; egymás melletti nézet nincs, a találati lista használható."
+    elif kit_e == ".pdf" or kit_e in D_KEPEK:
+        ki["tipus"] = "oldal"
+        try: ki["oldalak"] = atnezes.oldalszam(e["cel"], e["kit_ki"])
+        except Exception as ex: ki["oldalak"] = 0; ki["fig"] = f"Az oldalak nem jeleníthetők meg: {ex}"
+    else:
+        ki["tipus"] = "szoveg"
+        if e.get("parok") is None:
+            try: e["parok"] = atnezes.szoveg_parok(e["ut"], e["cel"], kit_e)
+            except Exception as ex: e["parok"] = ([], f"Az összevetés nem készíthető el: {ex}")
+        ki["sorok"], ki["fig"] = e["parok"]
+    return ki
+
+
+@app.get("/oldal/{mid}/{i}/{n}/{mit}")
+def atnez_oldal(mid: str, i: int, n: int, mit: str):
+    m, e, hiba = _egyed(mid, i)
+    if hiba: return hiba
+    if mit not in ("eredeti", "kimenet") or not e.get("cel") or n < 0: return JSONResponse({"hiba": "hibás kérés"}, 400)
+    ut, kit = (e["ut"], e["kit"]) if mit == "eredeti" else (e["cel"], e["kit_ki"])
+    try: png = atnezes.oldal_png(ut, n, kit)
+    except Exception: return JSONResponse({"hiba": "az oldal nem jeleníthető meg"}, 404)
+    return Response(png, media_type="image/png")
+
+
+@app.post("/ujra/{mid}/{i}")
+async def atnez_ujra(mid: str, i: int, request: Request):
+    """A kézi módosításokkal (megtartott elemek, további kitakarások) a fájl újrafeldolgozása az eredetiből."""
+    m, e, hiba = _egyed(mid, i)
+    if hiba: return hiba
+    if not m["kesz"] or e.get("fut"): return JSONResponse({"hiba": "a feldolgozás még fut"}, 409)
+    try: t = await request.json()
+    except Exception: return JSONResponse({"hiba": "hibás kérés"}, 400)
+    tiszta = lambda x, h=200: re.sub(r"\s+", " ", str(x or "")).strip()[:h]
+    megtart = [{"eredeti": tiszta(x.get("eredeti")), "alap": tiszta(x.get("alap")), "kategoria": x.get("kategoria")}
+               for x in (t.get("megtartott") or [])[:500] if isinstance(x, dict) and tiszta(x.get("eredeti")) and x.get("kategoria") in KATEGORIAK]
+    hozzaad = [{"szoveg": tiszta(x.get("szoveg")), "kategoria": x.get("kategoria")}
+               for x in (t.get("hozzaadott") or [])[:500] if isinstance(x, dict) and len(tiszta(x.get("szoveg"))) >= 2 and x.get("kategoria") in KATEGORIAK]
+    e["megtartott"], e["hozzaadott"] = megtart, hozzaad
+    e["fut"] = True; e["kesz"] = False; m["kesz"] = False
+    def menet():
+        try:
+            m["naplo"].append(f"── {e['nev']} (újrafuttatás a módosításokkal)")
+            try: _egy_fajl(m, e, m["kat"], lambda s: m["naplo"].append(s))
+            except Exception as ex: e["hiba"] = str(ex); m["naplo"].append(f"HIBA: {ex}")
+        finally:
+            e["fut"] = False; e["kesz"] = True; m["kesz"] = True
+    threading.Thread(target=menet, daemon=True).start()
+    return {"ok": True}
+
+
+@app.post("/lezar/{mid}")
+def atnez_lezar(mid: str):
+    """Az átnézés vége: a megtartott eredeti fájlok törlése."""
+    m = _munkak.get(mid)
+    if m: _torol_eredeti(m)
+    return {"ok": True}
 
 
 @app.post("/mappa/{mid}")

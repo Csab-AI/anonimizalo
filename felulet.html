@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="hu"><head><meta charset="utf-8"><title>Anonimizáló</title>
 <style>
-  body{font:15px "Segoe UI",Arial,sans-serif;max-width:760px;margin:32px auto;padding:0 16px;color:#1d2433;background:#f6f7f9}
+  body{font:15px "Segoe UI",Arial,sans-serif;max-width:1240px;margin:32px auto;padding:0 16px;color:#1d2433;background:#f6f7f9}
   h1{font-size:22px;margin:0 0 4px} .al{color:#5b6475;margin:0 0 20px}
   .doboz{background:#fff;border:1px solid #dde1e8;border-radius:10px;padding:18px;margin-bottom:16px}
   #ejt{border:2px dashed #9aa6bb;border-radius:10px;padding:34px;text-align:center;cursor:pointer;background:#fbfcfe}
@@ -15,22 +15,48 @@
   details{margin-top:4px} summary{cursor:pointer;font-weight:600}
   table{border-collapse:collapse;width:100%;font-size:13px;margin-top:10px} td,th{border-bottom:1px solid #e6e9ef;padding:6px 6px;text-align:left;vertical-align:top}
   th{color:#5b6475;font-weight:600} td.m{white-space:nowrap}
+  .alap{max-width:760px}
+  label.at{display:block;margin-top:12px;cursor:pointer}
+  #atnezes{display:none} .fej{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+  .fej .sp{flex:1} button.k{padding:5px 12px;font-size:13px} button.fo{background:#1f8a4c} button.f{background:#a15c00}
+  .fk{display:flex;gap:6px;flex-wrap:wrap} .fk button{background:#e8ebf1;color:#1d2433;padding:6px 12px;font-size:13px} .fk button.ak{background:#2f6fde;color:#fff}
+  .elrend{display:grid;grid-template-columns:minmax(0,3fr) minmax(280px,1.1fr);gap:14px;align-items:start}
+  .parok{border:1px solid #dde1e8;border-radius:8px;max-height:640px;overflow:auto;background:#fff}
+  .sor{display:grid;grid-template-columns:44px 1fr 1fr;border-bottom:1px solid #eef0f4;font-size:13.5px;line-height:1.45}
+  .sor>div{padding:5px 8px;white-space:pre-wrap;word-break:break-word} .sor .h{color:#8a93a5;font-size:11px;padding-top:7px}
+  .sor .b{background:#f5faf6;border-left:1px solid #e3e8ee} .sor .a{background:#fffdf8}
+  .sorfej{position:sticky;top:0;z-index:2;background:#eef1f6;font-weight:600;border-bottom:1px solid #cfd5e0}
+  .v{background:#ffe08a;border-radius:3px} .b .v{background:#b9e7c5}
+  .oldalak{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-height:700px;overflow:auto} .oldalak img{width:100%;border:1px solid #cfd5e0;background:#fff}
+  .oldalak h4{margin:0 0 4px;font-size:13px;color:#5b6475}
+  .tl{border:1px solid #dde1e8;border-radius:8px;max-height:430px;overflow:auto;background:#fff}
+  .tl .t{display:grid;grid-template-columns:22px 1fr;gap:4px;padding:5px 8px;border-bottom:1px solid #eef0f4;font-size:13px;cursor:pointer}
+  .tl .t:hover{background:#f3f6fb} .tl .t small{color:#5b6475;display:block} .tl .t .n{color:#a15c00}
+  .szint{font-size:12px;color:#5b6475;margin:10px 0 4px;font-weight:600}
+  .ujsor{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px} .ujsor input{flex:1 1 150px;min-width:0;padding:6px;border:1px solid #c5ccd8;border-radius:6px;font:inherit}
+  .ujsor select{padding:6px;border:1px solid #c5ccd8;border-radius:6px;font:inherit}
+  .csip{display:inline-block;background:#eef4ff;border:1px solid #c9d9f7;border-radius:12px;padding:2px 8px;margin:2px;font-size:12px}
+  .csip b{cursor:pointer;margin-left:4px;color:#a02020}
+  #kijel{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;background:#1d2433;color:#fff;border-radius:10px;padding:10px 14px;display:none;z-index:9;box-shadow:0 4px 18px #0006;font-size:13px}
+  #kijel select,#kijel button{font:inherit;padding:5px 8px;border-radius:6px;border:0;margin-left:6px}
 </style></head><body>
 <h1>Anonimizáló</h1>
 <p class="al">Helyben fut, a dokumentum nem hagyja el a gépet. PDF (szöveges és szkennelt), Word, Excel, kép (JPG, PNG, TIFF), TXT/CSV. A rejtett adatokat (metaadat, megjegyzés, követett változás, EXIF) is eltávolítja.</p>
 
-<div class="doboz">
+<div class="doboz alap">
   <div id="ejt">Húzd ide a dokumentumo(ka)t, vagy kattints a kiválasztáshoz
     <input id="fajl" type="file" multiple accept=".pdf,.docx,.xlsx,.xlsm,.jpg,.jpeg,.png,.tif,.tiff,.bmp,.webp,.txt,.md,.csv,.doc,.xls,.rtf,.odt,.ods" hidden></div>
   <div id="lista"></div>
 </div>
 
-<div class="doboz">
+<div class="doboz alap">
   <b>Mit takarjon ki?</b>
   <div class="kat" id="kat" style="margin-top:10px"></div>
+  <label class="at"><input type="checkbox" id="atnez" checked> <b>Átnézem az eredményt</b>, mielőtt továbbadom: az eredeti és a kitakart szöveg egymás mellett, és kézzel is módosíthatok
+    <span class="megj">(az eredeti fájl addig a gépen marad, a lezárásakor törlődik)</span></label>
 </div>
 
-<div class="doboz">
+<div class="doboz alap">
   <button id="indit" disabled>Anonimizálás</button>
   <span id="allapot" class="megj" style="margin-left:12px">Modellek betöltése…</span>
   <div id="naplo" style="margin-top:14px"></div>
@@ -38,7 +64,30 @@
 </div>
 
 
-<div class="doboz megj">
+<div class="doboz" id="atnezes">
+  <div class="fej"><b style="font-size:17px">Átnézés</b><span id="atfajlok" class="fk"></span><span class="sp"></span>
+    <span class="megj" id="atjel"></span></div>
+  <div class="megj" id="atfig" style="margin-bottom:8px"></div>
+  <div class="elrend">
+    <div id="atbal"></div>
+    <div>
+      <div class="szint">Kitakart elemek <span class="megj">– pipa: <b>ezt ne takarja ki</b></span></div>
+      <div class="tl" id="attl"></div>
+      <div class="szint">Megtartva (visszavonható)</div><div id="atmeg" class="megj"></div>
+      <div class="szint">Még takarja ki</div>
+      <div class="ujsor"><input id="atuj" placeholder="szöveg (vagy jelöld ki a bal oldali szövegben)"><select id="atkat"></select><button class="k" id="atad">Hozzáad</button></div>
+      <div id="athoz" style="margin-top:6px"></div>
+      <div class="szint">Rejtett adatok</div><div id="atrej" class="megj"></div>
+      <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap">
+        <button id="atujra" class="f" disabled>Alkalmaz és újrafuttat</button>
+        <button id="atkesz" class="fo">Kész, elfogadom</button></div>
+      <div class="megj" style="margin-top:6px">Az újrafuttatás az eredetiből dolgozik, ugyanannyi ideig tart, mint az első feldolgozás. „Kész”: az eredeti törlődik, a kimenet marad.</div>
+    </div>
+  </div>
+</div>
+<div id="kijel">Kijelölt: <b id="kijelsz"></b> <select id="kijelkat"></select><button id="kijelgomb" style="background:#2f6fde;color:#fff">Takard ki ezt</button></div>
+
+<div class="doboz megj alap">
 <details><summary>Mi van benne, és hogyan ismer fel</summary>
 <p>Két felismerő modell dolgozik egymás mellett, és a találataik összeadódnak: amit az egyik nem talál meg, azt a másik még kitakarhatja. Ezt egészítik ki a magyar szabályok, a nevek továbbterjesztése és a saját listák.</p>
 <table>
@@ -55,9 +104,9 @@
 </details>
 </div>
 
-<p class="megj"><b>A kimenetet továbbadás előtt mindig nézd át</b> – egyetlen automatikus eszköz sem talál meg mindent.
+<p class="megj alap"><b>A kimenetet továbbadás előtt mindig nézd át</b> – egyetlen automatikus eszköz sem talál meg mindent.
 A feltöltött eredeti fájl a feldolgozás után törlődik; a kimenet a program <code>kimenet</code> mappájába kerül.</p>
-<p class="megj">A kitakarási lista (<span class="belso">BELSŐ</span>) az eredeti adatokat tartalmazza: ezt ne add tovább.
+<p class="megj alap">A kitakarási lista (<span class="belso">BELSŐ</span>) az eredeti adatokat tartalmazza: ezt ne add tovább.
 Saját kifejezések: <code>mindig_takard.txt</code>, kivételek: <code>soha_ne_takard.txt</code> a program mappájában.</p>
 
 <script>
@@ -90,21 +139,143 @@ $('#indit').onclick = async () => {
   const fd = new FormData();
   fajlok.forEach(f => fd.append('fajlok', f));
   fd.append('kategoriak', [...document.querySelectorAll('#kat input:checked')].map(x => x.value).join(','));
-  $('#indit').disabled = true; $('#eredm').innerHTML = ''; $('#naplo').style.display = 'block'; $('#naplo').textContent = '';
+  fd.append('atnez', $('#atnez').checked ? '1' : '0');
+  $('#indit').disabled = true; $('#eredm').innerHTML = ''; $('#atnezes').style.display = 'none';
+  $('#naplo').style.display = 'block'; $('#naplo').textContent = '';
   $('#allapot').textContent = 'Dolgozom…';
   const v = await (await hiv('/feldolgoz', { method: 'POST', body: fd })).json();
   if(!v.id){ $('#allapot').textContent = 'HIBA: ' + (v.hiba || 'a feltöltés nem sikerült'); frissit(); return; }
-  const id = v.id;
-  const lep = async () => {
-    const a = await (await hiv('/allapot/' + id)).json();
+  figyel(v.id);
+};
+
+let MUNKA = null;
+async function figyel(id){
+  MUNKA = id;
+  const a = await (await hiv('/allapot/' + id)).json();
+  $('#naplo').textContent = a.naplo.join('\n'); $('#naplo').scrollTop = 1e9;
+  if(!a.kesz) return setTimeout(() => figyel(id), 1000);
+  $('#allapot').textContent = 'Kész.';
+  $('#eredm').innerHTML = a.fajlok.map(f => `<a href="/letolt/${id}/${encodeURIComponent(f)}?k=${encodeURIComponent(KULCS)}" ${f.includes('BELSO')?'class="belso"':''}>${esc(f)}</a>`).join('')
+    + `<button class="m" style="margin-top:8px" onclick="hiv('/mappa/${id}',{method:'POST'})">Kimeneti mappa megnyitása</button>`;
+  fajlok = []; frissit();
+  if(a.atnez) atMegnyit(id, a.egyedek);
+}
+
+// ------------------------------------------------------------------ átnézés
+const AT = { mid: null, i: 0, fajlok: [], adat: null, megtartott: [], hozzaadott: [], lap: 0, szuro: '', csakValt: false, oldal: 0 };
+const kulcsE = t => t.eredeti.toLowerCase();
+function atMegnyit(id, egyedek){
+  AT.mid = id; AT.fajlok = egyedek;
+  $('#atnezes').style.display = 'block';
+  $('#atfajlok').innerHTML = egyedek.map((e, i) => `<button data-i="${i}" ${e.hiba?'disabled':''}>${esc(e.nev)}</button>`).join('');
+  document.querySelectorAll('#atfajlok button').forEach(b => b.onclick = () => atBetolt(+b.dataset.i));
+  const elso = egyedek.findIndex(e => !e.hiba);
+  if(elso >= 0) atBetolt(elso); else $('#atbal').innerHTML = '<p>Egyik fájl feldolgozása sem sikerült.</p>';
+  $('#atnezes').scrollIntoView({ behavior: 'smooth' });
+}
+async function atBetolt(i){
+  AT.i = i; AT.lap = 0; AT.oldal = 0; AT.szuro = ''; $('#atbal').innerHTML = 'Betöltés…';
+  document.querySelectorAll('#atfajlok button').forEach(b => b.classList.toggle('ak', +b.dataset.i === i));
+  const r = await hiv(`/atnez/${AT.mid}/${i}`); const d = await r.json();
+  if(d.hiba){ $('#atbal').innerHTML = `<p>${esc(d.hiba)}</p>`; return; }
+  AT.adat = d; AT.megtartott = d.megtartott.map(x => ({ ...x })); AT.hozzaadott = d.hozzaadott.map(x => ({ ...x }));
+  $('#atkat').innerHTML = $('#kijelkat').innerHTML = Object.entries(d.kategoriak).filter(([k]) => ['SZEMÉLY','CÉG','CÍM','ELÉRHETŐSÉG','AZONOSÍTÓ','ÖSSZEG','DÁTUM'].includes(k))
+    .map(([k, n]) => `<option value="${esc(k)}">${esc(k)}</option>`).join('');
+  $('#atfig').textContent = d.fig || '';
+  $('#atrej').innerHTML = (d.rejtett.length ? d.rejtett.map(x => '• ' + esc(x)).join('<br>') : 'Nem találtunk rejtett adatot.')
+    + (d.megj.length ? '<br><br>' + d.megj.map(x => '• ' + esc(x)).join('<br>') : '');
+  atRajz(); atLista();
+}
+const eredetiSzoveg = s => s.map(x => x[0]).join('');
+const seg = s => s.map(([t, v]) => v ? `<span class="v">${esc(t)}</span>` : esc(t)).join('');
+function atRajz(){
+  const d = AT.adat; if(!d) return;
+  if(d.tipus === 'szoveg'){
+    const sz = AT.szuro.toLowerCase();
+    let sorok = d.sorok.filter(s => (!AT.csakValt || s.v) && (!sz || eredetiSzoveg(s.a).toLowerCase().includes(sz) || eredetiSzoveg(s.b).toLowerCase().includes(sz)));
+    const db = 150, lapok = Math.max(1, Math.ceil(sorok.length / db)); AT.lap = Math.min(AT.lap, lapok - 1);
+    const resz = sorok.slice(AT.lap * db, AT.lap * db + db);
+    $('#atbal').innerHTML = `<div class="fej"><label><input type="checkbox" id="csakv" ${AT.csakValt?'checked':''}> csak a változott sorok</label>
+      <input id="szuro" placeholder="keresés a szövegben" value="${esc(AT.szuro)}" style="padding:5px;border:1px solid #c5ccd8;border-radius:6px">
+      <span class="sp"></span><span class="megj">${sorok.length} sor</span>
+      <button class="m k" id="elozo" ${AT.lap<=0?'disabled':''}>◀</button><span class="megj">${AT.lap + 1}/${lapok}</span><button class="m k" id="kovetkezo" ${AT.lap>=lapok-1?'disabled':''}>▶</button></div>
+      <div class="parok" id="parok"><div class="sor sorfej"><div></div><div>Eredeti (itt jelölj ki szöveget, ha még valamit ki kell takarni)</div><div>Kitakart</div></div>
+      ${resz.map(s => `<div class="sor"><div class="h">${esc(s.h)}</div><div class="a">${seg(s.a)}</div><div class="b">${seg(s.b)}</div></div>`).join('') || '<div class="sor"><div></div><div>Nincs ilyen sor.</div></div>'}</div>`;
+    $('#csakv').onchange = e => { AT.csakValt = e.target.checked; AT.lap = 0; atRajz(); };
+    $('#szuro').onchange = e => { AT.szuro = e.target.value; AT.lap = 0; atRajz(); };
+    $('#elozo').onclick = () => { AT.lap--; atRajz(); }; $('#kovetkezo').onclick = () => { AT.lap++; atRajz(); };
+    document.querySelectorAll('#parok .a').forEach(el => el.onmouseup = atKijeloles);
+  } else if(d.tipus === 'oldal'){
+    const n = d.oldalak || 0; if(!n){ $('#atbal').innerHTML = '<p>Az oldalak nem jeleníthetők meg.</p>'; return; }
+    AT.oldal = Math.min(AT.oldal, n - 1); const k = encodeURIComponent(KULCS);
+    $('#atbal').innerHTML = `<div class="fej"><span class="sp"></span><button class="m k" id="elozo" ${AT.oldal<=0?'disabled':''}>◀</button>
+      <span class="megj">${AT.oldal + 1}. oldal / ${n}</span><button class="m k" id="kovetkezo" ${AT.oldal>=n-1?'disabled':''}>▶</button></div>
+      <div class="oldalak"><div><h4>Eredeti</h4><img src="/oldal/${AT.mid}/${AT.i}/${AT.oldal}/eredeti?k=${k}"></div>
+      <div><h4>Kitakart</h4><img src="/oldal/${AT.mid}/${AT.i}/${AT.oldal}/kimenet?k=${k}"></div></div>
+      <div class="megj" style="margin-top:6px">Amit a jobb oldalon még olvasható adatnak látsz, azt írd be a „Még takarja ki” mezőbe.</div>`;
+    $('#elozo').onclick = () => { AT.oldal--; atRajz(); }; $('#kovetkezo').onclick = () => { AT.oldal++; atRajz(); };
+  } else {
+    $('#atbal').innerHTML = '<p class="megj">Ennél a fájltípusnál nincs egymás melletti nézet; a jobb oldali lista alapján dönthetsz.</p>';
+  }
+}
+function atLista(){
+  const d = AT.adat, kept = new Set(AT.megtartott.map(kulcsE));
+  $('#attl').innerHTML = d.talalatok.map((t, i) => `<div class="t" data-i="${i}"><input type="checkbox" ${kept.has(kulcsE(t))?'checked':''}>
+    <div><b>${esc(t.eredeti)}</b> → ${esc(t.alnev)} <span class="megj">×${t.db}</span><small>${esc(d.kategoriak[t.kategoria] || t.kategoria)}${t.nezd?` · <span class="n">nézd meg: ${esc(t.nezd)}</span>`:''}</small></div></div>`).join('')
+    || '<div class="t"><div>Nem volt kitakart elem.</div></div>';
+  document.querySelectorAll('#attl .t').forEach(el => {
+    const t = d.talalatok[+el.dataset.i]; if(!t) return;
+    el.querySelector('input').onclick = ev => {
+      ev.stopPropagation();
+      if(ev.target.checked) AT.megtartott.push({ eredeti: t.eredeti, alap: t.alap, kategoria: t.kategoria });
+      else AT.megtartott = AT.megtartott.filter(x => kulcsE(x) !== kulcsE(t));
+      atLista();
+    };
+    el.onclick = () => { AT.szuro = t.eredeti; AT.lap = 0; AT.csakValt = false; atRajz(); };
+  });
+  const maradt = AT.megtartott.filter(x => !d.talalatok.some(t => kulcsE(t) === kulcsE(x)));
+  $('#atmeg').innerHTML = maradt.map(x => `<span class="csip">${esc(x.eredeti)}<b data-k="${esc(kulcsE(x))}">×</b></span>`).join('') || '–';
+  document.querySelectorAll('#atmeg b').forEach(b => b.onclick = () => { AT.megtartott = AT.megtartott.filter(x => kulcsE(x) !== b.dataset.k); atLista(); });
+  $('#athoz').innerHTML = AT.hozzaadott.map((x, i) => `<span class="csip">${esc(x.szoveg)} · ${esc(x.kategoria)}<b data-i="${i}">×</b></span>`).join('') || '<span class="megj">–</span>';
+  document.querySelectorAll('#athoz b').forEach(b => b.onclick = () => { AT.hozzaadott.splice(+b.dataset.i, 1); atLista(); });
+  const valt = JSON.stringify([AT.megtartott.map(kulcsE).sort(), AT.hozzaadott]) !== JSON.stringify([d.megtartott.map(kulcsE).sort(), d.hozzaadott]);
+  $('#atujra').disabled = !valt; $('#atjel').textContent = valt ? 'Van még nem alkalmazott módosítás.' : '';
+}
+function atHozzaad(szoveg, kat){
+  szoveg = (szoveg || '').replace(/\s+/g, ' ').trim();
+  if(szoveg.length < 2) return;
+  if(!AT.hozzaadott.some(x => x.szoveg.toLowerCase() === szoveg.toLowerCase())) AT.hozzaadott.push({ szoveg, kategoria: kat });
+  atLista();
+}
+$('#atad').onclick = () => { atHozzaad($('#atuj').value, $('#atkat').value); $('#atuj').value = ''; };
+$('#atuj').onkeydown = e => { if(e.key === 'Enter') $('#atad').click(); };
+function atKijeloles(){
+  const t = String(window.getSelection()).replace(/\s+/g, ' ').trim();
+  if(t.length >= 2 && t.length <= 200){ $('#kijelsz').textContent = '„' + t + '”'; $('#kijel').dataset.sz = t; $('#kijel').style.display = 'block'; }
+  else $('#kijel').style.display = 'none';
+}
+$('#kijelgomb').onclick = () => { atHozzaad($('#kijel').dataset.sz, $('#kijelkat').value); $('#kijel').style.display = 'none'; window.getSelection().removeAllRanges(); };
+$('#atujra').onclick = async () => {
+  $('#atujra').disabled = true; $('#allapot').textContent = 'Újrafuttatás…'; $('#naplo').style.display = 'block';
+  const r = await hiv(`/ujra/${AT.mid}/${AT.i}`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ megtartott: AT.megtartott, hozzaadott: AT.hozzaadott }) });
+  if(!r.ok){ const d = await r.json().catch(() => ({})); $('#allapot').textContent = 'HIBA: ' + (d.hiba || r.status); return; }
+  $('#atbal').innerHTML = 'Újrafuttatás…';
+  const vart = async () => {
+    const a = await (await hiv('/allapot/' + AT.mid)).json();
     $('#naplo').textContent = a.naplo.join('\n'); $('#naplo').scrollTop = 1e9;
-    if(!a.kesz) return setTimeout(lep, 1000);
-    $('#allapot').textContent = 'Kész.';
-    $('#eredm').innerHTML = a.fajlok.map(f => `<a href="/letolt/${id}/${encodeURIComponent(f)}?k=${encodeURIComponent(KULCS)}" ${f.includes('BELSO')?'class="belso"':''}>${esc(f)}</a>`).join('')
-      + `<button class="m" style="margin-top:8px" onclick="hiv('/mappa/${id}',{method:'POST'})">Kimeneti mappa megnyitása</button>`;
-    fajlok = []; frissit();
+    if(!a.kesz) return setTimeout(vart, 1000);
+    $('#allapot').textContent = 'Kész.'; AT.fajlok = a.egyedek;
+    $('#eredm').querySelectorAll('a').forEach(x => x.remove());
+    $('#eredm').insertAdjacentHTML('afterbegin', a.fajlok.map(f => `<a href="/letolt/${AT.mid}/${encodeURIComponent(f)}?k=${encodeURIComponent(KULCS)}" ${f.includes('BELSO')?'class="belso"':''}>${esc(f)}</a>`).join(''));
+    atBetolt(AT.i);
   };
-  lep();
+  vart();
+};
+$('#atkesz').onclick = async () => {
+  if(!confirm('Az eredeti fájl(ok) törlődnek a gépről, az átnézés lezárul. A kimenet megmarad. Folytatod?')) return;
+  await hiv('/lezar/' + AT.mid, { method: 'POST' });
+  $('#atnezes').style.display = 'none'; $('#allapot').textContent = 'Lezárva, az eredeti törölve.';
 };
 kategoriak();
 </script>
