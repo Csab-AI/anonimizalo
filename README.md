@@ -18,8 +18,20 @@ but it works on any Hungarian text, and the main model also covers 23 other EU l
 2. You drop in one or more documents and choose what to remove.
 3. You get back the anonymized file and an internal list of what was removed.
 
-Supported files: PDF (text and scanned), Word (.docx), Excel (.xlsx/.xlsm), TXT/MD/CSV.
-The PDF output is image-based, so removed text cannot be recovered from it.
+Supported files: PDF (text and scanned), Word (.docx), Excel (.xlsx/.xlsm), images (JPG, PNG, TIFF,
+BMP, WebP), TXT/MD/CSV. The PDF output is image-based, so removed text cannot be recovered from it.
+Names found in the document are also removed from the output file name.
+
+## Hidden data it removes
+
+| File | Removed or anonymized |
+| --- | --- |
+| Word | Tracked changes (accepted first, so deleted text is gone), comments and their authors, author list, document properties and dates, company / manager / template (app.xml), custom properties, preview image (thumbnail), SharePoint metadata (customXml), attached template path, document variables, mail-merge source, field codes and hyperlink targets with e-mail addresses or names, embedded objects, EXIF data of embedded images. Footnotes, endnotes, text boxes, headers and footers are anonymized like the body. |
+| Excel | Cell comments, document properties, custom properties, preview image, threaded comments, pivot cache data, external link paths and cached values, EXIF of images. Sheet names, headers/footers, drop-down list items, defined names and 8+ digit numbers stored as numbers are anonymized. Hidden sheets, rows and invisible cells are anonymized and reported. |
+| PDF | The output is rebuilt from page images: metadata, comments, attachments, form fields, hidden layers, white text and earlier versions do not get into it. |
+| Images | EXIF (author, GPS, device, serial number, dates), XMP, PNG text fields; visible text is found with OCR and covered. |
+
+Every removal is listed in the internal report.
 
 ## How it recognizes data
 
@@ -62,8 +74,9 @@ Both models are downloaded on first start from a fixed revision and checked with
 ## Limitations – check these manually
 
 - Not recognized: black-ink signatures, black-and-white stamps, logos, photos.
-- Word: embedded images, comments, tracked changes, text boxes.
-- Excel: formulas, comments, images; numbers shorter than 8 digits.
+- Images: faces, licence plates, logos; text inside images embedded in Word.
+- Word: chart labels and SmartArt text.
+- Excel: text inside formulas; charts and images may be dropped from the saved file.
 - No automatic tool finds everything. Review the result before you share a document.
 
 The internal list (`..._kitakarasi_lista_BELSO.html`) contains the original data.
@@ -74,7 +87,6 @@ Do not share it.
 - Reversible pseudonymization: replace data with placeholders, send the text to an AI,
   then write the real data back into the AI's answer – locally.
 - Hungarian inflection handling (e.g. *Kovács Pétert*, *Kovács Péternek* → one placeholder).
-- Detection of hidden content in PDF and Office files (white text, hidden sheets, tracked changes).
 - Detection of hidden instructions for AI (prompt injection) in incoming documents.
 - Browser version that runs fully on the visitor's machine.
 - Published accuracy measurements on a Hungarian test set.

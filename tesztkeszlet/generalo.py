@@ -120,6 +120,8 @@ def main():
         elif t == "xlsx":
             cel = os.path.join(KI, d["nev"] + ".xlsx"); xlsx_ir(d, cimkek, cel)
         fajlok.append({"dok": d["nev"], "fajl": os.path.basename(cel), "tipus": t})
+    import rejtett
+    fajlok += rejtett.mind(KI, cimkek, betu)
     json.dump({"fajlok": fajlok, "cimkek": cimkek}, open(os.path.join(ITT, "cimkek.json"), "w", encoding="utf-8"),
               ensure_ascii=False, indent=1)
     print(f"{len(fajlok)} fájl, {len(cimkek)} címke → {KI}")

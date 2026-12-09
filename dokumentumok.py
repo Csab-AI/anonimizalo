@@ -4,7 +4,7 @@ from datetime import datetime
 
 from motor import KATEGORIAK, alap, helyettesito
 
-TAMOGATOTT = (".pdf", ".docx", ".xlsx", ".xlsm", ".txt", ".md", ".csv")
+TAMOGATOTT = (".pdf", ".docx", ".xlsx", ".xlsm", ".txt", ".md", ".csv", ".jpg", ".jpeg", ".png", ".tif", ".tiff", ".bmp", ".webp")
 
 
 # ---------------------------------------------------------------- Tesseract (szkennelt PDF)
@@ -123,11 +123,46 @@ def pdf_oldalak(ut, naplo, dpi=200):
     return ki
 
 
+def _betu(meret):
+    from PIL import ImageFont
+    for b in ("arial.ttf", "DejaVuSans.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"):
+        try: return ImageFont.truetype(b, meret)
+        except Exception: pass
+    return ImageFont.load_default()
+
+
 def pdf_kitakar(oldalak, talalatok, tabla, cel, dpi=200, kek=True):
-    from PIL import ImageDraw, ImageFont
+    kepek = oldalak_kitakar(oldalak, talalatok, tabla, _betu(int(dpi / 9)), kek)
+    ures = dict(title="Anonimizált dokumentum", author="", subject="", keywords="", creator="", producer="")
+    kepek[0].save(cel, save_all=True, append_images=kepek[1:], resolution=dpi, **ures)
+
+
+def pdf_rejtett(ut, jelentes):
+    """A bemeneti PDF rejtett elemeinek jelzése (a képalapú kimenetből ezek mind kimaradnak)."""
+    import pypdfium2 as pdfium
+    import pypdfium2.raw as raw
+    d = pdfium.PdfDocument(ut); volt = []
+    meta = [k for k, v in d.get_metadata_dict().items() if v and k not in ("CreationDate", "ModDate")]
+    if meta: volt.append("metaadat (" + ", ".join(meta) + ")")
+    try:
+        n = raw.FPDFDoc_GetAttachmentCount(d.raw)
+        if n: volt.append(f"csatolt fájl ({n})")
+    except Exception: pass
+    annot = 0
+    for lap in d:
+        try: annot += raw.FPDFPage_GetAnnotCount(lap.raw)
+        except Exception: pass
+    if annot: volt.append(f"megjegyzés/űrlapmező/hivatkozás ({annot})")
+    try:
+        if raw.FPDF_GetSignatureCount(d.raw): volt.append("digitális aláírás")
+    except Exception: pass
+    d.close()
+    if volt: jelentes.append("Kimaradt a képalapú kimenetből: " + ", ".join(volt))
+
+
+def oldalak_kitakar(oldalak, talalatok, tabla, font, kek=True):
+    from PIL import ImageDraw
     kepek = []
-    try: font = ImageFont.truetype("arial.ttf", int(dpi / 9))
-    except Exception: font = ImageFont.load_default()
     ti = 0
     for szk, dbk, kep, _ in oldalak:
         kep = kep.copy(); d = ImageDraw.Draw(kep)
@@ -155,25 +190,62 @@ def pdf_kitakar(oldalak, talalatok, tabla, cel, dpi=200, kek=True):
                 d.rectangle([x0, y0, x1, y1], fill="black")
                 d.text((x0 + 4, y0 + 2), "[ALÁÍRÁS/BÉLYEGZŐ]", fill="white", font=font)
         kepek.append(kep)
-    kepek[0].save(cel, save_all=True, append_images=kepek[1:], resolution=dpi)
+    return kepek
+
+
+# ---------------------------------------------------------------- kép
+KEPEK = (".jpg", ".jpeg", ".png", ".tif", ".tiff", ".bmp", ".webp")
+
+
+def kep_oldalak(ut, naplo):
+    """Képfájl egy szkennelt oldalként: (szövegek, dobozok, kép, True), mint a pdf_oldalak."""
+    from PIL import Image, ImageOps
+    kep = ImageOps.exif_transpose(Image.open(ut)).convert("RGB")
+    tess = tesseract_utvonal()
+    if not tess:
+        raise RuntimeError("Képfájlhoz Tesseract kell: telepítsd, vagy add meg az útvonalát a TESSERACT környezeti változóban.")
+    naplo("Szövegfelismerés a képen…")
+    nagyitas = max(1.0, 2400 / max(kep.size))         # kis képeken nagyítva pontosabb az OCR
+    ocr_kep = kep.resize((int(kep.width * nagyitas), int(kep.height * nagyitas))) if nagyitas > 1 else kep
+    szk, dbk = [], []
+    for psm in (3, 11):
+        szavak = [(w, tuple(v / nagyitas for v in bb), bl, so) for w, bb, bl, so in ocr_szavak(ocr_kep, tess, psm)]
+        sz, dobozok = szavakbol_szoveg(szavak)
+        szk.append(sz); dbk.append(dobozok)
+    return [(szk, dbk, kep, True)]
+
+
+def kep_kitakar(oldalak, talalatok, tabla, cel):
+    """A kitakart kép mentése ugyanabban a formátumban, metaadat nélkül."""
+    kep = oldalak[0][2]
+    kepek = oldalak_kitakar(oldalak, talalatok, tabla, _betu(max(12, kep.height // 30)), kek=False)
+    fmt = {".jpg": "JPEG", ".jpeg": "JPEG", ".png": "PNG", ".tif": "TIFF", ".tiff": "TIFF", ".bmp": "BMP",
+           ".webp": "WEBP"}[os.path.splitext(cel)[1].lower()]
+    kepek[0].save(cel, fmt, **({"quality": 95} if fmt in ("JPEG", "WEBP") else {}))
 
 
 # ---------------------------------------------------------------- DOCX
 def _docx_bekezdesek(doc):
-    def tabla_bek(t):
-        for sor in t.rows:
-            for c in sor.cells:
-                yield from c.paragraphs
-                for bt in c.tables: yield from tabla_bek(bt)
-    yield from doc.paragraphs
-    for t in doc.tables: yield from tabla_bek(t)
+    """Minden bekezdés: törzs (táblázatok, szövegdobozok is), élőfej, élőláb, lábjegyzet, végjegyzet."""
+    from docx.oxml import parse_xml
+    from docx.oxml.ns import qn
+    from docx.text.paragraph import Paragraph
+    for el in doc.element.body.iter(qn("w:p")):
+        yield Paragraph(el, doc._body)
     for s in doc.sections:
-        for hf in (s.header, s.footer, s.first_page_header, s.first_page_footer):
+        for hf in (s.header, s.footer, s.first_page_header, s.first_page_footer, s.even_page_header, s.even_page_footer):
             try:
-                yield from hf.paragraphs
-                for t in hf.tables: yield from tabla_bek(t)
+                if hf.is_linked_to_previous: continue
+                for el in hf._element.iter(qn("w:p")): yield Paragraph(el, hf)
             except Exception:
                 pass
+    doc._anon_reszek = []
+    for part in doc.part.package.iter_parts():
+        if str(part.partname) in ("/word/footnotes.xml", "/word/endnotes.xml"):
+            el = getattr(part, "_element", None)
+            if el is None:
+                el = parse_xml(part.blob); doc._anon_reszek.append((part, el))
+            for p in el.iter(qn("w:p")): yield Paragraph(p, None)
 
 
 def _csere(szoveg, tl, tabla):
@@ -217,6 +289,9 @@ def docx_kitakar(doc, bek, talalatok, tabla, cel):
                 ri, ci = hatar[pi]; uj[ri][ci] = ""
             ri, ci = hatar[a]; uj[ri][ci] = al
         for r, u in zip(runs, uj): r.text = "".join(u)
+    from lxml import etree
+    for part, el in getattr(doc, "_anon_reszek", []):        # lábjegyzet/végjegyzet visszaírása
+        part._blob = etree.tostring(el, xml_declaration=True, encoding="UTF-8", standalone=True)
     cp = doc.core_properties
     for attr in ("author", "last_modified_by", "comments", "title", "subject", "keywords", "category"):
         try: setattr(cp, attr, "")
@@ -227,19 +302,35 @@ def docx_kitakar(doc, bek, talalatok, tabla, cel):
 # ---------------------------------------------------------------- XLSX
 def xlsx_szegmensek(ut):
     """Szövegcellák soronként, a 8+ jegyű egész számcellák szövegként (számként tárolt azonosító),
-    valamint a munkalapnevek külön szegmensként."""
+    valamint külön szegmensként: munkalapnevek, élőfej/élőláb, legördülő listák elemei, definiált nevek."""
     import openpyxl
     wb = openpyxl.load_workbook(ut)
     szeg, terkep = [], []
+
+    def kulon(fajta, obj, szoveg):
+        if szoveg and szoveg.strip():
+            szeg.append(szoveg); terkep.append([((fajta, obj), 0, len(szoveg))])
+
+    for nev in list(wb.defined_names):
+        kulon("NEV", ("wb", nev), nev.replace("_", " "))
     for ws in wb.worksheets:
-        szeg.append(ws.title); terkep.append([(("LAP", ws), 0, len(ws.title))])
+        kulon("LAP", ws, ws.title)
+        for hf in (ws.oddHeader, ws.oddFooter, ws.evenHeader, ws.evenFooter, ws.firstHeader, ws.firstFooter):
+            for resz in (hf.left, hf.center, hf.right):
+                kulon("HF", resz, resz.text)
+        for dv in ws.data_validations.dataValidation:
+            f1 = dv.formula1 or ""
+            if f1.startswith('"') and f1.endswith('"'):
+                kulon("DV", dv, f1[1:-1].replace(",", " | "))
+        for nev in list(getattr(ws, "defined_names", {}) or {}):
+            kulon("NEV", (ws, nev), nev.replace("_", " "))
         for sor in ws.iter_rows():
             darabok, cellak, pos = [], [], 0
             for c in sor:
                 v = c.value
                 if isinstance(v, bool): continue
                 if isinstance(v, int) and len(str(abs(v))) >= 8: v = str(v)
-                if isinstance(v, str) and v.strip():
+                if isinstance(v, str) and v.strip() and not v.startswith("="):
                     if darabok: darabok.append(" | "); pos += 3
                     cellak.append((c, pos, pos + len(v))); darabok.append(v); pos += len(v)
             if cellak:
@@ -250,36 +341,112 @@ def xlsx_szegmensek(ut):
 _LAPNEV_TILOS = re.compile(r"[\[\]:*?/\\]")
 
 
-def xlsx_kitakar(wb, szeg, terkep, talalatok, tabla, cel):
-    atnevezes = {}
+def _nev_azonosito(s):
+    """Excel-ben érvényes definiált név: betűk, számok, aláhúzás."""
+    s = re.sub(r"[^\w.]+", "_", s).strip("_")
+    return s if s and (s[0].isalpha() or s[0] == "_") else "N_" + s
+
+
+def xlsx_kitakar(wb, szeg, terkep, talalatok, tabla, cel, jelentes=None):
+    jelentes = jelentes if jelentes is not None else []
+    atnevezes, nevcsere = {}, {}
     for s, cellak, tl in zip(szeg, terkep, talalatok):
         for c, ca, cb in cellak:
             belso = [(max(a, ca) - ca, min(b, cb) - ca, k, alap(s[a:b]).strip(" .,:;"))
                      for a, b, k, f, sc in tl if a < cb and b > ca]
             if not belso: continue
-            v = c[1].title if isinstance(c, tuple) else str(c.value); ki, ut = [], 0
+            v = s[ca:cb]; ki, ut = [], 0
             for a, b, k, kulcs in sorted(belso):
                 ki += [v[ut:a], helyettesito(tabla[(k, kulcs)])]; ut = b
             uj = "".join(ki + [v[ut:]])
-            if isinstance(c, tuple):                       # munkalapnév: tiltott karakterek nélkül, max. 31 jel
-                ws = c[1]; uj = _LAPNEV_TILOS.sub("", uj)[:31].strip() or "Munkalap"
+            if not isinstance(c, tuple):
+                c.value = uj; continue
+            fajta, obj = c
+            if fajta == "LAP":                      # munkalapnév: tiltott karakterek nélkül, max. 31 jel
+                ws = obj; uj = _LAPNEV_TILOS.sub("", uj)[:31].strip() or "Munkalap"
                 n, alapnev = 2, uj
                 while uj in wb.sheetnames and uj != ws.title: uj = f"{alapnev[:28]} {n}"; n += 1
                 atnevezes[ws.title] = uj; ws.title = uj
-            else:
-                c.value = uj
-    if atnevezes:                                          # képletekben a régi munkalapnév cseréje
+            elif fajta == "HF":
+                obj.text = uj
+            elif fajta == "DV":
+                obj.formula1 = '"' + uj.replace(" | ", ",") + '"'
+            elif fajta == "NEV":
+                hol, regi = obj
+                ujnev = _nev_azonosito(uj)
+                tar = wb.defined_names if hol == "wb" else hol.defined_names
+                dn = tar[regi]; del tar[regi]; dn.name = ujnev; tar[ujnev] = dn
+                nevcsere[regi] = ujnev
+    if atnevezes or nevcsere:                      # képletekben a régi munkalap- és definiált nevek cseréje
+        def kepletcsere(x):
+            for regi, uj in atnevezes.items():
+                x = x.replace(f"'{regi}'!", f"'{uj}'!").replace(f"{regi}!", f"'{uj}'!")
+            for regi, uj in nevcsere.items():
+                x = re.sub(r"(?<![\w.])" + re.escape(regi) + r"(?![\w.])", uj, x)
+            return x
         for ws in wb.worksheets:
             for sor in ws.iter_rows():
                 for c in sor:
-                    if isinstance(c.value, str) and c.value.startswith("="):
-                        for regi, uj in atnevezes.items():
-                            c.value = c.value.replace(f"'{regi}'!", f"'{uj}'!").replace(f"{regi}!", f"'{uj}'!")
+                    if isinstance(c.value, str) and c.value.startswith("="): c.value = kepletcsere(c.value)
+            for dv in ws.data_validations.dataValidation:
+                if dv.formula1 and not dv.formula1.startswith('"'): dv.formula1 = kepletcsere(dv.formula1)
+        for dn in wb.defined_names.values():
+            if dn.attr_text: dn.attr_text = kepletcsere(dn.attr_text)
+    xlsx_rejtett(wb, jelentes)
+    wb.save(cel)
+
+
+def xlsx_rejtett(wb, jelentes):
+    """Megjegyzések, tulajdonságok, kimutatás-gyorsítótár, külső hivatkozások tisztítása; rejtett elemek jelzése."""
+    from datetime import datetime
+    megj = rejtett_sor = lathatatlan = 0
+    for ws in wb.worksheets:
+        for sor in ws.iter_rows():
+            for c in sor:
+                if c.comment is not None: c.comment = None; megj += 1
+                if c.value is not None and (c.number_format == ";;;" or
+                                            (c.font and c.font.color is not None and str(c.font.color.rgb).upper().endswith("FFFFFF"))):
+                    lathatatlan += 1
+        rejtett_sor += sum(1 for d in ws.row_dimensions.values() if d.hidden)
+        rejtett_sor += sum(1 for d in ws.column_dimensions.values() if d.hidden)
+    if megj: jelentes.append(f"Eltávolítva: cellamegjegyzés (szerzővel együtt) – {megj} db")
+    rejtett_lap = [ws.title for ws in wb.worksheets if ws.sheet_state != "visible"]
+    if rejtett_lap: jelentes.append("Rejtett munkalap (tartalma anonimizálva, de rejtve maradt): " + ", ".join(rejtett_lap))
+    if rejtett_sor: jelentes.append(f"Rejtett sor/oszlop (tartalma anonimizálva): {rejtett_sor} db")
+    if lathatatlan: jelentes.append(f"Láthatatlan cella (;;; formátum vagy fehér betű, tartalma anonimizálva): {lathatatlan} db")
+    # kimutatás-gyorsítótár: az eredeti forrásadatok másolata
+    pv = 0
+    for ws in wb.worksheets:
+        for p in getattr(ws, "_pivots", []):
+            try:
+                c = p.cache; c.records = None; c.saveData = False; c.refreshOnLoad = True
+                from openpyxl.pivot.cache import SharedItems
+                for cf in c.cacheFields: cf.sharedItems = SharedItems()
+                pv += 1
+            except Exception:
+                pass
+    if pv: jelentes.append(f"Kiürítve: kimutatás-gyorsítótár (megnyitáskor frissül) – {pv} db")
+    kulso = 0
+    for el in getattr(wb, "_external_links", []):
+        try:
+            el.file_link.Target = "kulso_forras.xlsx"; el.externalBook.sheetDataSet = None; kulso += 1
+        except Exception:
+            pass
+    if kulso: jelentes.append(f"Kiürítve: külső hivatkozás útvonala és gyorsítótárazott adatai – {kulso} db")
+    p = wb.properties
+    volt = [n for a, n in (("creator", "szerző"), ("lastModifiedBy", "utolsó módosító"), ("title", "cím"),
+                           ("subject", "tárgy"), ("keywords", "kulcsszavak"), ("description", "megjegyzés"),
+                           ("category", "kategória")) if getattr(p, a, None)]
+    if volt: jelentes.append("Eltávolítva: dokumentumtulajdonságok (" + ", ".join(volt) + ")")
+    for a in ("creator", "lastModifiedBy", "title", "subject", "description", "keywords", "category",
+              "identifier", "contentStatus", "version", "revision", "language"):
+        try: setattr(p, a, None)
+        except Exception: pass
+    p.created = p.modified = datetime(2000, 1, 1)
     try:
-        wb.properties.creator = ""; wb.properties.lastModifiedBy = ""
+        if len(wb.custom_doc_props): wb.custom_doc_props.props = []; jelentes.append("Eltávolítva: egyedi tulajdonságok")
     except Exception:
         pass
-    wb.save(cel)
 
 
 # ---------------------------------------------------------------- szöveg
@@ -292,10 +459,10 @@ def szoveg_olvas(ut):
 
 # ---------------------------------------------------------------- lista (belső)
 FORRAS = {"A": "EU-PII modell", "B": "magyar névfelismerő", "R": "szabály", "C": "címke (pl. „név:”)", "T": "továbbterjesztés", "L": "saját lista",
-          "K": "névkiegészítés (a név utáni nagybetűs szó)"}
+          "K": "névkiegészítés (a név utáni nagybetűs szó)", "F": "fájlnév"}
 
 
-def lista_html(fajlnev, tabla, megjegyzesek, cel):
+def lista_html(fajlnev, tabla, megjegyzesek, cel, rejtett=()):
     sorok = []
     egysor = lambda t: re.sub(r"\s+", " ", t)
     for (k, _), e in sorted(tabla.items(), key=lambda x: (list(KATEGORIAK).index(x[0][0]), x[1]["alnev"])):
@@ -309,6 +476,7 @@ def lista_html(fajlnev, tabla, megjegyzesek, cel):
             f"<td>{html.escape(egysor(e['eredeti']))}</td><td>{e['db']}</td>"
             f"<td>{', '.join(FORRAS[x] for x in sorted(f))}</td><td>{html.escape('; '.join(nezd))}</td></tr>")
     mj = "".join(f"<li>{html.escape(m)}</li>" for m in megjegyzesek)
+    rj = "".join(f"<li>{html.escape(m)}</li>" for m in rejtett) or "<li>Nem találtunk rejtett adatot.</li>"
     open(cel, "w", encoding="utf-8").write(f"""<!DOCTYPE html><html lang="hu"><meta charset="utf-8">
 <title>Kitakarási lista – {html.escape(fajlnev)}</title>
 <style>body{{font:14px Segoe UI,Arial,sans-serif;margin:24px;color:#222}}table{{border-collapse:collapse;width:100%}}
@@ -321,4 +489,5 @@ Készült: {datetime.now():%Y.%m.%d %H:%M}, helyben, a gépről semmi nem ment k
 a döntés a tiéd.</p>
 <table><tr><th>Álnév</th><th>Kategória</th><th>Eredeti</th><th>Db</th><th>Ki találta</th><th>Mit érdemes megnézni</th></tr>
 {''.join(sorok)}</table>
+<h3>Rejtett adatok (metaadat, megjegyzés, követett változás stb.)</h3><ul>{rj}</ul>
 <h3>Amit a program nem vizsgált</h3><ul>{mj}</ul></html>""")

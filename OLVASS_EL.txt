@@ -11,7 +11,15 @@ Használat
      (a kimenet a kimenet\ mappába is mentődik)
 
 Mit kezel
-  PDF (szöveges és szkennelt), Word (.docx), Excel (.xlsx/.xlsm), TXT/MD/CSV.
+  PDF (szöveges és szkennelt), Word (.docx), Excel (.xlsx/.xlsm), kép (JPG, PNG, TIFF, BMP, WebP), TXT/MD/CSV.
+  A kimeneti fájl nevéből is kitakarja a dokumentumban talált neveket.
+  Rejtett adatok: Wordben elfogadja a követett változásokat és törli a megjegyzéseket, törli a
+  tulajdonságokat, a cég/felettes/sablon adatot, az előnézeti képet, a SharePoint-metaadatot, a sablon
+  útvonalát, a beágyazott objektumokat és a képek EXIF-adatait; a lábjegyzetet, szövegdobozt is
+  anonimizálja. Excelben törli a megjegyzéseket, tulajdonságokat, a kimutatás-gyorsítótárat; a
+  munkalapnevet, élőfejet, legördülő listát, definiált nevet anonimizálja; a rejtett lapokat jelzi.
+  Képből törli az EXIF-et (GPS, szerző, eszköz), a látható szöveget kitakarja.
+  Minden eltávolítás a belső listában szerepel.
   A PDF kimenet képalapú: a kitakart szöveg nem nyerhető vissza belőle.
   Szkennelt PDF-hez a Tesseract kell (keresi: C:\AI\OCR\tesseract, C:\Program Files\Tesseract-OCR,
   vagy a TESSERACT környezeti változóban megadott útvonal).
@@ -48,8 +56,9 @@ Saját listák (a program mappájában, szövegszerkesztővel)
   soha_ne_takard.txt  – amit a modell tévesen kitakar (pl. Megrendelő)
 
 Amit NEM ismer fel – ezeket nézd át
-  fekete tintás aláírás, fekete-fehér bélyegző, logó, fénykép; Word-ben beágyazott kép, megjegyzés,
-  követett változás, szövegdoboz; Excelben képlet, megjegyzés, kép.
+  fekete tintás aláírás, fekete-fehér bélyegző, logó, arc, rendszám; Wordben diagramfelirat,
+  SmartArt, beágyazott képen lévő szöveg; Excelben a képletek belseje (a diagramok és képek a
+  mentéskor kimaradhatnak).
 
 Adatvédelem
   Az első indításkori modell-letöltés után minden a gépen fut, internet nélkül is. A dokumentum

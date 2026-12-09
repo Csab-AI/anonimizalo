@@ -7,7 +7,7 @@ Szkennelt PDF-hez Tesseract kell magyar nyelvi adattal (TESSDATA_PREFIX vagy TES
 A mérés a kész kimeneti fájlt olvassa vissza (PDF-nél szövegréteg + OCR), és abban keresi
 a címkézett eredeti adatokat. Ami a kimenetben megtalálható, az kiszivárgott.
 """
-import json, os, re, shutil, subprocess, sys, tempfile, time, unicodedata
+import io, json, os, re, shutil, subprocess, sys, tempfile, time, unicodedata
 
 ITT = os.path.dirname(os.path.abspath(__file__))
 PROG = os.path.dirname(ITT)
@@ -27,8 +27,49 @@ def ocr(kep):
     return " ".join(w for w, *_ in D.ocr_szavak(kep, tess))
 
 
+def kep_adatok(kep_vagy_ut):
+    """Egy kép minden olvasható adata: EXIF/XMP/PNG-szöveg + OCR. GPS esetén jelölő szó."""
+    from PIL import Image
+    k = Image.open(kep_vagy_ut) if isinstance(kep_vagy_ut, (str, io.BytesIO)) else kep_vagy_ut
+    r = [str(v) for v in k.info.values() if isinstance(v, (str, bytes))]
+    ex = k.getexif()
+    r += [str(v) for v in ex.values()]
+    for ifd in (0x8769, 0x8825):
+        try: r += [str(v) for v in ex.get_ifd(ifd).values()]
+        except Exception: pass
+    if ex.get_ifd(0x8825): r.append("GPSINFO_BENT")
+    r.append(ocr(k.convert("RGB")))
+    return "\n".join(r)
+
+
+def csomag_szoveg(ut):
+    """OOXML (docx/xlsx): minden XML-rész szövege és attribútumértéke, valamint a beágyazott képek adatai."""
+    import html, zipfile
+    r = []
+    with zipfile.ZipFile(ut) as z:
+        for n in z.namelist():
+            b = z.read(n)
+            if n.endswith((".xml", ".rels", ".vml")):
+                x = b.decode("utf-8", "replace")
+                x = re.sub(r"<[^>]*>", lambda m: " " + " ".join(re.findall(r'"([^"]*)"', m.group(0))) + " ", x)
+                r.append(html.unescape(x))
+            elif n.lower().endswith((".jpg", ".jpeg", ".png", ".tif", ".tiff")):
+                try: r.append(kep_adatok(io.BytesIO(b)))
+                except Exception: pass
+    return "\n".join(r)
+
+
 def kimenet_szoveg(ut):
     kit = os.path.splitext(ut)[1].lower()
+    fajlnev = os.path.splitext(os.path.basename(ut))[0].replace("_", " ")
+    return fajlnev + "\n" + _kimenet_szoveg(ut, kit)
+
+
+def _kimenet_szoveg(ut, kit):
+    if kit in (".docx", ".xlsx", ".xlsm"):
+        return csomag_szoveg(ut)
+    if kit in (".jpg", ".jpeg", ".png", ".tif", ".tiff", ".webp", ".bmp"):
+        return kep_adatok(ut)
     if kit == ".docx":
         import docx
         d = docx.Document(ut); r = [p.text for p in d.paragraphs]
@@ -48,7 +89,10 @@ def kimenet_szoveg(ut):
         return "\n".join(r)
     if kit == ".pdf":
         import pypdfium2 as pdfium
-        p = pdfium.PdfDocument(ut); r = []
+        p = pdfium.PdfDocument(ut); r = [str(v) for v in p.get_metadata_dict().values()]
+        nyers = open(ut, "rb").read()
+        r.append(nyers.decode("latin-1"))
+        r += [m.decode("utf-16-be", "ignore") for m in re.findall(rb"\xfe\xff((?:[\x00-\xff][\x00-\xff])+?)\)", nyers)]
         for o in p:
             r.append(o.get_textpage().get_text_range())
             r.append(ocr(o.render(scale=200 / 72).to_pil()))
@@ -62,12 +106,18 @@ def norm(s):
     return re.sub(r"\s+", " ", unicodedata.normalize("NFC", s)).strip().lower()
 
 
+def norm_atfed(s):
+    return norm(s.replace("_", " "))
+
+
 def szamjegyek(s):
     return re.sub(r"\D", "", s)
 
 
 def kiszivargott(cimke, szoveg_n, szoveg_d, szoveg_eredeti=""):
     v = cimke["szoveg"]
+    if "GPS" in cimke.get("hely", ""):
+        return "gpsinfo_bent" in szoveg_n
     if cimke["kategoria"] == "SZEMÉLY":
         # névrészenként is: a „Molnár Gábortól” akkor is kiszivárgott, ha csak a „Gábortól” maradt meg
         szavak = [w for w in re.findall(r"[^\s.,;:()]+", v) if w[:1].isupper() and len(w) >= 3]
@@ -76,6 +126,8 @@ def kiszivargott(cimke, szoveg_n, szoveg_d, szoveg_eredeti=""):
             return True
     if cimke["kategoria"] in ("AZONOSÍTÓ", "ELÉRHETŐSÉG") and len(szamjegyek(v)) >= 6 and "@" not in v:
         return szamjegyek(v) in szoveg_d
+    if cimke.get("hely") and len(v) >= 6:      # rejtett helyen (útvonal, definiált név) részszóként is számít
+        return norm(v) in szoveg_n
     return re.search(r"(?<!\w)" + re.escape(norm(v)) + r"(?!\w)", szoveg_n) is not None
 
 
@@ -83,7 +135,7 @@ def atfed(a, b):
     da, db = szamjegyek(a), szamjegyek(b)
     if len(da) >= 6 and len(db) >= 6 and (da in db or db in da):
         return True   # azonosító, telefonszám: a számjegyek döntenek (OCR-eltérés a jelekben)
-    a, b = norm(a).strip(" .,:;"), norm(b).strip(" .,:;")
+    a, b = norm_atfed(a).strip(" .,:;"), norm_atfed(b).strip(" .,:;")
     return bool(a) and bool(b) and (a in b or b in a)
 
 
@@ -116,8 +168,11 @@ def main():
         for f in adat["fajlok"]:
             ut = os.path.join(ITT, "fajlok", f["fajl"])
             cimkek = [c for c in adat["cimkek"] if c["dok"] == f["dok"]]
-            t = time.time()
-            cel, _, _ = feldolgoz(motor, ut, os.path.join(tmp, f["dok"]), set(ALAP_BE), lambda *a: None)
+            t = time.time(); elkapott.clear(); hiba = None
+            try:
+                cel, _, _ = feldolgoz(motor, ut, os.path.join(tmp, f["dok"]), set(ALAP_BE), lambda *a: None)
+            except Exception as ex:              # nem támogatott vagy hibás: az eredeti fájl számít kimenetnek
+                hiba, cel = str(ex), ut
             ido = time.time() - t
             ki = kimenet_szoveg(cel); kin, kid = norm(ki), szamjegyek(ki)
             tabla = elkapott.get("tabla", {})
@@ -129,8 +184,8 @@ def main():
             # téves találat: olyan kitakarás, amely egyik címkével sem fed át
             teves = [e["eredeti"] for e in tabla.values() if not any(atfed(e["eredeti"], c["szoveg"]) for c in cimkek)]
             dokok.append({"dok": f["dok"], "tipus": f["tipus"], "ido_s": round(ido, 1), "kitakart_elem": len(tabla),
-                          "teves": teves})
-            print(f"  {f['dok']}: {ido:.1f} s, {len(tabla)} elem, {len(teves)} téves")
+                          "teves": teves, "hiba": hiba})
+            print(f"  {f['dok']}: {ido:.1f} s, {len(tabla)} elem, {len(teves)} téves" + (f"  HIBA: {hiba}" if hiba else ""))
 
     Motor.dokumentum = eredeti
     # összesítés
@@ -192,8 +247,10 @@ def kiir(e, elozo):
           f"{valt(['kovetkezetesseg', 'egy_alnev'], k['egy_alnev'])}")
     for h in k["hibas"]: print("   ", h)
     print("Kiszivárgott:"); [print("   ", r) for r in e["kiszivargott_reszletek"]]
-    print("Excel különleges helyek (munkalapnév, számcella):"); [print(f"    {i['dok']} {i['hely']}: {'KISZIVÁRGOTT' if i['kiszivargott'] else 'kitakarva'}")
-                                   for i in e["ismert_hianyossagok"]]
+    rh = e["ismert_hianyossagok"]
+    print(f"Rejtett és különleges helyek: {sum(not i['kiszivargott'] for i in rh)}/{len(rh)} kitakarva")
+    for i in rh:
+        print(f"    {'KISZIVÁRGOTT' if i['kiszivargott'] else 'rendben     '}  {i['dok']} – {i['hely']}: {i['szoveg']}")
 
 
 if __name__ == "__main__":

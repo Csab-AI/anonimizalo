@@ -34,6 +34,26 @@
    "dok": "07_szkennelt_level",
    "fajl": "07_szkennelt_level.pdf",
    "tipus": "szkennelt"
+  },
+  {
+   "dok": "08_word_rejtett",
+   "fajl": "08_ajanlat_Varga_Bence.docx",
+   "tipus": "docx"
+  },
+  {
+   "dok": "09_excel_rejtett",
+   "fajl": "09_Omega_koltsegkeret.xlsx",
+   "tipus": "xlsx"
+  },
+  {
+   "dok": "10_pdf_rejtett",
+   "fajl": "10_level_Balogh_Henrietta.pdf",
+   "tipus": "pdf"
+  },
+  {
+   "dok": "11_kep_rejtett",
+   "fajl": "11_helyszin_Fekete_Lilla.jpg",
+   "tipus": "kep"
   }
  ],
  "cimkek": [
@@ -566,6 +586,377 @@
    "kategoria": "ELÉRHETŐSÉG",
    "entitas": "E12",
    "szoveg": "+36 52 123 456"
+  },
+  {
+   "dok": "08_word_rejtett",
+   "kategoria": "SZEMÉLY",
+   "entitas": "P3",
+   "szoveg": "Molnár Gábor",
+   "hely": "Word: megjegyzés szövege"
+  },
+  {
+   "dok": "08_word_rejtett",
+   "kategoria": "SZEMÉLY",
+   "entitas": "P5",
+   "szoveg": "Horváth-Nagy Réka",
+   "hely": "Word: megjegyzés szerzője"
+  },
+  {
+   "dok": "08_word_rejtett",
+   "kategoria": "SZEMÉLY",
+   "entitas": "P13",
+   "szoveg": "Kiss Éva",
+   "hely": "Word: rejtett formázású szöveg"
+  },
+  {
+   "dok": "08_word_rejtett",
+   "kategoria": "SZEMÉLY",
+   "entitas": "P11",
+   "szoveg": "Lakatos Zoltán",
+   "hely": "Word: beágyazott kép EXIF-adata"
+  },
+  {
+   "dok": "08_word_rejtett",
+   "kategoria": "AZONOSÍTÓ",
+   "entitas": "X1",
+   "szoveg": "SN-4417-0099",
+   "hely": "Word: beágyazott kép EXIF (sorozatszám)"
+  },
+  {
+   "dok": "08_word_rejtett",
+   "kategoria": "SZEMÉLY",
+   "entitas": "P8",
+   "szoveg": "Varga Bence",
+   "hely": "Word: szerző (tulajdonság)"
+  },
+  {
+   "dok": "08_word_rejtett",
+   "kategoria": "SZEMÉLY",
+   "entitas": "P7",
+   "szoveg": "Fekete Lilla",
+   "hely": "Word: utolsó módosító (tulajdonság)"
+  },
+  {
+   "dok": "08_word_rejtett",
+   "kategoria": "SZEMÉLY",
+   "entitas": "P2",
+   "szoveg": "Kovács Péter",
+   "hely": "Word: cím (tulajdonság)"
+  },
+  {
+   "dok": "08_word_rejtett",
+   "kategoria": "SZEMÉLY",
+   "entitas": "P4",
+   "szoveg": "Takács Eszter",
+   "hely": "Word: követett változás (beszúrt)"
+  },
+  {
+   "dok": "08_word_rejtett",
+   "kategoria": "SZEMÉLY",
+   "entitas": "P8",
+   "szoveg": "Varga Bence",
+   "hely": "Word: követett változás (törölt)"
+  },
+  {
+   "dok": "08_word_rejtett",
+   "kategoria": "ELÉRHETŐSÉG",
+   "entitas": "E9",
+   "szoveg": "06 30 222 3344",
+   "hely": "Word: követett változás (törölt)"
+  },
+  {
+   "dok": "08_word_rejtett",
+   "kategoria": "SZEMÉLY",
+   "entitas": "P2",
+   "szoveg": "Kovács Péter",
+   "hely": "Word: követett változás szerzője"
+  },
+  {
+   "dok": "08_word_rejtett",
+   "kategoria": "SZEMÉLY",
+   "entitas": "P7",
+   "szoveg": "Fekete Lilla",
+   "hely": "Word: szövegdoboz"
+  },
+  {
+   "dok": "08_word_rejtett",
+   "kategoria": "ELÉRHETŐSÉG",
+   "entitas": "E13",
+   "szoveg": "lakatos.zoltan@omega-ingatlan.hu",
+   "hely": "Word: hivatkozás címe (mailto)"
+  },
+  {
+   "dok": "08_word_rejtett",
+   "kategoria": "ELÉRHETŐSÉG",
+   "entitas": "E10",
+   "szoveg": "varga.bence88@pelda.hu",
+   "hely": "Word: mezőkód"
+  },
+  {
+   "dok": "08_word_rejtett",
+   "kategoria": "SZEMÉLY",
+   "entitas": "P12",
+   "szoveg": "Balogh Henrietta",
+   "hely": "Word: lábjegyzet"
+  },
+  {
+   "dok": "08_word_rejtett",
+   "kategoria": "ELÉRHETŐSÉG",
+   "entitas": "E8",
+   "szoveg": "reka.hn@gammagepeszet.hu",
+   "hely": "Word: szerzők listája (people.xml)"
+  },
+  {
+   "dok": "08_word_rejtett",
+   "kategoria": "CÉG",
+   "entitas": "C6",
+   "szoveg": "Omega Ingatlan Kft.",
+   "hely": "Word: egyedi tulajdonság"
+  },
+  {
+   "dok": "08_word_rejtett",
+   "kategoria": "SZEMÉLY",
+   "entitas": "P11",
+   "szoveg": "Lakatos Zoltán",
+   "hely": "Word: egyedi tulajdonság"
+  },
+  {
+   "dok": "08_word_rejtett",
+   "kategoria": "CÉG",
+   "entitas": "C1",
+   "szoveg": "Alfa Építő Kft.",
+   "hely": "Word: cég (app.xml)"
+  },
+  {
+   "dok": "08_word_rejtett",
+   "kategoria": "SZEMÉLY",
+   "entitas": "P1",
+   "szoveg": "Szabó Anna",
+   "hely": "Word: felettes (app.xml)"
+  },
+  {
+   "dok": "08_word_rejtett",
+   "kategoria": "SZEMÉLY",
+   "entitas": "P2",
+   "szoveg": "Kovacs_Peter",
+   "hely": "Word: sablon útvonala (settings)"
+  },
+  {
+   "dok": "08_word_rejtett",
+   "kategoria": "CÉG",
+   "entitas": "C6",
+   "szoveg": "Omega Ingatlan",
+   "hely": "Word: dokumentumváltozó (settings)"
+  },
+  {
+   "dok": "08_word_rejtett",
+   "kategoria": "ELÉRHETŐSÉG",
+   "entitas": "E12",
+   "szoveg": "+36 52 123 456",
+   "hely": "Word: előnézeti kép (thumbnail)"
+  },
+  {
+   "dok": "08_word_rejtett",
+   "kategoria": "SZEMÉLY",
+   "entitas": "P8",
+   "szoveg": "Varga Bence",
+   "hely": "fájlnév"
+  },
+  {
+   "dok": "09_excel_rejtett",
+   "kategoria": "SZEMÉLY",
+   "entitas": "P3",
+   "szoveg": "Molnár Gábor",
+   "hely": "Excel: cellamegjegyzés szövege"
+  },
+  {
+   "dok": "09_excel_rejtett",
+   "kategoria": "SZEMÉLY",
+   "entitas": "P5",
+   "szoveg": "Horváth-Nagy Réka",
+   "hely": "Excel: cellamegjegyzés szerzője"
+  },
+  {
+   "dok": "09_excel_rejtett",
+   "kategoria": "CÉG",
+   "entitas": "C3",
+   "szoveg": "Gamma Gépészet Bt.",
+   "hely": "Excel: legördülő lista eleme"
+  },
+  {
+   "dok": "09_excel_rejtett",
+   "kategoria": "CÉG",
+   "entitas": "C5",
+   "szoveg": "Epszilon Acél Kft.",
+   "hely": "Excel: legördülő lista eleme"
+  },
+  {
+   "dok": "09_excel_rejtett",
+   "kategoria": "CÉG",
+   "entitas": "C6",
+   "szoveg": "Omega Ingatlan Kft.",
+   "hely": "Excel: élőfej"
+  },
+  {
+   "dok": "09_excel_rejtett",
+   "kategoria": "SZEMÉLY",
+   "entitas": "P12",
+   "szoveg": "Balogh Henrietta",
+   "hely": "Excel: rejtett munkalap"
+  },
+  {
+   "dok": "09_excel_rejtett",
+   "kategoria": "SZEMÉLY",
+   "entitas": "P7",
+   "szoveg": "Fekete Lilla",
+   "hely": "Excel: nagyon rejtett munkalap"
+  },
+  {
+   "dok": "09_excel_rejtett",
+   "kategoria": "SZEMÉLY",
+   "entitas": "P13",
+   "szoveg": "Kiss Éva",
+   "hely": "Excel: rejtett sor"
+  },
+  {
+   "dok": "09_excel_rejtett",
+   "kategoria": "SZEMÉLY",
+   "entitas": "P4",
+   "szoveg": "Takács Eszter",
+   "hely": "Excel: láthatatlan formátumú cella"
+  },
+  {
+   "dok": "09_excel_rejtett",
+   "kategoria": "SZEMÉLY",
+   "entitas": "P2",
+   "szoveg": "Kovacs_Peter",
+   "hely": "Excel: definiált név"
+  },
+  {
+   "dok": "09_excel_rejtett",
+   "kategoria": "SZEMÉLY",
+   "entitas": "P8",
+   "szoveg": "Varga Bence",
+   "hely": "Excel: szerző (tulajdonság)"
+  },
+  {
+   "dok": "09_excel_rejtett",
+   "kategoria": "SZEMÉLY",
+   "entitas": "P1",
+   "szoveg": "Szabó Anna",
+   "hely": "Excel: cím (tulajdonság)"
+  },
+  {
+   "dok": "09_excel_rejtett",
+   "kategoria": "CÉG",
+   "entitas": "C1",
+   "szoveg": "Alfa Építő Kft.",
+   "hely": "Excel: cég (app.xml)"
+  },
+  {
+   "dok": "09_excel_rejtett",
+   "kategoria": "CÉG",
+   "entitas": "C6",
+   "szoveg": "Omega",
+   "hely": "fájlnév"
+  },
+  {
+   "dok": "10_pdf_rejtett",
+   "kategoria": "SZEMÉLY",
+   "entitas": "P11",
+   "szoveg": "Lakatos Zoltán",
+   "hely": "PDF: szerző (metaadat)"
+  },
+  {
+   "dok": "10_pdf_rejtett",
+   "kategoria": "SZEMÉLY",
+   "entitas": "P12",
+   "szoveg": "Balogh Henrietta",
+   "hely": "PDF: cím (metaadat)"
+  },
+  {
+   "dok": "10_pdf_rejtett",
+   "kategoria": "SZEMÉLY",
+   "entitas": "P2",
+   "szoveg": "Kovács Péter",
+   "hely": "PDF: tárgy (metaadat)"
+  },
+  {
+   "dok": "10_pdf_rejtett",
+   "kategoria": "SZEMÉLY",
+   "entitas": "P14",
+   "szoveg": "Fehér Ernő",
+   "hely": "PDF: fehér betűs szöveg"
+  },
+  {
+   "dok": "10_pdf_rejtett",
+   "kategoria": "SZEMÉLY",
+   "entitas": "P13",
+   "szoveg": "Kiss Éva",
+   "hely": "PDF: megjegyzés (annotáció)"
+  },
+  {
+   "dok": "10_pdf_rejtett",
+   "kategoria": "ELÉRHETŐSÉG",
+   "entitas": "E14",
+   "szoveg": "+36 20 333 4455",
+   "hely": "PDF: megjegyzés (annotáció)"
+  },
+  {
+   "dok": "10_pdf_rejtett",
+   "kategoria": "SZEMÉLY",
+   "entitas": "P12",
+   "szoveg": "Balogh Henrietta",
+   "hely": "fájlnév"
+  },
+  {
+   "dok": "11_kep_rejtett",
+   "kategoria": "SZEMÉLY",
+   "entitas": "P7",
+   "szoveg": "Fekete Lilla",
+   "hely": "Kép: látható szöveg"
+  },
+  {
+   "dok": "11_kep_rejtett",
+   "kategoria": "ELÉRHETŐSÉG",
+   "entitas": "E7",
+   "szoveg": "+36 30 444 2211",
+   "hely": "Kép: látható szöveg"
+  },
+  {
+   "dok": "11_kep_rejtett",
+   "kategoria": "CÍM",
+   "entitas": "A3",
+   "szoveg": "Hajdúnánás, 2215/4 hrsz.",
+   "hely": "Kép: látható szöveg"
+  },
+  {
+   "dok": "11_kep_rejtett",
+   "kategoria": "SZEMÉLY",
+   "entitas": "P11",
+   "szoveg": "Lakatos Zoltán",
+   "hely": "Kép: EXIF leírás"
+  },
+  {
+   "dok": "11_kep_rejtett",
+   "kategoria": "AZONOSÍTÓ",
+   "entitas": "X1",
+   "szoveg": "SN-4417-0099",
+   "hely": "Kép: EXIF sorozatszám"
+  },
+  {
+   "dok": "11_kep_rejtett",
+   "kategoria": "CÍM",
+   "entitas": "G1",
+   "szoveg": "47/1 51/1 30/1",
+   "hely": "Kép: EXIF GPS-koordináta"
+  },
+  {
+   "dok": "11_kep_rejtett",
+   "kategoria": "SZEMÉLY",
+   "entitas": "P7",
+   "szoveg": "Fekete Lilla",
+   "hely": "fájlnév"
   }
  ]
 }
