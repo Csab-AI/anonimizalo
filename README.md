@@ -75,6 +75,18 @@ Both models are downloaded on first start from a fixed revision and checked with
 | Face detection (YuNet) | [opencv/face_detection_yunet](https://huggingface.co/opencv/face_detection_yunet) | 0.2 MB | MIT |
 | Hungarian NER (int8 ONNX) | [daraboscs/nerkor-hubert-hungarian-onnx-int8](https://huggingface.co/daraboscs/nerkor-hubert-hungarian-onnx-int8), an ONNX export of [NYTK/named-entity-recognition-nerkor-hubert-hungarian](https://huggingface.co/NYTK/named-entity-recognition-nerkor-hubert-hungarian) | 111 MB | Apache-2.0 |
 
+## Measured results
+
+| Test | Result |
+| --- | --- |
+| Own Hungarian test set (17 files: contracts, minutes, bids, CV, e-mail, Excel, scanned letter, images, hidden data) | 0 leaks in the output files, 79/79 hidden places cleaned, 6/6 inflected names with one pseudonym |
+| Independent synthetic set: 400 Hungarian texts from `ai4privacy/pii-masking-openpii-1m` (validation) | 98.7% of 2,142 personal data items covered, 97.1% precision (masked characters that were really personal data) |
+| Same Hungarian construction texts, EU-PII model alone vs. full pipeline | 75% → 100% of items covered |
+
+Caveats: the own test set was used during development, so it is optimistic. The EU-PII model was trained on the
+training part of the ai4privacy dataset, so the independent result is favourable to it. Scripts and results are in
+`tesztkeszlet/`.
+
 ## Limitations – check these manually
 
 - Not recognized: black-ink signatures, black-and-white stamps, logos, photos.

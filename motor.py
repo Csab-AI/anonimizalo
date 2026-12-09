@@ -317,12 +317,19 @@ class Motor:
     # -- egy szöveg felismerése
     def _modell_szuro(self, szoveg, a, b, k, f, sc):
         v = szoveg[a:b].strip()
+        elotte = szoveg[max(0, a - 40):a].lower()
+        jegy = sum(c.isdigit() for c in v)
         if k == "ELÉRHETŐSÉG" and "@" not in v and not v.lower().startswith(("http", "www")):
-            if not TELEFON_JEL.search(v): return False          # pl. 313 131 838 nem telefonszám
+            # pl. 313 131 838 nem telefonszám – kivéve, ha a modell biztos, és hosszú vagy telefonra utal a környezet
+            if not TELEFON_JEL.search(v) and not (sc >= 0.97 and (jegy >= 10 or re.search(
+                    r"(tel|hív|hiv|elérhet|elerhet|mobil|phone|fax)", elotte))):
+                return False
         if k in ("AZONOSÍTÓ", "ELÉRHETŐSÉG"):
             if re.match(r"\s*(ft|huf|forint|eur|€|,-)", szoveg[b:b + 10].lower()): return False   # pénzösszeg
-            if OSSZEG_MINTA.match(v) and not re.search(r"(tel|nüj|nuj|azonos)", szoveg[max(0, a - 40):a].lower()):
-                return False   # ezres tagolású szám = összeg
+            if OSSZEG_MINTA.match(v) and not re.search(r"(tel|nüj|nuj|azonos|taj|biztosít)", elotte):
+                # ezres tagolású szám = összeg; a 3-3-3 tagolású, nem 000-ra végződő 9 jegy (TAJ alak) kivétel
+                if not (sc >= 0.95 and re.fullmatch(r"\d{3} \d{3} \d{3}", v) and not v.endswith("000")):
+                    return False
         if k == "CÉG" and f == "A" and sc < 0.85 and not CEGFORMA.search(v) and not (v.isupper() and len(v) >= 3):
             return False
         return True

@@ -1,0 +1,21 @@
+
+Csak a magyar névfelismerő (huBERT)  (21 s)
+  AZONOSÍTÓ       2/460    0.4%
+  CÍM           284/641   44.3%
+  ELÉRHETŐSÉG     0/372    0.0%
+  SZEMÉLY       561/669   83.9%
+  ÖSSZESEN     847/2142  39.5%   pontosság (kitakart karakterek jogos része): 94.7%
+
+Csak az EU-PII modell  (52 s)
+  AZONOSÍTÓ     443/460   96.3%
+  CÍM           636/641   99.2%
+  ELÉRHETŐSÉG   371/372   99.7%
+  SZEMÉLY       665/669   99.4%
+  ÖSSZESEN     2115/2142  98.7%   pontosság (kitakart karakterek jogos része): 99.4%
+
+Teljes anonimizáló (két modell + szabályok + továbbterjesztés)  (73 s)
+  AZONOSÍTÓ     441/460   95.9%
+  CÍM           636/641   99.2%
+  ELÉRHETŐSÉG   371/372   99.7%
+  SZEMÉLY       666/669   99.6%
+  ÖSSZESEN     2114/2142  98.7%   pontosság (kitakart karakterek jogos része): 97.1%

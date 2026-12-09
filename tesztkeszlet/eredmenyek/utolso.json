@@ -1,6 +1,6 @@
 {
- "datum": "2026-12-09 09:39",
- "modell_betoltes_s": 2.7,
+ "datum": "2026-12-09 09:51",
+ "modell_betoltes_s": 2.6,
  "cimkek": 86,
  "kiszivargott": 0,
  "kategoriak": {
@@ -521,7 +521,7 @@
   {
    "dok": "01_szerzodes",
    "tipus": "docx",
-   "ido_s": 1.3,
+   "ido_s": 1.4,
    "kitakart_elem": 26,
    "teves": [
     "2026/118"
@@ -531,7 +531,7 @@
   {
    "dok": "02_jegyzokonyv",
    "tipus": "pdf",
-   "ido_s": 2.0,
+   "ido_s": 2.1,
    "kitakart_elem": 17,
    "teves": [],
    "hiba": null
@@ -555,7 +555,7 @@
   {
    "dok": "05_email",
    "tipus": "txt",
-   "ido_s": 0.4,
+   "ido_s": 0.3,
    "kitakart_elem": 12,
    "teves": [],
    "hiba": null
@@ -579,7 +579,7 @@
   {
    "dok": "08_word_rejtett",
    "tipus": "docx",
-   "ido_s": 0.4,
+   "ido_s": 0.5,
    "kitakart_elem": 6,
    "teves": [
     "Picture"
@@ -589,7 +589,7 @@
   {
    "dok": "09_excel_rejtett",
    "tipus": "xlsx",
-   "ido_s": 0.4,
+   "ido_s": 0.5,
    "kitakart_elem": 8,
    "teves": [],
    "hiba": null
@@ -597,7 +597,7 @@
   {
    "dok": "10_pdf_rejtett",
    "tipus": "pdf",
-   "ido_s": 0.8,
+   "ido_s": 0.9,
    "kitakart_elem": 2,
    "teves": [],
    "hiba": null
@@ -613,7 +613,7 @@
   {
    "dok": "12_kep_png_qr",
    "tipus": "kep",
-   "ido_s": 0.6,
+   "ido_s": 0.8,
    "kitakart_elem": 0,
    "teves": [],
    "hiba": null
@@ -637,7 +637,7 @@
   {
    "dok": "15_excel_hivatkozas_tabla",
    "tipus": "xlsx",
-   "ido_s": 0.4,
+   "ido_s": 0.3,
    "kitakart_elem": 7,
    "teves": [
     "Zsaluzás"
@@ -647,7 +647,7 @@
   {
    "dok": "16_pdf_kep_szoveg",
    "tipus": "pdf",
-   "ido_s": 1.1,
+   "ido_s": 1.0,
    "kitakart_elem": 1,
    "teves": [],
    "hiba": null
@@ -655,7 +655,7 @@
   {
    "dok": "17_regi_doc",
    "tipus": "doc",
-   "ido_s": 0.6,
+   "ido_s": 0.9,
    "kitakart_elem": 2,
    "teves": [],
    "hiba": null
