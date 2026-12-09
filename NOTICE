@@ -15,6 +15,10 @@ They are not included in this repository.
    Licensed under the Apache License, Version 2.0.
    Used here as an int8 ONNX export: daraboscs/nerkor-hubert-hungarian-onnx-int8.
 
+3. Face detection model
+   opencv/face_detection_yunet (Hugging Face), YuNet by Shiqi Yu et al.
+   Licensed under the MIT License.
+
 Python dependencies (installed separately with pip) keep their own licenses:
 ONNX Runtime (MIT), tokenizers (Apache-2.0), NumPy (BSD), pypdfium2 (Apache-2.0/BSD),
 Pillow (MIT-CMU), OpenCV (Apache-2.0), openpyxl (MIT), python-docx (MIT),

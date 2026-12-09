@@ -1,6 +1,6 @@
 """Egy fájl teljes útja: beolvasás → rejtett adatok előkészítése → felismerés → kitakarás → rejtett adatok
 tisztítása → kitakarási lista. A kimeneti fájl neve is anonimizált."""
-import os, re, tempfile
+import os, re, shutil, subprocess, tempfile
 
 import dokumentumok as D
 import tisztito as T
@@ -18,9 +18,9 @@ def szoveg_csere(tabla, x, szavankent=False):
         for v in (e["eredeti"], e.get("alap", "")):
             v = alap(v).strip(" .,:;")
             if len(v) >= 4: parok.setdefault(v, h)
-            if szavankent and e["kategoria"] in ("SZEMÉLY", "CÉG"):
-                for w in re.findall(r"[^\W\d_]{4,}", v):
-                    if w not in ALTALANOS_A: parok.setdefault(w, h)
+        if szavankent and e["kategoria"] in ("SZEMÉLY", "CÉG"):   # csak a nagybetűs névszavak
+            for w in re.findall(r"[^\W\d_]{4,}", e["eredeti"]):
+                if w[0].isupper() and alap(w) not in ALTALANOS_A: parok.setdefault(alap(w), h)
     xa = alap(x); talalat = []
     for v in sorted(parok, key=len, reverse=True):
         rx = r"(?<![^\W_])" + r"[\s_.\-]+".join(re.escape(w) for w in v.split()) + r"(?![^\W_])"
@@ -52,14 +52,61 @@ def _fajlnev(motor, nev, tabla, kategoriak):
     return re.sub(r'[<>:"/\\|?*\x00-\x1f]', "", uj).strip("._") or "dokumentum"
 
 
+REGI = {".doc": "docx", ".rtf": "docx", ".odt": "docx", ".xls": "xlsx", ".ods": "xlsx"}
+
+
+def libreoffice():
+    for j in (shutil.which("soffice"), shutil.which("libreoffice"),
+              r"C:\Program Files\LibreOffice\program\soffice.exe",
+              r"C:\Program Files (x86)\LibreOffice\program\soffice.exe",
+              "/Applications/LibreOffice.app/Contents/MacOS/soffice"):
+        if j and os.path.exists(j): return j
+    return None
+
+
+def regi_atalakit(ut, mappa, naplo):
+    """Régi vagy más irodai formátum (.doc, .xls, .rtf, .odt, .ods) átalakítása .docx/.xlsx-re a helyben
+    telepített LibreOffice-szal. A fájl nem hagyja el a gépet."""
+    so = libreoffice()
+    kit = os.path.splitext(ut)[1].lower()
+    if not so:
+        raise RuntimeError(f"A(z) {kit} formátumhoz LibreOffice kell (ingyenes), vagy mentsd el a fájlt "
+                           f".{REGI[kit]} formátumban, és azt töltsd be.")
+    naplo(f"{kit} átalakítása .{REGI[kit]} formátumra (LibreOffice, helyben)…")
+    subprocess.run([so, "--headless", "--norestore", "--convert-to", REGI[kit], "--outdir", mappa, ut],
+                   capture_output=True, timeout=300,
+                   creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    cel = os.path.join(mappa, os.path.splitext(os.path.basename(ut))[0] + "." + REGI[kit])
+    if not os.path.exists(cel): raise RuntimeError(f"Nem sikerült átalakítani: {os.path.basename(ut)}")
+    return cel
+
+
 def feldolgoz(motor: Motor, ut, kimeneti_mappa, kategoriak, naplo=print):
     nev, kit = os.path.splitext(os.path.basename(ut))
     kit = kit.lower()
-    if kit not in D.TAMOGATOTT:
-        raise ValueError(f"Nem támogatott fájltípus: {kit} (támogatott: {', '.join(D.TAMOGATOTT)})")
+    if kit not in D.TAMOGATOTT and kit not in REGI:
+        raise ValueError(f"Nem támogatott fájltípus: {kit} (támogatott: {', '.join(D.TAMOGATOTT + tuple(REGI))})")
+    atalakitas_tmp = None
+    if kit in REGI:
+        atalakitas_tmp = tempfile.mkdtemp()
+        try:
+            ut = regi_atalakit(ut, atalakitas_tmp, naplo)
+        except Exception:
+            shutil.rmtree(atalakitas_tmp, ignore_errors=True); raise
+        eredeti_kit, kit = kit, "." + REGI[kit]
+    try:
+        cel, lista, n = _feldolgoz(motor, ut, nev, kit, kimeneti_mappa, kategoriak, naplo,
+                                   [f"A {eredeti_kit} fájl helyben .{kit[1:]} formátumra alakítva, a kimenet .{kit[1:]}."]
+                                   if atalakitas_tmp else [])
+    finally:
+        if atalakitas_tmp: shutil.rmtree(atalakitas_tmp, ignore_errors=True)
+    return cel, lista, n
+
+
+def _feldolgoz(motor, ut, nev, kit, kimeneti_mappa, kategoriak, naplo, rejtett_elo):
     motor.listak_betolt()
     os.makedirs(kimeneti_mappa, exist_ok=True)
-    megj, rejtett = [], []
+    megj, rejtett = [], list(rejtett_elo)
 
     def felismer(szegmensek):
         return motor.dokumentum(list(szegmensek), kategoriak, naplo)
@@ -68,7 +115,7 @@ def feldolgoz(motor: Motor, ut, kimeneti_mappa, kategoriak, naplo=print):
         if kit == ".pdf":
             naplo("PDF beolvasása…")
             D.pdf_rejtett(ut, rejtett)
-            oldalak = D.pdf_oldalak(ut, naplo)
+            oldalak = D.pdf_oldalak(ut, naplo, jelentes=rejtett)
             szk = sum(1 for o in oldalak if o[3])
             naplo(f"{len(oldalak)} oldal ({szk} szkennelt). Felismerés…")
             tal, tabla = felismer([sz for o in oldalak for sz in o[0]])
@@ -87,25 +134,22 @@ def feldolgoz(motor: Motor, ut, kimeneti_mappa, kategoriak, naplo=print):
             naplo("Kép beolvasása…")
             with open(ut, "rb") as f: _, volt = T.kep_metaadat_nelkul(f.read(), kit)
             if volt: rejtett.append("Eltávolítva a képből: " + ", ".join(volt))
-            oldalak = D.kep_oldalak(ut, naplo)
+            oldalak = D.kep_oldalak(ut, naplo, rejtett)
             tal, tabla = felismer(oldalak[0][0])
             uj_nev = _fajlnev(motor, nev, tabla, kategoriak)
             cel = os.path.join(kimeneti_mappa, f"{uj_nev}_anonim{kit}")
             D.kep_kitakar(oldalak, tal, tabla, cel)
-            megj.append("A képen a felismert szöveget takarja ki. Arcot, rendszámot, logót, aláírást nem ismer fel – "
-                        "ezeket nézd át.")
+            megj.append("A képen a felismert szöveget, a QR-kódokat és az arcokat takarja ki. Rendszámot, logót, "
+                        "aláírást, vonalkódot nem ismer fel – ezeket nézd át.")
         elif kit == ".docx":
             elo = T.docx_elokeszit(ut, os.path.join(tmp, "elo.docx"), rejtett)
             doc, bek, szeg = D.docx_szegmensek(elo)
+            extra = T.docx_extra_szovegek(elo)       # kép leírása, könyvjelző, diagram stb.
             naplo(f"{len(szeg)} bekezdés. Felismerés…")
-            tal, tabla = felismer(szeg)
+            tal, tabla = felismer(szeg + extra)
+            tal = tal[:len(szeg)]
             uj_nev = _fajlnev(motor, nev, tabla, kategoriak)
             cel = os.path.join(kimeneti_mappa, f"{uj_nev}_anonim.docx")
-            cp = doc.core_properties
-            volt = [n for a, n in (("author", "szerző"), ("last_modified_by", "utolsó módosító"), ("title", "cím"),
-                                   ("subject", "tárgy"), ("keywords", "kulcsszavak"), ("comments", "megjegyzés"),
-                                   ("category", "kategória")) if getattr(cp, a, None)]
-            if volt: rejtett.append("Eltávolítva: dokumentumtulajdonságok (" + ", ".join(volt) + ")")
             D.docx_kitakar(doc, bek, tal, tabla, cel)
             T.docx_utofeldolgoz(cel, rejtett, lambda x: szoveg_csere(tabla, x))
             megj.append("A diagramok feliratait és a SmartArt-ábrák szövegét a program nem vizsgálta; "
@@ -116,7 +160,7 @@ def feldolgoz(motor: Motor, ut, kimeneti_mappa, kategoriak, naplo=print):
             tal, tabla = felismer(szeg)
             uj_nev = _fajlnev(motor, nev, tabla, kategoriak)
             cel = os.path.join(kimeneti_mappa, f"{uj_nev}_anonim{kit}")
-            D.xlsx_kitakar(wb, szeg, terkep, tal, tabla, cel, rejtett)
+            D.xlsx_kitakar(wb, szeg, terkep, tal, tabla, cel, rejtett, lambda x: szoveg_csere(tabla, x))
             T.xlsx_utofeldolgoz(cel, rejtett)
             megj.append("A cellák, munkalapnevek, élőfejek, legördülő listák, definiált nevek és a 8+ jegyű egész "
                         "számcellák szövegét vizsgálta. A képletek belsejét, a diagramokat és a képeket nem; "

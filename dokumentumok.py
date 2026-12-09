@@ -83,11 +83,17 @@ def szavakbol_szoveg(szavak):
 
 
 # ---------------------------------------------------------------- PDF
-def pdf_oldalak(ut, naplo, dpi=200):
-    """Oldalanként: (szöveg, karakter-dobozok képpontban, oldalkép, szkennelt?)."""
+def pdf_oldalak(ut, naplo, dpi=200, jelentes=None):
+    """Oldalanként: (szövegek, karakter-dobozok képpontban, oldalkép, szkennelt?, védendő területek).
+    Szöveges oldalon a szövegréteg mellé szövegfelismerés is fut: a képekben lévő és a körvonalazott
+    (nem kijelölhető) szöveg külön szegmensként kerül a felismerésbe. QR-kódot minden oldalon,
+    arcot a szkennelt oldalakon és a beágyazott képeken keres."""
     import pypdfium2 as pdfium
+    import pypdfium2.raw as raw
+    from kepvedelem import vedendo_teruletek
+    jelentes = jelentes if jelentes is not None else []
     doc = pdfium.PdfDocument(ut)
-    tess = None
+    tess = tesseract_utvonal()
     ki = []
     for i in range(len(doc)):
         lap = doc[i]
@@ -95,8 +101,9 @@ def pdf_oldalak(ut, naplo, dpi=200):
         tp = lap.get_textpage()
         n = tp.count_chars()
         sz = tp.get_text_range() if n else ""
+        H = lap.get_height(); k = dpi / 72
+        vedett, jel = vedendo_teruletek(kep, arc=False)            # QR-kód az egész oldalon
         if len(sz.strip()) >= 30:
-            H = lap.get_height(); k = dpi / 72
             dobozok = []
             for ci in range(n):
                 ch = sz[ci] if ci < len(sz) else " "
@@ -104,13 +111,34 @@ def pdf_oldalak(ut, naplo, dpi=200):
                 l, b, r, t = tp.get_charbox(ci)
                 dobozok.append((l * k, (H - t) * k, r * k, (H - b) * k))
             sz = sz[:len(dobozok)]
-            ki.append(([sz], [dobozok], kep, False))
+            szk, dbk = [sz], [dobozok]
+            # beágyazott képek: arc
+            try:
+                for obj in lap.get_objects(filter=(raw.FPDF_PAGEOBJ_IMAGE,), max_depth=3):
+                    l, b, r, t = obj.get_pos()
+                    v, j = vedendo_teruletek(kep, arc=True, terulet=(l * k, (H - t) * k, r * k, (H - b) * k))
+                    vedett += [x for x in v if x[4] == "[ARC]"]; jel += [x for x in j if x.startswith("Arc")]
+            except Exception:
+                pass
+            # szövegfelismerés a szövegrétegen kívüli szövegre (kép, körvonalazott betű)
+            if tess:
+                ocr_kep = lap.render(scale=300 / 72).to_pil().convert("RGB")
+                arany = dpi / 300
+                meglevo = [d for d in dobozok if d]
+                def fedett(bb):
+                    cx, cy = (bb[0] + bb[2]) / 2, (bb[1] + bb[3]) / 2
+                    return any(d[0] - 2 <= cx <= d[2] + 2 and d[1] - 2 <= cy <= d[3] + 2 for d in meglevo)
+                szavak = [(w, tuple(v * arany for v in bb), bl, so) for w, bb, bl, so in ocr_szavak(ocr_kep, tess, 11)]
+                szavak = [x for x in szavak if len(x[0].strip()) > 1 and not fedett(x[1])]
+                if szavak:
+                    s2, d2 = szavakbol_szoveg(szavak); szk.append(s2); dbk.append(d2)
+            ki.append((szk, dbk, kep, False, vedett))
         else:
-            if tess is None:
-                tess = tesseract_utvonal()
-                if not tess:
-                    raise RuntimeError("Szkennelt PDF-hez Tesseract kell: telepítsd, vagy add meg az útvonalát a TESSERACT környezeti változóban.")
+            if not tess:
+                raise RuntimeError("Szkennelt PDF-hez Tesseract kell: telepítsd, vagy add meg az útvonalát a TESSERACT környezeti változóban.")
             naplo(f"  {i + 1}. oldal: szkennelt, szövegfelismerés…")
+            v, j = vedendo_teruletek(kep, arc=True)
+            vedett += [x for x in v if x[4] == "[ARC]"]; jel += [x for x in j if x.startswith("Arc")]
             ocr_kep = tablavonal_torles(lap.render(scale=300 / 72).to_pil().convert("RGB"))
             arany = dpi / 300
             # két menet: normál oldalelrendezés (psm 3) + szórt szöveg (psm 11), ez utóbbi a táblázatcellákat jobban fogja
@@ -119,7 +147,8 @@ def pdf_oldalak(ut, naplo, dpi=200):
                 szavak = [(w, tuple(v * arany for v in bb), bl, so) for w, bb, bl, so in ocr_szavak(ocr_kep, tess, psm)]
                 sz, dobozok = szavakbol_szoveg(szavak)
                 szk.append(sz); dbk.append(dobozok)
-            ki.append((szk, dbk, kep, True))
+            ki.append((szk, dbk, kep, True, vedett))
+        jelentes += [f"{i + 1}. oldal: {x}" for x in jel]
     return ki
 
 
@@ -164,8 +193,12 @@ def oldalak_kitakar(oldalak, talalatok, tabla, font, kek=True):
     from PIL import ImageDraw
     kepek = []
     ti = 0
-    for szk, dbk, kep, _ in oldalak:
+    for o in oldalak:
+        szk, dbk, kep = o[0], o[1], o[2]
         kep = kep.copy(); d = ImageDraw.Draw(kep)
+        for x0, y0, x1, y1, felirat in (o[4] if len(o) > 4 else []):     # QR-kód, arc
+            d.rectangle([x0, y0, x1, y1], fill="black")
+            d.text((x0 + 4, y0 + 2), felirat, fill="white", font=font)
         menetek = []
         for sz, dobozok in zip(szk, dbk):
             menetek += [(sz, dobozok, t) for t in talalatok[ti]]; ti += 1
@@ -197,7 +230,7 @@ def oldalak_kitakar(oldalak, talalatok, tabla, font, kek=True):
 KEPEK = (".jpg", ".jpeg", ".png", ".tif", ".tiff", ".bmp", ".webp")
 
 
-def kep_oldalak(ut, naplo):
+def kep_oldalak(ut, naplo, jelentes=None):
     """Képfájl egy szkennelt oldalként: (szövegek, dobozok, kép, True), mint a pdf_oldalak."""
     from PIL import Image, ImageOps
     kep = ImageOps.exif_transpose(Image.open(ut)).convert("RGB")
@@ -212,7 +245,10 @@ def kep_oldalak(ut, naplo):
         szavak = [(w, tuple(v / nagyitas for v in bb), bl, so) for w, bb, bl, so in ocr_szavak(ocr_kep, tess, psm)]
         sz, dobozok = szavakbol_szoveg(szavak)
         szk.append(sz); dbk.append(dobozok)
-    return [(szk, dbk, kep, True)]
+    from kepvedelem import vedendo_teruletek
+    vedett, jel = vedendo_teruletek(kep, arc=True)
+    if jelentes is not None: jelentes += jel
+    return [(szk, dbk, kep, True, vedett)]
 
 
 def kep_kitakar(oldalak, talalatok, tabla, cel):
@@ -311,6 +347,7 @@ def xlsx_szegmensek(ut):
         if szoveg and szoveg.strip():
             szeg.append(szoveg); terkep.append([((fajta, obj), 0, len(szoveg))])
 
+    szamformak = set()
     for nev in list(wb.defined_names):
         kulon("NEV", ("wb", nev), nev.replace("_", " "))
     for ws in wb.worksheets:
@@ -322,11 +359,20 @@ def xlsx_szegmensek(ut):
             f1 = dv.formula1 or ""
             if f1.startswith('"') and f1.endswith('"'):
                 kulon("DV", dv, f1[1:-1].replace(",", " | "))
+            for attr in ("prompt", "promptTitle", "error", "errorTitle"):
+                kulon("DVT", (dv, attr), getattr(dv, attr, None))
+        for tnev in list(ws.tables.keys()):
+            kulon("TBL", (ws, tnev), tnev.replace("_", " "))
         for nev in list(getattr(ws, "defined_names", {}) or {}):
             kulon("NEV", (ws, nev), nev.replace("_", " "))
         for sor in ws.iter_rows():
             darabok, cellak, pos = [], [], 0
             for c in sor:
+                if c.hyperlink is not None and c.hyperlink.tooltip:
+                    kulon("HLT", c, c.hyperlink.tooltip)
+                if c.number_format and '"' in c.number_format and c.number_format not in szamformak:
+                    szamformak.add(c.number_format)
+                    for lit in re.findall(r'"([^"]{3,})"', c.number_format): kulon("NF", (c.number_format, lit), lit)
                 v = c.value
                 if isinstance(v, bool): continue
                 if isinstance(v, int) and len(str(abs(v))) >= 8: v = str(v)
@@ -347,9 +393,9 @@ def _nev_azonosito(s):
     return s if s and (s[0].isalpha() or s[0] == "_") else "N_" + s
 
 
-def xlsx_kitakar(wb, szeg, terkep, talalatok, tabla, cel, jelentes=None):
+def xlsx_kitakar(wb, szeg, terkep, talalatok, tabla, cel, jelentes=None, csere_szoveg=None):
     jelentes = jelentes if jelentes is not None else []
-    atnevezes, nevcsere = {}, {}
+    atnevezes, nevcsere, szamforma = {}, {}, {}
     for s, cellak, tl in zip(szeg, terkep, talalatok):
         for c, ca, cb in cellak:
             belso = [(max(a, ca) - ca, min(b, cb) - ca, k, alap(s[a:b]).strip(" .,:;"))
@@ -371,6 +417,16 @@ def xlsx_kitakar(wb, szeg, terkep, talalatok, tabla, cel, jelentes=None):
                 obj.text = uj
             elif fajta == "DV":
                 obj.formula1 = '"' + uj.replace(" | ", ",") + '"'
+            elif fajta == "DVT":
+                setattr(obj[0], obj[1], uj)
+            elif fajta == "HLT":
+                obj.hyperlink.tooltip = uj
+            elif fajta == "NF":
+                forma, lit = obj; szamforma[forma] = szamforma.get(forma, forma).replace(f'"{lit}"', f'"{uj}"')
+            elif fajta == "TBL":
+                ws, regi = obj; t = ws.tables[regi]; ujnev = _nev_azonosito(uj)
+                del ws.tables[regi]; t.name = t.displayName = ujnev; ws.tables[ujnev] = t
+                nevcsere[regi] = ujnev
             elif fajta == "NEV":
                 hol, regi = obj
                 ujnev = _nev_azonosito(uj)
@@ -392,6 +448,23 @@ def xlsx_kitakar(wb, szeg, terkep, talalatok, tabla, cel, jelentes=None):
                 if dv.formula1 and not dv.formula1.startswith('"'): dv.formula1 = kepletcsere(dv.formula1)
         for dn in wb.defined_names.values():
             if dn.attr_text: dn.attr_text = kepletcsere(dn.attr_text)
+    nf = getattr(wb, "_number_formats", None)       # a stílustárban is (különben a régi formátum bent marad)
+    if nf is not None:
+        for i, f_ in enumerate(list(nf)):
+            if f_ in szamforma: nf[i] = szamforma[f_]
+    hiv = 0
+    for ws in wb.worksheets:                       # számformátumok, cellahivatkozások címe
+        for sor in ws.iter_rows():
+            for c in sor:
+                if c.number_format in szamforma: c.number_format = szamforma[c.number_format]
+                h = c.hyperlink
+                if h is not None and h.target:
+                    t = h.target
+                    if t.lower().startswith("mailto:"): uj = "mailto:anonim@example.invalid"
+                    elif re.search(r"[\w.+-]+@[\w-]+\.", t) or (csere_szoveg and csere_szoveg(t) != t): uj = "https://example.invalid/"
+                    else: uj = t
+                    if uj != t: h.target = uj; hiv += 1
+    if hiv: jelentes.append(f"Anonimizálva: cellahivatkozás címe – {hiv} db")
     xlsx_rejtett(wb, jelentes)
     wb.save(cel)
 

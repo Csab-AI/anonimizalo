@@ -1,6 +1,6 @@
 {
- "datum": "2026-12-09 09:25",
- "modell_betoltes_s": 2.6,
+ "datum": "2026-12-09 09:39",
+ "modell_betoltes_s": 2.7,
  "cimkek": 86,
  "kiszivargott": 0,
  "kategoriak": {
@@ -31,9 +31,9 @@
   }
  },
  "teves_talalat": {
-  "db": 1,
-  "kitakart_elem": 108,
-  "arany_%": 0.9
+  "db": 3,
+  "kitakart_elem": 126,
+  "arany_%": 2.4
  },
  "kovetkezetesseg": {
   "tobbalaku_szemely": 6,
@@ -370,6 +370,150 @@
    "hely": "fájlnév",
    "szoveg": "Fekete Lilla",
    "kiszivargott": false
+  },
+  {
+   "dok": "12_kep_png_qr",
+   "hely": "Kép: PNG szövegmező",
+   "szoveg": "Molnár Gábor",
+   "kiszivargott": false
+  },
+  {
+   "dok": "12_kep_png_qr",
+   "hely": "Kép: PNG nemzetközi szövegmező",
+   "szoveg": "Szabó Anna",
+   "kiszivargott": false
+  },
+  {
+   "dok": "12_kep_png_qr",
+   "hely": "Kép: fájl végére fűzött adat",
+   "szoveg": "Kovács Péter",
+   "kiszivargott": false
+  },
+  {
+   "dok": "12_kep_png_qr",
+   "hely": "Kép: QR-kód tartalma",
+   "szoveg": "balogh.h@omega-ingatlan.hu",
+   "kiszivargott": false
+  },
+  {
+   "dok": "13_kep_jpg_vege",
+   "hely": "Kép: fájl végére fűzött adat (JPEG)",
+   "szoveg": "Takács Eszter",
+   "kiszivargott": false
+  },
+  {
+   "dok": "14_word_kep_konyvjelzo",
+   "hely": "Word: kép levágott része",
+   "szoveg": "Szabó Anna",
+   "kiszivargott": false
+  },
+  {
+   "dok": "14_word_kep_konyvjelzo",
+   "hely": "Word: kép leírása (helyettesítő szöveg)",
+   "szoveg": "Kovács Péter",
+   "kiszivargott": false
+  },
+  {
+   "dok": "14_word_kep_konyvjelzo",
+   "hely": "Word: kép neve",
+   "szoveg": "Kovacs_Peter",
+   "kiszivargott": false
+  },
+  {
+   "dok": "14_word_kep_konyvjelzo",
+   "hely": "Word: könyvjelző neve",
+   "szoveg": "Molnar_Gabor",
+   "kiszivargott": false
+  },
+  {
+   "dok": "14_word_kep_konyvjelzo",
+   "hely": "Word: hivatkozás tooltipje",
+   "szoveg": "Balogh Henrietta",
+   "kiszivargott": false
+  },
+  {
+   "dok": "14_word_kep_konyvjelzo",
+   "hely": "Word: tartalomvezérlő címe",
+   "szoveg": "Fekete Lilla",
+   "kiszivargott": false
+  },
+  {
+   "dok": "14_word_kep_konyvjelzo",
+   "hely": "Word: nyomtatóbeállítás",
+   "szoveg": "Varga Bence",
+   "kiszivargott": false
+  },
+  {
+   "dok": "14_word_kep_konyvjelzo",
+   "hely": "Word: diagram címe",
+   "szoveg": "Horváth-Nagy Réka",
+   "kiszivargott": false
+  },
+  {
+   "dok": "15_excel_hivatkozas_tabla",
+   "hely": "Excel: cellahivatkozás címe",
+   "szoveg": "fekete.lilla@pelda.hu",
+   "kiszivargott": false
+  },
+  {
+   "dok": "15_excel_hivatkozas_tabla",
+   "hely": "Excel: cellahivatkozás tooltipje",
+   "szoveg": "Fekete Lilla",
+   "kiszivargott": false
+  },
+  {
+   "dok": "15_excel_hivatkozas_tabla",
+   "hely": "Excel: adatérvényesítés üzenete",
+   "szoveg": "Molnár Gábor",
+   "kiszivargott": false
+  },
+  {
+   "dok": "15_excel_hivatkozas_tabla",
+   "hely": "Excel: adatérvényesítés hibaüzenete",
+   "szoveg": "Varga Bence",
+   "kiszivargott": false
+  },
+  {
+   "dok": "15_excel_hivatkozas_tabla",
+   "hely": "Excel: táblázat neve",
+   "szoveg": "Kovacs_Peter",
+   "kiszivargott": false
+  },
+  {
+   "dok": "15_excel_hivatkozas_tabla",
+   "hely": "Excel: egyéni számformátum",
+   "szoveg": "Szabó Anna",
+   "kiszivargott": false
+  },
+  {
+   "dok": "16_pdf_kep_szoveg",
+   "hely": "PDF: szöveg beágyazott képen",
+   "szoveg": "Takács Eszter",
+   "kiszivargott": false
+  },
+  {
+   "dok": "16_pdf_kep_szoveg",
+   "hely": "PDF: QR-kód tartalma",
+   "szoveg": "+36304442211",
+   "kiszivargott": false
+  },
+  {
+   "dok": "17_regi_doc",
+   "hely": "Régi .doc: szöveg",
+   "szoveg": "Lakatos Zoltán",
+   "kiszivargott": false
+  },
+  {
+   "dok": "17_regi_doc",
+   "hely": "Régi .doc: szöveg",
+   "szoveg": "+36 30 444 2211",
+   "kiszivargott": false
+  },
+  {
+   "dok": "17_regi_doc",
+   "hely": "Régi .doc: szerző",
+   "szoveg": "Fekete Lilla",
+   "kiszivargott": false
   }
  ],
  "kiszivargott_reszletek": [],
@@ -377,7 +521,7 @@
   {
    "dok": "01_szerzodes",
    "tipus": "docx",
-   "ido_s": 1.2,
+   "ido_s": 1.3,
    "kitakart_elem": 26,
    "teves": [
     "2026/118"
@@ -387,16 +531,16 @@
   {
    "dok": "02_jegyzokonyv",
    "tipus": "pdf",
-   "ido_s": 0.7,
-   "kitakart_elem": 16,
+   "ido_s": 2.0,
+   "kitakart_elem": 17,
    "teves": [],
    "hiba": null
   },
   {
    "dok": "03_ajanlat",
    "tipus": "pdf",
-   "ido_s": 0.4,
-   "kitakart_elem": 8,
+   "ido_s": 1.4,
+   "kitakart_elem": 9,
    "teves": [],
    "hiba": null
   },
@@ -411,7 +555,7 @@
   {
    "dok": "05_email",
    "tipus": "txt",
-   "ido_s": 0.3,
+   "ido_s": 0.4,
    "kitakart_elem": 12,
    "teves": [],
    "hiba": null
@@ -419,7 +563,7 @@
   {
    "dok": "06_koltsegvetes",
    "tipus": "xlsx",
-   "ido_s": 0.6,
+   "ido_s": 0.5,
    "kitakart_elem": 7,
    "teves": [],
    "hiba": null
@@ -427,7 +571,7 @@
   {
    "dok": "07_szkennelt_level",
    "tipus": "szkennelt",
-   "ido_s": 2.1,
+   "ido_s": 2.4,
    "kitakart_elem": 7,
    "teves": [],
    "hiba": null
@@ -436,14 +580,16 @@
    "dok": "08_word_rejtett",
    "tipus": "docx",
    "ido_s": 0.4,
-   "kitakart_elem": 5,
-   "teves": [],
+   "kitakart_elem": 6,
+   "teves": [
+    "Picture"
+   ],
    "hiba": null
   },
   {
    "dok": "09_excel_rejtett",
    "tipus": "xlsx",
-   "ido_s": 0.5,
+   "ido_s": 0.4,
    "kitakart_elem": 8,
    "teves": [],
    "hiba": null
@@ -451,7 +597,7 @@
   {
    "dok": "10_pdf_rejtett",
    "tipus": "pdf",
-   "ido_s": 0.2,
+   "ido_s": 0.8,
    "kitakart_elem": 2,
    "teves": [],
    "hiba": null
@@ -459,8 +605,58 @@
   {
    "dok": "11_kep_rejtett",
    "tipus": "kep",
-   "ido_s": 0.6,
+   "ido_s": 0.7,
    "kitakart_elem": 5,
+   "teves": [],
+   "hiba": null
+  },
+  {
+   "dok": "12_kep_png_qr",
+   "tipus": "kep",
+   "ido_s": 0.6,
+   "kitakart_elem": 0,
+   "teves": [],
+   "hiba": null
+  },
+  {
+   "dok": "13_kep_jpg_vege",
+   "tipus": "kep",
+   "ido_s": 0.5,
+   "kitakart_elem": 0,
+   "teves": [],
+   "hiba": null
+  },
+  {
+   "dok": "14_word_kep_konyvjelzo",
+   "tipus": "docx",
+   "ido_s": 0.5,
+   "kitakart_elem": 5,
+   "teves": [],
+   "hiba": null
+  },
+  {
+   "dok": "15_excel_hivatkozas_tabla",
+   "tipus": "xlsx",
+   "ido_s": 0.4,
+   "kitakart_elem": 7,
+   "teves": [
+    "Zsaluzás"
+   ],
+   "hiba": null
+  },
+  {
+   "dok": "16_pdf_kep_szoveg",
+   "tipus": "pdf",
+   "ido_s": 1.1,
+   "kitakart_elem": 1,
+   "teves": [],
+   "hiba": null
+  },
+  {
+   "dok": "17_regi_doc",
+   "tipus": "doc",
+   "ido_s": 0.6,
+   "kitakart_elem": 2,
    "teves": [],
    "hiba": null
   }

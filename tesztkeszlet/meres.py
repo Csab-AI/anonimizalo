@@ -21,17 +21,29 @@ EREDM = os.path.join(ITT, "eredmenyek")
 
 
 # ---------------------------------------------------------------- kimenet visszaolvasása
+def qr_szoveg(kep):
+    """QR-kódok tartalma a képen (OpenCV)."""
+    try:
+        import cv2, numpy as np
+        ok, adat, _, _ = cv2.QRCodeDetector().detectAndDecodeMulti(np.array(kep.convert("RGB")))
+        return " ".join(a for a in (adat or []) if a) if ok else ""
+    except Exception:
+        return ""
+
+
 def ocr(kep):
     tess = D.tesseract_utvonal()
-    if not tess: return ""
-    return " ".join(w for w, *_ in D.ocr_szavak(kep, tess))
+    if not tess: return qr_szoveg(kep)
+    return " ".join(w for w, *_ in D.ocr_szavak(kep, tess)) + " " + qr_szoveg(kep)
 
 
 def kep_adatok(kep_vagy_ut):
     """Egy kép minden olvasható adata: EXIF/XMP/PNG-szöveg + OCR. GPS esetén jelölő szó."""
     from PIL import Image
-    k = Image.open(kep_vagy_ut) if isinstance(kep_vagy_ut, (str, io.BytesIO)) else kep_vagy_ut
-    r = [str(v) for v in k.info.values() if isinstance(v, (str, bytes))]
+    nyers = open(kep_vagy_ut, "rb").read() if isinstance(kep_vagy_ut, str) else kep_vagy_ut.getvalue()
+    k = Image.open(io.BytesIO(nyers))
+    r = [nyers.decode("utf-8", "ignore"), nyers.decode("latin-1")]       # szövegmezők, fájlvégi adat
+    r += [str(v) for v in k.info.values() if isinstance(v, (str, bytes))]
     ex = k.getexif()
     r += [str(v) for v in ex.values()]
     for ifd in (0x8769, 0x8825):
@@ -56,6 +68,8 @@ def csomag_szoveg(ut):
             elif n.lower().endswith((".jpg", ".jpeg", ".png", ".tif", ".tiff")):
                 try: r.append(kep_adatok(io.BytesIO(b)))
                 except Exception: pass
+            else:                                   # bináris rész (pl. nyomtatóbeállítás): UTF-16 és Latin-1 szöveg
+                r.append(b.decode("utf-16-le", "ignore")); r.append(b.decode("latin-1"))
     return "\n".join(r)
 
 

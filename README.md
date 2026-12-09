@@ -28,8 +28,11 @@ Names found in the document are also removed from the output file name.
 | --- | --- |
 | Word | Tracked changes (accepted first, so deleted text is gone), comments and their authors, author list, document properties and dates, company / manager / template (app.xml), custom properties, preview image (thumbnail), SharePoint metadata (customXml), attached template path, document variables, mail-merge source, field codes and hyperlink targets with e-mail addresses or names, embedded objects, EXIF data of embedded images. Footnotes, endnotes, text boxes, headers and footers are anonymized like the body. |
 | Excel | Cell comments, document properties, custom properties, preview image, threaded comments, pivot cache data, external link paths and cached values, EXIF of images. Sheet names, headers/footers, drop-down list items, defined names and 8+ digit numbers stored as numbers are anonymized. Hidden sheets, rows and invisible cells are anonymized and reported. |
-| PDF | The output is rebuilt from page images: metadata, comments, attachments, form fields, hidden layers, white text and earlier versions do not get into it. |
-| Images | EXIF (author, GPS, device, serial number, dates), XMP, PNG text fields; visible text is found with OCR and covered. |
+| PDF | The output is rebuilt from page images: metadata, comments, attachments, form fields, hidden layers, white text and earlier versions do not get into it. Text inside images and outlined (non-selectable) text is found with OCR; QR codes and faces in images are covered. |
+| Images | Always re-encoded without metadata: EXIF (author, GPS, device, serial number, maker notes, embedded thumbnail), XMP, IPTC, ICC profile, PNG text fields, C2PA, data appended after the image. Visible text (OCR), QR codes and faces are covered. |
+| Word, more | Image names and alt text, really cropped images (Word keeps the cropped part in the file), bookmark names, content control titles, hyperlink tooltips, chart and SmartArt text, printer settings, add-in data, ink, macros, document IDs. |
+| Excel, more | Cell hyperlink targets and tooltips, data validation messages, table names, custom number formats. Charts, images, shapes, slicers, data model, connections and printer settings are not carried over. |
+| Old formats | .doc, .xls, .rtf, .odt, .ods are converted locally with LibreOffice (if installed) and saved as .docx/.xlsx. |
 
 Every removal is listed in the internal report.
 
@@ -69,13 +72,14 @@ Both models are downloaded on first start from a fixed revision and checked with
 | Model | Source | Size | License |
 | --- | --- | --- | --- |
 | EU-PII (int8 ONNX) | [bardsai/eu-pii-anonimization-multilang-v3](https://huggingface.co/bardsai/eu-pii-anonimization-multilang-v3) | 309 MB + 34 MB tokenizer | Apache-2.0 |
+| Face detection (YuNet) | [opencv/face_detection_yunet](https://huggingface.co/opencv/face_detection_yunet) | 0.2 MB | MIT |
 | Hungarian NER (int8 ONNX) | [daraboscs/nerkor-hubert-hungarian-onnx-int8](https://huggingface.co/daraboscs/nerkor-hubert-hungarian-onnx-int8), an ONNX export of [NYTK/named-entity-recognition-nerkor-hubert-hungarian](https://huggingface.co/NYTK/named-entity-recognition-nerkor-hubert-hungarian) | 111 MB | Apache-2.0 |
 
 ## Limitations – check these manually
 
 - Not recognized: black-ink signatures, black-and-white stamps, logos, photos.
-- Images: faces, licence plates, logos; text inside images embedded in Word.
-- Word: chart labels and SmartArt text.
+- Images: licence plates, logos, barcodes other than QR; text inside images embedded in Word or Excel.
+- Face detection can miss faces in profile or very small; QR detection can miss damaged codes.
 - Excel: text inside formulas; charts and images may be dropped from the saved file.
 - No automatic tool finds everything. Review the result before you share a document.
 

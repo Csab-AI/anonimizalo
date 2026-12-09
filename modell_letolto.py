@@ -5,6 +5,7 @@ Mindkét felismerő modell első indításkor a Hugging Face-ről töltődik le,
   - EU-PII modell (bardsai/eu-pii-anonimization-multilang-v3, Apache-2.0), kb. 343 MB
   - magyar névfelismerő (NYTK/named-entity-recognition-nerkor-hubert-hungarian, Apache-2.0)
     8 bites ONNX-változata (daraboscs/nerkor-hubert-hungarian-onnx-int8), kb. 112 MB
+  - arcfelismerő a képekhez (opencv/face_detection_yunet, MIT), kb. 0,2 MB
 Utána a program internet nélkül fut, dokumentum soha nem megy ki.
 """
 import hashlib
@@ -16,6 +17,8 @@ MODELLEK = os.path.join(ITT, "modellek")
 
 _EU = "https://huggingface.co/bardsai/eu-pii-anonimization-multilang-v3/resolve/091984b5fbce4c161abc4776ed0f4e3206e1b374/"
 _HU = "https://huggingface.co/daraboscs/nerkor-hubert-hungarian-onnx-int8/resolve/a3d0b92504372b2f5a87011e3aec0ec4af4ee132/"
+
+_ARC = "https://huggingface.co/opencv/face_detection_yunet/resolve/3cc26e7f1014a5ee5d74a42acee58bafc9d0a310/"
 
 # (helyi útvonal, letöltési cím vagy None, sha256)
 FAJLOK = [
@@ -31,6 +34,8 @@ FAJLOK = [
      "89d9e8d08b28cc5d8b09a8c9f40d16e5e7e1b9ad1ca680b2cc598a5febf26f57"),
     ("hubert-ner/config.json", _HU + "config.json",
      "dbb518e75bb948ee2f624b25cd7b21cf2f9af0ad15b46a3e0c4517e779595183"),
+    ("arc/face_detection_yunet_2023mar.onnx", _ARC + "face_detection_yunet_2023mar.onnx",
+     "8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4"),
 ]
 
 

@@ -18,7 +18,11 @@ Mit kezel
   útvonalát, a beágyazott objektumokat és a képek EXIF-adatait; a lábjegyzetet, szövegdobozt is
   anonimizálja. Excelben törli a megjegyzéseket, tulajdonságokat, a kimutatás-gyorsítótárat; a
   munkalapnevet, élőfejet, legördülő listát, definiált nevet anonimizálja; a rejtett lapokat jelzi.
-  Képből törli az EXIF-et (GPS, szerző, eszköz), a látható szöveget kitakarja.
+  Képből minden metaadatot töröl (EXIF, GPS, gyártói jegyzet, előnézet, XMP, ICC, a fájl végére fűzött
+  adat), a látható szöveget, a QR-kódot és az arcot kitakarja. PDF-ben a képekben lévő szöveget is
+  felismeri. Wordben a képek nevét, leírását, a levágott képrészt, könyvjelzőt, diagramszöveget is
+  kezeli; Excelben a cellahivatkozást, az adatérvényesítési üzenetet, a táblanevet, a számformátumot.
+  Régi formátum (.doc, .xls, .rtf, .odt, .ods): LibreOffice-szal (ha telepítve van) alakítja át.
   Minden eltávolítás a belső listában szerepel.
   A PDF kimenet képalapú: a kitakart szöveg nem nyerhető vissza belőle.
   Szkennelt PDF-hez a Tesseract kell (keresi: C:\AI\OCR\tesseract, C:\Program Files\Tesseract-OCR,
