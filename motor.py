@@ -821,7 +821,7 @@ class Motor:
                           alap(CEGFORMA.sub("", to) if k == "CÉG" else to).strip(" .,:;-"))
                     if tk not in alnevek:
                         szaml[k] += 1; alnevek[tk] = f"[{k}-{szaml[k]}]"
-                    tabla[kulcs] = {"alnev": alnevek[tk], "rag": rag, "alap": tk[1], "kategoria": k,
+                    tabla[kulcs] = {"alnev": alnevek[tk], "rag": rag, "to": to, "alap": tk[1], "kategoria": k,
                                     "eredeti": s[a:b], "forras": set(), "db": 0, "min_pont": 1.0}
                 e = tabla[kulcs]; e["forras"].update(f); e["db"] += 1; e["min_pont"] = min(e["min_pont"], sc)
         # névrészek az egész név álnevét kapják (pl. "Kovácsék" -> a "Kovács Péter" álneve), ha egyértelmű
@@ -870,7 +870,7 @@ class Motor:
             szamok = [int(m.group(1)) for e in tabla.values() if e["kategoria"] == k
                       for m in [re.search(r"-(\d+)\]$", e["alnev"])] if m]
             al = f"[{k}-{max(szamok, default=0) + 1}]"
-        tabla[kulcs] = {"alnev": al, "rag": rag, "alap": ta, "kategoria": k, "eredeti": eredeti,
+        tabla[kulcs] = {"alnev": al, "rag": rag, "to": to, "alap": ta, "kategoria": k, "eredeti": eredeti,
                         "forras": set(forras), "db": 1, "min_pont": sc}
         return tabla[kulcs]
 

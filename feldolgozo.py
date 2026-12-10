@@ -4,6 +4,7 @@ import os, re, shutil, subprocess, tempfile, zipfile
 
 import dokumentumok as D
 import tisztito as T
+import visszaallit as V
 from motor import ALTALANOS_A, Motor, alap, helyettesito
 
 
@@ -168,6 +169,22 @@ def _oldal_ellenorzes(motor, o, kep, takart, tabla, kategoriak):
     return maradt, uj, False
 
 
+def _anonim_szoveg(oldalak, tal, tabla):
+    """Az anonimizált szöveg oldalanként (a PDF/kép mellé külön .txt-nek, MI-szolgáltatásnak átadható formában).
+    Szkennelt oldalnál az első (normál elrendezésű) olvasat; a visszaolvasáskor utólag talált adatok is cserélődnek."""
+    ki, ti = [], 0
+    for n, o in enumerate(oldalak, 1):
+        db = len(o["szk"]); reszek = o["szk"][:1] if o.get("szkennelt") else o["szk"]
+        sorok = []
+        for j, sz in enumerate(reszek):
+            s = Motor.csere(sz, tal[ti + j], tabla)
+            for a, b, h in sorted(ismert_keres(tabla, s), reverse=True): s = s[:a] + h + s[b:]
+            if s.strip(): sorok.append(s.strip())
+        ti += db
+        ki.append(f"=== {n}. oldal ===\n" + "\n".join(sorok))
+    return "\n\n".join(ki) + "\n"
+
+
 def _dolt_kepek(motor, o, kep, tabla, kategoriak):
     """Szöveges oldalba illesztett, ferdén álló kép (pl. beszkennelt, döntött igazolás): a képrészletet kiegyenesítve
     olvassuk el, és a találatokat a döntésnek megfelelő (elforgatott) dobozzal takarjuk ki. Visszaad: találatok száma."""
@@ -257,6 +274,7 @@ def _feldolgoz(motor, ut, nev, kit, kimeneti_mappa, kategoriak, naplo, rejtett_e
     os.makedirs(kimeneti_mappa, exist_ok=True)
     megj, rejtett = [], list(rejtett_elo)
     kategoriak = set(kategoriak)
+    szoveg_fajl = None
 
     def felismer(szegmensek):
         return motor.dokumentum(list(szegmensek), kategoriak, naplo)
@@ -302,6 +320,9 @@ def _feldolgoz(motor, ut, nev, kit, kimeneti_mappa, kategoriak, naplo, rejtett_e
             uj_nev = _fajlnev(motor, nev, tabla, kategoriak)
             cel = celfajl(uj_nev, ".pdf")
             D.pdf_ment(fajlok, cel, felbontas)
+            szoveg_fajl = _egyedi(os.path.join(kimeneti_mappa, f"{uj_nev}_anonim_szoveg.txt"))
+            with open(szoveg_fajl, "w", encoding="utf-8") as f_: f_.write(_anonim_szoveg(oldalak, tal, tabla))
+            naplo(f"Az anonimizált szöveg külön fájlban: {os.path.basename(szoveg_fajl)}")
             megj.append("A kimeneti PDF képalapú (a kitakart szöveg nem nyerhető vissza belőle); szövege nem kijelölhető. "
                         "A metaadatok, megjegyzések, csatolmányok, űrlapmezők, rejtett rétegek és korábbi változatok "
                         "nem kerülnek át a kimenetbe.")
@@ -322,6 +343,8 @@ def _feldolgoz(motor, ut, nev, kit, kimeneti_mappa, kategoriak, naplo, rejtett_e
             cel = celfajl(uj_nev, kit)
             for o, kep, takart in D.oldalak_kitakar(oldalak, tal, tabla, kek=False):
                 D.kep_ment(kep, cel)
+            szoveg_fajl = _egyedi(os.path.join(kimeneti_mappa, f"{uj_nev}_anonim_szoveg.txt"))
+            with open(szoveg_fajl, "w", encoding="utf-8") as f_: f_.write(_anonim_szoveg(oldalak, tal, tabla))
             megj.append("A képen a felismert szöveget, a QR-kódokat és az arcokat takarja ki. Rendszámot, logót, "
                         "aláírást, vonalkódot nem ismer fel – ezeket nézd át.")
         elif kit == ".docx":
@@ -365,8 +388,10 @@ def _feldolgoz(motor, ut, nev, kit, kimeneti_mappa, kategoriak, naplo, rejtett_e
                     "az ilyen adatokat kézzel keresd meg és takard ki.")
     lista = _egyedi(os.path.join(kimeneti_mappa, f"{uj_nev}_{kit[1:]}_kitakarasi_lista_BELSO.html"))
     D.lista_html(os.path.basename(ut), tabla, megj, lista, rejtett)
+    kulcs_fajl = _egyedi(os.path.join(kimeneti_mappa, f"{uj_nev}_{kit[1:]}_kulcs_BELSO.json"))
+    with open(kulcs_fajl, "w", encoding="utf-8") as f_: f_.write(V.kulcs_epit(tabla))
     if kimutatas is not None:                      # az átnézéshez: a találatok, a rejtett adatok és a megjegyzések
-        kimutatas.update(tabla=tabla, rejtett=list(rejtett), megj=list(megj), kit=kit)
+        kimutatas.update(tabla=tabla, rejtett=list(rejtett), megj=list(megj), kit=kit, kulcs=kulcs_fajl, szoveg=szoveg_fajl)
     for f_ in [x for x in megj + rejtett if "FIGYELEM" in x]: naplo(f_)
     naplo(f"Kész: {len(tabla)} különböző elem kitakarva" + (f", {len(rejtett)} rejtett-adat bejegyzés." if rejtett else "."))
     return cel, lista, len(tabla)

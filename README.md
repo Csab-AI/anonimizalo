@@ -45,6 +45,15 @@ BMP, WebP), TXT/MD/CSV; .doc, .xls, .rtf, .odt, .ods through a local LibreOffice
   review step: when you close the review), also when the upload or the processing fails. Output goes to the `kimenet` folder; the
   internal list (it contains the original data) goes to a `BELSO_ne_add_tovabb` subfolder.
 
+## Restore original names after AI processing
+
+For PDFs and images the tool also writes the anonymized text (`<name>_anonim_szoveg.txt`) and a machine-readable key
+(`<name>_<type>_kulcs_BELSO.json`, internal – it can reverse the anonymization). Paste the reply of an AI service
+into the *Restore* box of the UI, pick the key, and the placeholders (`[SZEMÉLY-2]-nek`) are replaced by the original
+names, with Hungarian suffixes re-attached and harmonized (`Péternek`, `Annával`, `Kft.-nek`). Everything runs locally.
+A short mention of a name may be expanded to the full name on restore; inflected forms are counted in the report so they
+can be skimmed. The logic lives in `visszaallit.py` (plain Python, shared with the browser version).
+
 ## How it recognizes data
 
 | Source | What it finds |

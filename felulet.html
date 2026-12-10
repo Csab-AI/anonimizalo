@@ -64,6 +64,21 @@
 </div>
 
 
+<div class="doboz alap" id="visszabox">
+  <b style="font-size:17px">Visszaállítás az eredeti nevekre</b>
+  <p class="megj" style="margin:6px 0 10px">Ha az anonimizált szöveget (a <code>…_anonim_szoveg.txt</code> fájlt) egy MI-szolgáltatással dolgoztattad fel,
+    másold ide a választ: a program a helyi kulccsal visszaírja az eredeti neveket. Semmi nem hagyja el a gépet.</p>
+  <textarea id="vsz" rows="8" style="width:100%;box-sizing:border-box;font:13px Consolas,monospace;padding:8px" placeholder="Ide másold az MI válaszát (a [SZEMÉLY-1], [CÉG-2] stb. álnevekkel)…"></textarea>
+  <div style="margin:8px 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+    <label>Kulcs (<code>…_kulcs_BELSO.json</code>): <input type="file" id="vkulcs" accept=".json"></label>
+    <button id="vutolso" class="k" style="display:none"></button>
+    <button id="vgomb" class="f">Visszaállít</button>
+    <span class="megj" id="vjel"></span>
+  </div>
+  <textarea id="vki" rows="8" readonly style="width:100%;box-sizing:border-box;font:13px Consolas,monospace;padding:8px;display:none"></textarea>
+  <div id="vgombok" style="margin-top:6px;display:none;gap:8px"><button id="vmasol" class="k">Másolás</button><button id="vmentes" class="k">Mentés .txt-be</button></div>
+</div>
+
 <div class="doboz" id="atnezes">
   <div class="fej"><b style="font-size:17px">Átnézés</b><span id="atfajlok" class="fk"></span><span class="sp"></span>
     <span class="megj" id="atjel"></span></div>
@@ -157,6 +172,7 @@ async function figyel(id){
   $('#allapot').textContent = 'Kész.';
   $('#eredm').innerHTML = a.fajlok.map(f => `<a href="/letolt/${id}/${encodeURIComponent(f)}?k=${encodeURIComponent(KULCS)}" ${f.includes('BELSO')?'class="belso"':''}>${esc(f)}</a>`).join('')
     + `<button class="m" style="margin-top:8px" onclick="hiv('/mappa/${id}',{method:'POST'})">Kimeneti mappa megnyitása</button>`;
+  vFrissit(id);
   fajlok = []; frissit();
   if(a.atnez) atMegnyit(id, a.egyedek);
 }
@@ -268,7 +284,7 @@ $('#atujra').onclick = async () => {
     $('#allapot').textContent = 'Kész.'; AT.fajlok = a.egyedek;
     $('#eredm').querySelectorAll('a').forEach(x => x.remove());
     $('#eredm').insertAdjacentHTML('afterbegin', a.fajlok.map(f => `<a href="/letolt/${AT.mid}/${encodeURIComponent(f)}?k=${encodeURIComponent(KULCS)}" ${f.includes('BELSO')?'class="belso"':''}>${esc(f)}</a>`).join(''));
-    atBetolt(AT.i);
+    atBetolt(AT.i); vFrissit(AT.mid);
   };
   vart();
 };
@@ -277,6 +293,31 @@ $('#atkesz').onclick = async () => {
   await hiv('/lezar/' + AT.mid, { method: 'POST' });
   $('#atnezes').style.display = 'none'; $('#allapot').textContent = 'Lezárva, az eredeti törölve.';
 };
+
+// ---- visszaállítás
+let vKulcsSzoveg = null, vUtolso = null;
+async function vFrissit(mid){
+  const r = await (await hiv('/utolso_kulcs/' + mid)).json();
+  if(r.nev){ vUtolso = { mid, nev: r.nev }; const g = $('#vutolso'); g.style.display = ''; g.textContent = 'Az utolsó munka kulcsa'; }
+}
+$('#vkulcs').onchange = async () => { const f = $('#vkulcs').files[0]; vKulcsSzoveg = f ? await f.text() : null; };
+$('#vutolso').onclick = () => { vKulcsSzoveg = null; $('#vkulcs').value = ''; $('#vjel').textContent = 'Az utolsó munka kulcsát használja.'; };
+$('#vgomb').onclick = async () => {
+  const szoveg = $('#vsz').value; if(!szoveg.trim()){ $('#vjel').textContent = 'Nincs visszaállítandó szöveg.'; return; }
+  const test = { szoveg };
+  if(vKulcsSzoveg) test.kulcs = vKulcsSzoveg; else if(vUtolso){ test.mid = vUtolso.mid; test.nev = vUtolso.nev; }
+  else { $('#vjel').textContent = 'Válaszd ki a kulcsfájlt (…_kulcs_BELSO.json).'; return; }
+  const r = await hiv('/visszaallit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(test) });
+  const d = await r.json().catch(() => ({}));
+  if(!r.ok){ $('#vjel').textContent = 'HIBA: ' + (d.hiba || r.status); return; }
+  $('#vki').value = d.szoveg; $('#vki').style.display = 'block'; $('#vgombok').style.display = 'flex';
+  const j = d.jelentes, resz = [`${j.db} álnév visszaírva`];
+  if(j.ragozott) resz.push(`${j.ragozott} helyen ragozott alak – érdemes átfutni`);
+  if(j.ismeretlen.length) resz.push('nincs a kulcsban: ' + j.ismeretlen.join(', '));
+  $('#vjel').textContent = resz.join(' · ');
+};
+$('#vmasol').onclick = async () => { await navigator.clipboard.writeText($('#vki').value); $('#vjel').textContent = 'Kimásolva.'; };
+$('#vmentes').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([$('#vki').value], { type: 'text/plain;charset=utf-8' })); a.download = 'visszaallitott.txt'; a.click(); };
 kategoriak();
 </script>
 </body></html>

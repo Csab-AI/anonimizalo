@@ -20,6 +20,13 @@ Használat
   4. Letöltés: <név>_anonim.<kiterjesztés>  +  <név>_..._kitakarasi_lista_BELSO.html
      (a kimenet a kimenet\ mappába is mentődik; a BELSO lista külön, BELSO_ne_add_tovabb almappába.
       A feltöltött eredeti fájl a feldolgozás után törlődik.)
+     PDF-nél és képnél mellé készül egy <név>_anonim_szoveg.txt is: az anonimizált szöveg (ezt add
+     oda az MI-szolgáltatásnak), és egy <név>_..._kulcs_BELSO.json (a visszaállítás kulcsa, BELSŐ).
+  5. Visszaállítás: az „Visszaállítás az eredeti nevekre” dobozba másold be az MI válaszát, add meg a
+     kulcsot (az utolsó munka kulcsa egy gombbal választható), és a program visszaírja az eredeti
+     neveket (a ragokat a név hangrendjéhez igazítja). A rövid említés a teljes névre bővülhet; a
+     „ragozott alak” jelzésű helyeket érdemes átfutni. A kulccsal az anonimizált szöveg visszafejthető:
+     ugyanúgy kezeld, mint az eredeti dokumentumot.
 
 Mit kezel
   PDF (szöveges és szkennelt), Word (.docx), Excel (.xlsx/.xlsm), kép (JPG, PNG, TIFF, BMP, WebP), TXT/MD/CSV.

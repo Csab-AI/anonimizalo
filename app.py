@@ -12,6 +12,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 
 from feldolgozo import REGI, feldolgoz
 import atnezes
+import visszaallit
 from dokumentumok import KEPEK as D_KEPEK
 from modell_letolto import ellenoriz
 from motor import ALAP_BE, KATEGORIAK, Motor
@@ -85,7 +86,7 @@ def _torol_eredeti(m):
 def _egy_fajl(m, e, kat, log):
     """Egy fájl feldolgozása (először, vagy az átnézés után a kézi módosításokkal újra)."""
     belso = os.path.join(m["mappa"], "BELSO_ne_add_tovabb")
-    for regi in (e.get("cel"), e.get("lista")):                     # az előző változat törlése
+    for regi in (e.get("cel"), e.get("lista"), e.get("kulcs"), e.get("szoveg")):   # az előző változat törlése
         if regi and os.path.exists(regi): os.remove(regi)
         if regi: m["fajlok"].pop(os.path.basename(regi), None)
     soha = []
@@ -103,7 +104,13 @@ def _egy_fajl(m, e, kat, log):
     uj_lista = os.path.join(belso, os.path.basename(lista)); shutil.move(lista, uj_lista)
     m["fajlok"][os.path.basename(cel)] = cel
     m["fajlok"][os.path.basename(uj_lista)] = uj_lista
-    e.update(cel=cel, lista=uj_lista, parok=None, hiba=None, kit_ki=os.path.splitext(cel)[1].lower(),
+    if kim.get("szoveg"):                                           # az anonimizált szöveg külön fájlban (ezt kapja az MI)
+        m["fajlok"][os.path.basename(kim["szoveg"])] = kim["szoveg"]
+    uj_kulcs = None
+    if kim.get("kulcs"):                                            # a visszaállítás kulcsa: belső, mint a lista
+        uj_kulcs = os.path.join(belso, os.path.basename(kim["kulcs"])); shutil.move(kim["kulcs"], uj_kulcs)
+        m["fajlok"][os.path.basename(uj_kulcs)] = uj_kulcs; m["kulcs"] = os.path.basename(uj_kulcs)
+    e.update(cel=cel, lista=uj_lista, kulcs=uj_kulcs, szoveg=kim.get("szoveg"), parok=None, hiba=None, kit_ki=os.path.splitext(cel)[1].lower(),
              rejtett=kim.get("rejtett", []), megj=kim.get("megj", []), talalatok=_talalatok(kim.get("tabla", {})))
 
 
@@ -278,6 +285,31 @@ def atnez_lezar(mid: str):
     m = _munkak.get(mid)
     if m: _torol_eredeti(m)
     return {"ok": True}
+
+
+@app.post("/visszaallit")
+async def visszaallit_vegpont(request: Request):
+    """MI-szolgáltatástól visszakapott (álneves) szöveg visszaállítása a helyi kulccsal; semmi nem hagyja el a gépet."""
+    try: t = await request.json()
+    except Exception: return JSONResponse({"hiba": "hibás kérés"}, 400)
+    szoveg, kulcs = str(t.get("szoveg") or ""), t.get("kulcs")
+    if not szoveg.strip(): return JSONResponse({"hiba": "Nincs visszaállítandó szöveg."}, 400)
+    try:
+        if not kulcs and t.get("mid") and t.get("nev"):            # az aktuális munka kulcsa
+            m = _munkak.get(t["mid"]); ut = m and m["fajlok"].get(t["nev"])
+            if not ut or "kulcs_BELSO" not in os.path.basename(ut): return JSONResponse({"hiba": "Nincs ilyen kulcs."}, 404)
+            kulcs = open(ut, encoding="utf-8").read()
+        if not kulcs: return JSONResponse({"hiba": "Nincs megadva kulcs."}, 400)
+        ki, jel = visszaallit.visszaallit(szoveg, kulcs)
+    except (ValueError, KeyError, TypeError):
+        return JSONResponse({"hiba": "A kulcsfájl nem olvasható (a *_kulcs_BELSO.json fájlt kell megadni)."}, 400)
+    return {"szoveg": ki, "jelentes": jel}
+
+
+@app.get("/utolso_kulcs/{mid}")
+def utolso_kulcs(mid: str):
+    m = _munkak.get(mid)
+    return {"nev": (m or {}).get("kulcs")}
 
 
 @app.post("/mappa/{mid}")
