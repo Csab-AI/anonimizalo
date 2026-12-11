@@ -5,6 +5,10 @@ It is my own self-developed tool: it combines two open recognition models with r
 checks, and it sends **no document data to the cloud**. The only network use is a one-time
 download of the models from Hugging Face on first start.
 
+**No install needed:** try the [free online PDF anonymizer that runs in your browser](https://www.daraboscsaba.com/en/tools/document-anonymizer/)
+– the file is never uploaded. Hungarian page:
+[PDF kitakarás és anonimizálás feltöltés nélkül](https://www.daraboscsaba.com/anonimizalo/).
+
 > **Early version – always review the output before you share it.** No automatic tool finds
 > everything. The code went through independent reviews in December 2026; the defects listed in
 > [Independent review](#independent-review) are fixed and covered by tests. The tool has not been
@@ -215,7 +219,7 @@ efficiency). Fixed and covered by tests:
 - Reversible pseudonymization: send the pseudonymized text to an AI, then write the real data
   back into the AI's answer – locally.
 - Detection of hidden instructions for AI (prompt injection) in incoming documents.
-- Browser version that runs fully on the visitor's machine.
+- Browser version that runs fully on the visitor's machine: [browser-based document anonymizer](https://www.daraboscsaba.com/en/tools/document-anonymizer/).
 - A held-out test set and a comparison with other tools on the same data.
 
 ## License
@@ -227,4 +231,4 @@ The user interface and messages are in Hungarian.
 
 **Csaba Darabos** – architect and construction project director, building AI tools for
 construction workflows.
-[LinkedIn](https://www.linkedin.com/in/darabos-csaba) · [daraboscsaba.com](https://www.daraboscsaba.com)
+[LinkedIn](https://www.linkedin.com/in/darabos-csaba) · [daraboscsaba.com – AI tools for construction](https://www.daraboscsaba.com)
